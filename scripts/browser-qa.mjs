@@ -34,7 +34,7 @@ try {
   assert.equal(await themeToggle.getAttribute('aria-pressed'),'false');
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),savedBeforeTheme);
   await themeToggle.click();
-  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(18, 26, 22)');
+  assert.equal(await page.evaluate(()=>getComputedStyle(document.body).backgroundColor),'rgb(28, 40, 48)');
   await page.screenshot({path:`${artifacts}/desktop-dark-draft.png`,fullPage:true});
   for(const width of [320,375,600,768,1050]){
     await page.setViewportSize({width,height:900});
