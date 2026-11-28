@@ -10,7 +10,7 @@ import {readCatalogue} from '../server/catalog.mjs';
 
 const root=new URL('../',import.meta.url),output=new URL('release/cloudflare/',root);
 const assets=['app.js','engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js','styles.css','favicon.svg','king.svg','knight.svg',
-  'fonts/manrope.ttf','fonts/manrope-LICENSE.txt','fonts/dm-sans.ttf','fonts/dm-sans-LICENSE.txt'];
+  'fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf'];
 const files=()=>readdirSync(output,{recursive:true,withFileTypes:true}).filter(entry=>entry.isFile()).map(entry=>relative(fileURLToPath(output),join(entry.parentPath,entry.name)).split('\\').join('/')).sort();
 const run=(command,args)=>execFileSync(command,args,{cwd:fileURLToPath(root),stdio:'pipe'});
 const build=()=>run(process.execPath,['scripts/build-cloudflare.mjs']);

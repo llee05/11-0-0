@@ -39,12 +39,12 @@ try{
   await page.locator('#explorer-results [data-action="player-history"]').first().click();assert.match(await page.locator('.edition-table').textContent(),/no affiliation inferred/);
   await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),discoverySave);
   // Two tabs share one active game. A stale tab must pause before it writes.
-  const otherTab=await context.newPage();await otherTab.goto(url);await otherTab.getByRole('button',{name:'Quick draft'}).waitFor();
+  const otherTab=await context.newPage();await otherTab.goto(url);await otherTab.getByRole('button',{name:'Complete my team'}).waitFor();
   await page.getByRole('button',{name:'Spin a nation'}).click();await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.offer);
   await otherTab.locator('#save-status').waitFor({state:'visible'});
   const fresh=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
-  await otherTab.getByRole('button',{name:'Quick draft'}).click();assert.equal(await otherTab.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),fresh);
+  await otherTab.getByRole('button',{name:'Complete my team'}).click();assert.equal(await otherTab.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),fresh);
   await otherTab.getByRole('button',{name:'Load latest game'}).click();assert.equal(await otherTab.locator('#save-status').isVisible(),false);
   await otherTab.close();
   await page.getByRole('button',{name:'Saves & offline'}).click();
@@ -62,7 +62,7 @@ try{
   await page.getByRole('button',{name:'Replace current game & merge reports'}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4:backup')),beforeImport);
   const expertPage=await (await browser.newContext({viewport:{width:390,height:844}})).newPage();
-  await expertPage.goto(url);await expertPage.getByRole('button',{name:'Expert Trust your instincts'}).click();
+  await expertPage.goto(url);await expertPage.getByRole('button',{name:'Expert Ratings hidden'}).click();
   await expertPage.getByRole('button',{name:'Spin a nation'}).click();await expertPage.getByRole('button',{name:'Compare candidates'}).click();
   const expertText=await expertPage.locator('.comparison-grid').textContent();
   assert.ok(!/reference board score|game Elo|Highest available outlook/.test(expertText));
@@ -96,7 +96,7 @@ try{
     const set=Storage.prototype.setItem;
     Storage.prototype.setItem=function(key,value){if(key==='11-0-0:save:v4:backup')throw new Error('Backup quota');return set.call(this,key,value);};
   });
-  const blocked=await blockedContext.newPage();await blocked.goto(url);await blocked.getByRole('button',{name:'Quick draft'}).click();
+  const blocked=await blockedContext.newPage();await blocked.goto(url);await blocked.getByRole('button',{name:'Complete my team'}).click();
   assert.equal(await blocked.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),'{preserve-this-broken-save');
   assert.match(await blocked.locator('#save-status').textContent(),/original browser copy is preserved/);
   console.log('Improvement QA passed: full offer comparisons, retained assignments, Expert privacy, canonical player search, source editions, backup previews and imports, stale-tab protection, player scoreboard, ranks, archived stories and responsive layouts.');
