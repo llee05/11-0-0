@@ -23,7 +23,7 @@ These instructions apply throughout this repository. Read `README.md` for setup,
 | `dist/tournament-story.js` | Pure player totals, round ranks and highlights derived from independent completed reports. |
 | `dist/run-history.js` | Independent completed-run reports, top-three ranking, content deduplication and validation; browser storage stays in `app.js`. |
 | `data/captaincy.md` | Sourced captain research and the accepted decision that the user manages the team; no captain attribute or staff system. |
-| `dist/styles.css` | Almanac paper/serif identity, broadcast scoreboards, responsive presentation, interaction states and reduced-motion behavior. |
+| `dist/styles.css` | Scorebook paper/ink identity, plain numerical reports and graph-paper standings, responsive presentation, interaction states and reduced-motion behavior. |
 | `dist/*.svg`, `dist/fonts/` | Local artwork and fonts, including font licenses. |
 | `scripts/serve.mjs`, `server/sqlite.mjs` | Local static server and read-only `/api/catalog` backed by persistent SQLite, schema migrations and source imports. Bound to `127.0.0.1:4173`; configure `PORT` and `DATABASE_PATH`. |
 | `server/catalog.mjs`, `server/all-time.mjs`, `server/legends.mjs`, `data/` | Shared SQLite/D1 catalogue queries and atomic imports, source-rating selection, source observations, checksums, identity crosswalks, federation metadata and all-time A/B roster selection. |

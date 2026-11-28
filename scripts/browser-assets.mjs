@@ -3,5 +3,5 @@ export const BROWSER_ASSETS=[
   'app.js','engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js',
   'run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js',
   'styles.css','favicon.svg','king.svg','knight.svg',
-  'fonts/manrope.ttf','fonts/manrope-LICENSE.txt','fonts/dm-sans.ttf','fonts/dm-sans-LICENSE.txt',
+  'fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf',
 ];

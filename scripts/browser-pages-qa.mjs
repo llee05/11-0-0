@@ -13,7 +13,7 @@ try{
   page.on('request',request=>requests.push(new URL(request.url())));
   page.on('response',response=>responses.push(response.status()));
   page.on('pageerror',error=>errors.push(error.message));
-  await page.goto(home.href);await page.getByRole('button',{name:'Quick draft'}).waitFor();
+  await page.goto(home.href);await page.getByRole('button',{name:'Complete my team'}).waitFor();
   await page.evaluate(()=>document.fonts.ready);
   assert.equal(await page.locator('meta[name="catalogue-url"]').getAttribute('content'),'./catalog.json');
   assert.ok(requests.some(url=>url.pathname===home.pathname+'catalog.json'));
@@ -21,7 +21,7 @@ try{
   assert.ok(responses.every(status=>status===200));assert.deepEqual(errors,[]);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 
-  for(const asset of ['catalog.json','sw.js','app.js','engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js','styles.css','favicon.svg','king.svg','knight.svg','fonts/manrope.ttf','fonts/dm-sans.ttf','fonts/manrope-LICENSE.txt','fonts/dm-sans-LICENSE.txt']){
+  for(const asset of ['catalog.json','sw.js','app.js','engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js','styles.css','favicon.svg','king.svg','knight.svg','fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf']){
     const response=await context.request.get(new URL(asset,home).href);
     assert.equal(response.status(),200,asset);
     if(asset==='catalog.json')assert.match(response.headers()['content-type'],/^application\/json/);
@@ -36,7 +36,7 @@ try{
     assert.equal(redirect.status(),308);assert.equal(redirect.headers().location,home.pathname);
   }
 
-  await page.getByRole('button',{name:'Quick draft'}).click();
+  await page.getByRole('button',{name:'Complete my team'}).click();
   assert.equal(await page.locator('.squad-slot.filled').count(),5);
   await page.locator('[data-action="quick-sim"]').click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();
