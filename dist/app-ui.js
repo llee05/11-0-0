@@ -8,7 +8,6 @@ import { rememberCompletedRun, save } from './app-storage.js';
 import { renderDraft } from './app-draft.js';
 import { renderTournament } from './app-tournament.js';
 export const $ = (s) => document.querySelector(s);
-// Theme preferences stay independent of game saves and catalogue availability.
 export const esc = (s) =>
   String(s).replace(
     /[&<>"']/g,
