@@ -1,0 +1,333 @@
+// Browser saves, best-run persistence and portable backup controls.
+import {
+  HISTORY_KEY,
+  parseRunHistory,
+  keepBestRuns,
+  serializeRunHistory,
+  snapshotRun,
+} from './run-history.js';
+import { ui } from './app-state.js';
+import { initialState, restoreSave } from './engine.js';
+import { createSaveStore } from './browser-saves.js';
+import { $, toast, render, modal, esc } from './app-ui.js';
+import { serializeBackup, MAX_BACKUP_SIZE, parseBackup } from './portable-save.js';
+import { offlineControls } from './app-offline.js';
+const SAVE_KEY = '11-0-0:save:v4';
+let historyWritable = true,
+  recordedTournament = null;
+const withBrowserLock = (name, fn) =>
+  navigator.locks
+    ? navigator.locks.request(
+        `11-0-0:${name}`,
+        fn,
+      )
+    : Promise.resolve().then(fn);
+let storageConflict = false,
+  pendingBackup = null;
+export function initializeStorage() {
+  try {
+    const previous = localStorage.getItem(HISTORY_KEY);
+    if (previous) {
+      try {
+        ui.bestRuns = parseRunHistory(previous);
+      } catch {
+        localStorage.setItem(
+          `${HISTORY_KEY}:backup`,
+          previous,
+        );
+        ui.historyNotice =
+          'Your unreadable best-run records were preserved in a backup. New completed runs can be recorded.';
+      }
+    }
+  } catch {
+    historyWritable = false;
+    ui.historyNotice =
+      'Best-run records could not be loaded. Browser storage is unavailable; new records will last for this tab only.';
+  }
+  ui.state = initialState();
+  try {
+    const previous = localStorage.getItem(SAVE_KEY);
+    ui.initialSaveRaw = previous;
+    if (previous) {
+      let saved;
+      try {
+        saved = JSON.parse(previous);
+      } catch {
+        /* Preserve malformed saves too. */
+      }
+      const restored = restoreSave(saved);
+      if (restored) ui.state = restored;
+      else {
+        localStorage.setItem(
+          `${SAVE_KEY}:backup`,
+          previous,
+        );
+        ui.saveNotice =
+          'The game rules or archive have changed. Your previous save is preserved in a backup; a fresh draft is ready.';
+      }
+    } else if (
+      localStorage.getItem('11-0-0:save:v3') ||
+      localStorage.getItem('11-0-0:save:v2') ||
+      localStorage.getItem('11-0-0:save:v1')
+    )
+      ui.saveNotice =
+        'Player profiles are here. Your older game remains stored separately; a fresh draft uses stamina, styles and form.';
+  } catch {
+    ui.backupBlocked = ui.initialSaveRaw !== null; /* Never replace a save whose backup failed. */
+  }
+  ui.selectedSlot = Math.max(0, ui.state.squad.indexOf(null));
+  try {
+    ui.saveStore = createSaveStore(localStorage, SAVE_KEY, ui.initialSaveRaw, (fn) =>
+      withBrowserLock('active-save', fn),
+    );
+  } catch {}
+  window.addEventListener('storage', (event) => {
+    if (event.key === SAVE_KEY || event.key === null) {
+      try {
+        if (ui.saveStore?.changed()) conflict();
+      } catch {
+        ui.storageFailed = true;
+        saveStatus();
+      }
+    }
+  });
+}
+function saveStatus() {
+  const el = $('#save-status');
+  el.hidden = !storageConflict && !ui.storageFailed && !ui.backupBlocked;
+  el.innerHTML = ui.backupBlocked
+    ? '<p>Your previous save could not be backed up. Its original browser copy is preserved; this new game ' +
+      'lasts in this tab until you download it.</p>' +
+      '<button class="text-button" data-action="export-original">Download previous save</button>' +
+      '<button class="secondary-button" data-action="export-backup">Download this game</button>'
+    : storageConflict
+      ? '<p>Another tab updated this game. This tab is paused so it cannot overwrite newer progress.</p>' +
+        '<button class="secondary-button" data-action="load-latest">Load latest game</button>' +
+        '<button class="text-button" data-action="export-backup">Export this tab’s game</button>'
+      : ui.storageFailed
+        ? '<p>Browser storage could not save your game. Keep this tab open or download a backup.</p>' +
+          '<button class="secondary-button" data-action="export-backup">Download backup</button>'
+        : '';
+}
+function conflict() {
+  storageConflict = true;
+  saveStatus();
+}
+export function canMutate() {
+  if (storageConflict) {
+    toast('Load the latest game or export this tab’s game before continuing.');
+    return false;
+  }
+  try {
+    if (ui.saveStore?.changed()) {
+      conflict();
+      return false;
+    }
+  } catch {
+    ui.storageFailed = true;
+    saveStatus();
+  }
+  return true;
+}
+export function save() {
+  if (ui.backupBlocked) {
+    saveStatus();
+    return;
+  }
+  if (storageConflict) return;
+  if (!ui.saveStore) {
+    ui.storageFailed = true;
+    saveStatus();
+    return;
+  }
+  ui.saveStore
+    .write(JSON.stringify(ui.state))
+    .then((result) => {
+      if (result.conflict) conflict();
+      else if (ui.storageFailed) {
+        ui.storageFailed = false;
+        saveStatus();
+      }
+    })
+    .catch(() => {
+      if (!ui.storageFailed)
+        toast('Browser storage is unavailable. Keep this tab open or download a backup.');
+      ui.storageFailed = true;
+      saveStatus();
+    });
+}
+async function persistRuns(runs) {
+  return withBrowserLock('best-runs', () => {
+    if (!historyWritable) throw new Error('History storage unavailable');
+    const raw = localStorage.getItem(HISTORY_KEY);
+    let stored = [];
+    if (raw) {
+      try {
+        stored = parseRunHistory(raw);
+      } catch {
+        localStorage.setItem(
+          `${HISTORY_KEY}:backup`,
+          raw,
+        );
+      }
+    }
+    ui.bestRuns = runs.reduce(keepBestRuns, stored);
+    localStorage.setItem(HISTORY_KEY, serializeRunHistory(ui.bestRuns));
+  });
+}
+export function rememberCompletedRun() {
+  if (ui.state.phase !== 'results' || recordedTournament === ui.state.tournament) return;
+  recordedTournament = ui.state.tournament;
+  const run = snapshotRun(ui.state),
+    next = keepBestRuns(ui.bestRuns, run);
+  if (next === ui.bestRuns) return;
+  ui.bestRuns = next;
+  persistRuns(ui.bestRuns).catch(() =>
+    toast('Your best-run record is available in this tab, but browser storage could not save it.'),
+  );
+}
+export async function loadLatest() {
+  try {
+    await ui.saveStore?.flush();
+    const raw = localStorage.getItem(SAVE_KEY),
+      latest = raw ? restoreSave(JSON.parse(raw)) : initialState();
+    if (!latest)
+      throw new Error(
+        'The latest game uses incompatible rules. Export this tab’s game before reloading the app.',
+      );
+    ui.state = latest;
+    ui.saveStore?.adopt(raw);
+    storageConflict = false;
+    ui.selectedSlot = Math.max(0, ui.state.squad.indexOf(null));
+    ui.selectedRound = null;
+    ui.view = 'matches';
+    ui.swapSlot = null;
+    $('#dialog').close();
+    saveStatus();
+    render();
+    toast('Latest game loaded. You can continue in this tab.');
+  } catch (error) {
+    toast(error.message || 'The latest game could not be loaded. Your current tab is unchanged.');
+  }
+}
+export function downloadBackup(game = ui.state, runs = ui.bestRuns) {
+  try {
+    const blob = new Blob([serializeBackup(game, runs)], {
+        type: 'application/json',
+      }),
+      url = URL.createObjectURL(blob),
+      link = document.createElement('a');
+    link.href = url;
+    link.download =
+      `11-0-0-${game ? 'backup' : 'reports'}-${new Date().toISOString().slice(0, 10)}.json`;
+    document.body.append(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  } catch (error) {
+    toast(error.message || 'The backup could not be created.');
+  }
+}
+export function dataDialog() {
+  modal(
+    `<span class="section-number">YOUR GAME. YOUR DEVICE.</span>` +
+      `<h2 id="dialog-title">Saves &amp; offline.</h2>` +
+      `<p class="dialog-lead">Download your game and Best runs to keep a copy or move between browsers. ` +
+      `Import previews the contents before replacing progress. Reports from older rules can be imported ` +
+      `independently.</p><div class="data-actions">` +
+      `<button class="primary-button" data-action="export-backup">Download game &amp; reports</button>` +
+      `<button class="secondary-button" data-action="export-reports">Download Best runs only</button></div>` +
+      `<label class="input-label" for="backup-file">IMPORT A BACKUP OR REPORT FILE</label>` +
+      `<input id="backup-file" type="file" accept="application/json,.json">` +
+      `<p class="planning-note">JSON backups up to 10 MB. Incompatible active games stay unplayable; valid ` +
+      `completed reports remain readable. Importing reports merges the best three without duplicate ` +
+      `entries.</p><div id="backup-preview" role="status"></div><div id="offline-controls">${
+        offlineControls()
+      }</div><button class="primary-button" data-action="close">Back to the game →</button>`,
+  );
+}
+export async function previewBackup(file) {
+  pendingBackup = null;
+  if (!file) return;
+  try {
+    if (file.size > MAX_BACKUP_SIZE) throw new Error('Choose a backup smaller than 10 MB.');
+    pendingBackup = parseBackup(await file.text());
+    const p = pendingBackup;
+    $('#backup-preview').innerHTML =
+      `<h3>Ready to review</h3><p>${
+        p.game
+          ? `${esc(p.game.teamName)} · ${esc(p.game.phase)}${
+            p.game.tournament
+              ? ` · round ${p.game.tournament.round} of 11`
+              : ''
+          }`
+          : p.hasGame
+            ? 'The active game uses another catalogue or rules version. Your current game will stay in place.'
+            : 'Completed reports only.'
+      }</p><p>${p.runs.length} completed ${
+        p.runs.length === 1 ? 'report' : 'reports'
+      } · exported ${esc(new Date(p.exportedAt).toLocaleDateString())}</p>${
+        p.game
+          ? '<button class="primary-button" data-action="import-game">Replace current game &amp; merge reports</button>'
+          : ''
+      }${
+        p.runs.length
+          ? '<button class="secondary-button" data-action="import-reports">Merge reports only</button>'
+          : ''
+      }<p class="planning-note">The current browser save and reports are backed up before replacement.</p>`;
+  } catch (error) {
+    $('#backup-preview').textContent = error.message || 'This file could not be read.';
+  }
+}
+export async function importBackup(includeGame) {
+  const p = pendingBackup;
+  if (!p || (includeGame && !p.game)) return;
+  try {
+    await ui.saveStore?.flush();
+    if (includeGame && !canMutate()) return;
+    const oldGame = localStorage.getItem(SAVE_KEY),
+      oldHistory = localStorage.getItem(HISTORY_KEY);
+    if (oldGame)
+      localStorage.setItem(
+        `${SAVE_KEY}:backup`,
+        oldGame,
+      );
+    if (oldHistory)
+      localStorage.setItem(
+        `${HISTORY_KEY}:backup`,
+        oldHistory,
+      );
+    if (includeGame) {
+      if (!ui.saveStore)
+        throw new Error('Browser storage is unavailable. Import left your game unchanged.');
+      const result = await ui.saveStore.write(JSON.stringify(p.game));
+      if (!result.ok) {
+        conflict();
+        return;
+      }
+      ui.state = p.game;
+      recordedTournament = null;
+      ui.selectedSlot = Math.max(0, ui.state.squad.indexOf(null));
+      ui.selectedRound = null;
+      ui.view = 'matches';
+      ui.swapSlot = null;
+    }
+    await persistRuns([...ui.bestRuns, ...p.runs]);
+    pendingBackup = null;
+    $('#dialog').close();
+    render();
+    toast(
+      includeGame
+        ? 'Game imported and Best runs merged.'
+        : 'Best runs merged. Your active game is unchanged.',
+    );
+  } catch (error) {
+    if (includeGame && ui.state === p.game) {
+      $('#dialog').close();
+      render();
+      toast(
+        'The game was imported, but browser storage could not merge its reports. Keep the backup file.',
+      );
+    } else toast(error.message || 'Import could not be saved. Your game is unchanged.');
+  }
+}
