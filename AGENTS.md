@@ -11,17 +11,17 @@ These instructions apply throughout this repository. Read `README.md` for setup,
 | File | Responsibility |
 | --- | --- |
 | `dist/index.html` | Page shell, metadata, navigation, main rendering target, shared dialog and toast container; loads `app.js` as an ES module. |
-| `dist/app.js` | Loads the SQL catalogue, renders country-year drafts and archive/source dialogs, handles UI events, clipboard and browser saves. |
+| `dist/app.js`, `dist/app-*.js` | Thin entry point plus focused UI modules: shared state/theme/markup, draft and tournament views, catalogue dialogs, match planning, browser storage/offline controls, actions and events. |
 | `dist/engine.js` | Configurable catalogue indexes, person-uniqueness rules, complete top-five offers, all-time opponent field, seeded simulation, pairings, scoring, fatigue and save validation. Independent of DOM, storage and SQL APIs. |
 | `dist/traits.js`, `data/traits.md` | Sourced career-inspired profiles, random trait rolls and pure matchup effects. Numerical modifiers are fictional game rules, separate from source ratings. |
 | `dist/tournament-rules.js` | Shared 50-team field size used by catalogue selection and simulation. |
 | `dist/rating-rules.js` | Shared era-balanced rank mapping, ±150 cap, rules identity and disclaimer. Source observations stay immutable. |
 | `dist/player-profile.js` | Pure style, stamina, form and consistency rules and game presets shared by all teams. |
 | `dist/sw.js`, `scripts/browser-assets.mjs`, `scripts/offline-worker.mjs` | Opt-in, hash-verified offline release cohorts shared by local, static and Sites builds. |
-| `dist/browser-saves.js`, `dist/portable-save.js` | Serialized browser-save coordination and validated portable game/report backups; storage access and download UI stay in `app.js`. |
+| `dist/browser-saves.js`, `dist/portable-save.js` | Serialized browser-save coordination and validated portable game/report backups; storage access and download UI stay in `app-storage.js`. |
 | `dist/player-explorer.js` | Pure canonical-person indexing and accent-insensitive search over sampled editions. |
 | `dist/tournament-story.js` | Pure player totals, round ranks and highlights derived from independent completed reports. |
-| `dist/run-history.js` | Independent completed-run reports, top-three ranking, content deduplication and validation; browser storage stays in `app.js`. |
+| `dist/run-history.js` | Independent completed-run reports, top-three ranking, content deduplication and validation; browser storage stays in `app-storage.js`. |
 | `data/captaincy.md` | Sourced captain research and the accepted decision that the user manages the team; no captain attribute or staff system. |
 | `dist/styles.css` | Scorebook paper/ink identity, plain numerical reports and graph-paper standings, responsive presentation, interaction states and reduced-motion behavior. |
 | `dist/*.svg`, `dist/fonts/` | Local artwork and fonts, including font licenses. |
@@ -77,7 +77,7 @@ These instructions apply throughout this repository. Read `README.md` for setup,
 
 ## Implementation guidance
 
-- Keep orchestration in `engine.js`, pure trait definitions/effects in `traits.js`, browser APIs in `app.js`, and database access in `server/` or the hosted API adapter.
+- Keep orchestration in `engine.js`, pure trait definitions/effects in `traits.js`, browser APIs in the `app-*.js` UI modules, and database access in `server/` or the hosted API adapter.
 - SQLite and D1 share the generated schema and atomic seed logic. Keep migrations schema-only, immutable after application, and separate from data imports. Do not create migration-owned tables in request handlers.
 - Keep local and hosted catalogue shapes consistent. Source updates must replace stale rankings atomically and advance the catalogue release. Identity crosswalks are source-name-qualified, preserve namesakes/reused IDs, and are included in the release fingerprint. Bump the selection-policy marker when changing field-generation rules.
 - After schema changes, run `npm run db:generate` and commit the SQL, Drizzle snapshot and journal together.

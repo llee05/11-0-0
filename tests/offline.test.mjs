@@ -25,7 +25,7 @@ test('one complete verified cohort serves the app, catalogue and assets offline 
   for(const scope of ['https://chess.test/','https://chess.test/repo/']){
     const e=environment(scope);e.data.set('another-app',new Map());e.data.set(`11-0-0-offline:${new URL(scope).pathname}:old`,new Map());
     await e.lifecycle('install');assert.equal(e.activated,false);await e.lifecycle('activate');assert.equal(e.claimed,true);assert.equal(e.data.size,2);assert.ok(e.data.has('another-app'));e.disconnect();
-    for(const name of ['', 'index.html','app.js','engine.js','catalog.json','fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf'])assert.equal((await e.request(new URL(name,scope))).status,200,name);
+    for(const name of ['', 'index.html','app.js','app-state.js','app-theme.js','app-storage.js','app-offline.js','app-ui.js','app-draft.js','app-tournament.js','app-catalogue.js','app-planning.js','app-actions.js','app-events.js','engine.js','catalog.json','fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf'])assert.equal((await e.request(new URL(name,scope))).status,200,name);
     assert.equal(await (await e.request(new URL('catalog.json',scope))).text(),catalogueText);
     assert.equal(await e.request(new URL('missing/nested/page',scope)),null);assert.equal(await e.request('https://other.test/app.js'),null);
     e.handlers.message({data:{type:'ACTIVATE_UPDATE'}});assert.equal(e.activated,true);
