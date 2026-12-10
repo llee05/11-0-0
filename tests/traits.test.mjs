@@ -18,7 +18,9 @@ test('curated profiles identify sourced people, across editions and without name
     if(!editions.length){
       // Raising the country cutoff can remove every playable edition of a
       // sourced player; their curated trait and preset still remain valid.
-      assert.ok(sourceRatings.snapshots.some(s=>s.countries.some(c=>c.players.some(p=>`fide:${p.fideId}`===profile.personId))),profile.name);
+      assert.ok(sourceRatings.snapshots.some(s=>s.countries.some(c=>c.players.some(p=>
+        `fide:${p.fideId}`===profile.personId||s.year<1994&&`historical:${p.name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim()}`===profile.personId
+      ))),profile.name);
       editions.push({personId:profile.personId});
     }
     assert.ok(traitById(profile.trait), profile.name);

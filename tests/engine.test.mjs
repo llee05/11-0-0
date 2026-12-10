@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
 import {PLAYERS,NATIONS,OPPONENTS,initialState,createOffer,selectPlayer,random,canDraft,startTournament,simulateRound,standings,rotateReserve,setBoardOrder,boardProbabilities,validSave,restoreSave,configureCatalogue,previewRound,playerById,RULES_VERSION,ELO_SCALE,planLineup,previewTeams,applyRecommendedLineup,completeDraft,quickSim,roundFixtures,sortBoards,lineupExpectation,expectedMatchPoints,recommendedLineup,offerWeight,rankedCandidates,draftValue} from '../dist/engine.js';
 
 import {rollTraits,careerProfile} from '../dist/traits.js';
@@ -7,7 +8,8 @@ import {fixedProfile,rollProfiles,profileFatigue,nextFatigue,performanceSeed,per
 import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
 const db=openDatabase(':memory:');
-configureCatalogue(await readCatalogue(db));
+const catalogue=await readCatalogue(db);
+configureCatalogue(catalogue);
 db.close();
 
 function draft(seed=1) {
@@ -24,7 +26,7 @@ function draft(seed=1) {
 }
 
 test('the entire player pool has unique identities and valid nations',()=>{
-  assert.equal(PLAYERS.length,2370);
+  assert.equal(PLAYERS.length,1405);
   assert.equal(new Set(PLAYERS.map(p=>p.id)).size,PLAYERS.length);
   assert.ok(PLAYERS.every(p=>NATIONS.some(n=>n.id===p.nation)&&!Object.hasOwn(p,'cost')));
 });
@@ -101,7 +103,7 @@ test('country-year rolls always reveal the complete top five in source order',()
 });
 
 test('early estimates and modern country-year versions are independently rollable',()=>{
-  for(const id of ['USA-1932','USA-1934','HUN-1938','USA-2022','USA-2026']){
+  for(const id of ['USA-1932','USA-1934','HUN-1966','USA-2022','USA-2026']){
     const index=NATIONS.findIndex(n=>n.id===id);
     assert.ok(index>=0);
     const squad=Array(5).fill(null),weights=NATIONS.map(n=>offerWeight(n,squad));
@@ -122,9 +124,9 @@ test('the same person cannot be drafted from two different years',()=>{
   assert.strictEqual(selectPlayer(state,other.id,1),state);
 });
 
-test('historical identity links prevent duplicate former champions without merging later namesakes',()=>{
-  const early=PLAYERS.find(p=>p.nation==='URS-1970'&&p.name.includes('Korchnoi'));
-  const later=PLAYERS.find(p=>p.nation==='SUI-2000'&&p.name.includes('Korchnoi'));
+test('historical identity links prevent duplicate transferred players without merging later namesakes',()=>{
+  const early=PLAYERS.find(p=>p.nation==='URS-1992'&&p.name.includes('Gelfand'));
+  const later=PLAYERS.find(p=>p.nation==='ISR-2010'&&p.name.includes('Gelfand'));
   assert.ok(early&&later);
   assert.equal(early.personId,later.personId);
   assert.equal(canDraft(later,[early.id,null,null,null,null]),false);
@@ -142,6 +144,31 @@ test('saved offers retain disabled top-five players and reject altered rankings 
   assert.equal(validSave({...s,catalogueRelease:'old-data'}),false);
   assert.equal(validSave({...s,offer:{...s.offer,players:s.offer.players.slice(0,3)}}),false);
   assert.equal(validSave({...s,offer:{...s.offer,players:[...s.offer.players].reverse()}}),false);
+});
+
+test('saves with removed country-year offers or picks are rejected safely after a catalogue update',()=>{
+  const source=JSON.parse(readFileSync(new URL('../data/fide-snapshots.json',import.meta.url))).snapshots.find(s=>s.year===2004).countries.find(c=>c.federation==='USA');
+  const nation={id:'USA-2004',code:'USA',name:'United States',flag:'🇺🇸',year:2004,kind:'country',players:[]};
+  const players=source.players.map(p=>({id:`USA-2004:fide:${p.fideId}`,personId:`fide:${p.fideId}`,fideId:p.fideId,nation:nation.id,federation:'USA',year:2004,name:p.name,rawRating:p.rawRating,rating:p.rawRating,eraAdjustment:0,rank:p.rank}));
+  nation.players=players.map(p=>p.id);
+  const legacy={...catalogue,metadata:{...catalogue.metadata,release:'before-2700'},nations:[...catalogue.nations,nation],players:[...catalogue.players,...players]};
+  let offered,picked,active;
+  try{
+    configureCatalogue(legacy);
+    offered={...initialState(),offer:{nation:nation.id,players:nation.players,traits:rollTraits(players,random(1)),profiles:rollProfiles(players,random(2))}};
+    picked=selectPlayer(offered,players[0].id,0);
+    const completed=completeDraft(picked,random(3));
+    active={...completed,phase:'tournament',tournament:startTournament(completed.squad,completed.teamName,3,completed.traits,completed.profiles)};
+    for(const save of [offered,picked,active])assert.ok(validSave(save));
+  }finally{configureCatalogue(catalogue);}
+  for(const save of [offered,picked,active]){
+    const before=structuredClone(save);
+    assert.equal(restoreSave(save),null);
+    assert.equal(validSave(save),false);
+    assert.deepEqual(save,before);
+    // Missing IDs are rejected even if someone rewrites the release marker.
+    assert.equal(restoreSave({...save,catalogueRelease:catalogue.metadata.release}),null);
+  }
 });
 
 test('a tournament requires five unique players and accepts an elite squad without a budget',()=>{

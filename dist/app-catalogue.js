@@ -64,7 +64,7 @@ export function ratingGuide() {
       `game base of 2840. Match traits, style, form, daily performance and fatigue then produce his ` +
       `effective rating.</p><p>The same game bases govern drafting, board order, reserve planning, ` +
       `tournament seeding and the national opponent field for both sides. Country top fives follow source ` +
-      `ratings. A country-year is playable only if at least one source rating is above 2650. Classic and ` +
+      `ratings. A country-year is playable only if at least one source rating is ${CATALOGUE.minimumTopRating} or higher. Classic and ` +
       `Expert still control draft rating visibility.</p></div>` +
       `<button class="primary-button" data-action="close">Back to the game →</button>`,
   );
@@ -245,7 +245,7 @@ export function archive() {
       }</select><div id="archive-countries"></div><div class="rules-note">` +
       `<strong>Era-balanced game ratings.</strong><p>${
         esc(ERA_DISCLAIMER)
-      } Only country-year snapshots with at least one player with a source rating above 2650 are included; ` +
+      } Only country-year snapshots with at least one player with a source rating of ${CATALOGUE.minimumTopRating} or higher are included; ` +
       `all five players remain available within those snapshots.</p>` +
       `<strong>Earlier history is still being verified.</strong><p>${
         CATALOGUE.missingYears.length
@@ -267,7 +267,7 @@ export function renderArchiveYear(year) {
       nations.length
         ? `${nations.length} country snapshots · list dated ${nations[0].source.date}`
         : (CATALOGUE.belowCutoffYears || []).includes(Number(year))
-          ? `No country snapshot has a source rating above 2650 for ${Number(year)}.`
+          ? `No country snapshot has a source rating of ${CATALOGUE.minimumTopRating} or higher for ${Number(year)}.`
           : `No audited country top five is available for ${Number(year)} yet.`
     }</p><div class="archive-grid">${
       nations
@@ -535,7 +535,7 @@ export function rules() {
       `<button class="text-button" data-action="traits">Explore all player traits ↗</button></div>` +
       `<div class="rules-note"><strong>A fantasy, grounded in chess.</strong><p>${
         esc(ERA_DISCLAIMER)
-      } Country-year rolls require at least one player with a source rating above 2650. Top-five selection ` +
+      } Country-year rolls require at least one player with a source rating of ${CATALOGUE.minimumTopRating} or higher. Top-five selection ` +
       `uses source ratings and federation, independent of Olympiad participation. A ${
         OPPONENTS.length + 1
       }-team field, simplified Swiss pairings and simplified Sonneborn–Berger tiebreaks keep this prototype ` +
