@@ -50,15 +50,6 @@ export const PLAYER_BIOS = {
             "https://en.wikipedia.org/w/index.php?title=Jos%C3%A9_Ra%C3%BAl_Capablanca&oldid=1387761421"
           ]
         },
-        "portrait": {
-          "path": "portraits/chessmetrics-19593.jpg",
-          "author": "Unknown author (Keystone-France)",
-          "licence": "Public domain",
-          "licenceUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
-          "source": "https://commons.wikimedia.org/wiki/File:Jos%C3%A9_Ra%C3%BAl_Capablanca_1931.jpg",
-          "changes": "Wikimedia thumbnail; cropped to fit the frame.",
-          "sha256": "d8096f453ddf28e0d7c3a739dae5082fac2e7c56e0254969282967f8118b0a0c"
-        },
         "olympiads": [
           {
             "year": 1939,
@@ -119,7 +110,7 @@ export const PLAYER_BIOS = {
         },
         "portrait": {
           "path": "portraits/chessmetrics-73076.jpg",
-          "author": "Unknown author",
+          "author": "Unknown author / Bundesarchiv, Bild 102-00457",
           "licence": "CC BY-SA 3.0 de",
           "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0/de/deed.en",
           "source": "https://commons.wikimedia.org/wiki/File:Bundesarchiv_Bild_102-00457,_Emanuel_Lasker.jpg",
@@ -185,7 +176,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1930,
-            "text": "HUN",
+            "text": "HUN · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/k2w640ud.html"
             ]
@@ -445,14 +436,14 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1935,
-            "text": "FRA · Board 1",
+            "text": "FRA · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/t9x5vd1j.html"
             ]
           },
           {
             "year": 1939,
-            "text": "FRA · Board 1",
+            "text": "FRA · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/t9x5vd1j.html"
             ]
@@ -520,7 +511,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1931,
-            "text": "POL · Board 1",
+            "text": "POL · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/n1dzlh9h.html"
             ]
@@ -829,7 +820,7 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1931,
-            "text": "GER · Board 1",
+            "text": "GER · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/ztljjbtg.html"
             ]
@@ -1048,15 +1039,6 @@ export const PLAYER_BIOS = {
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Aron_Nimzowitsch&oldid=1381174822"
           ]
-        },
-        "portrait": {
-          "path": "portraits/chessmetrics-93234.jpg",
-          "author": "Not mentioned",
-          "licence": "Public domain",
-          "licenceUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
-          "source": "https://commons.wikimedia.org/wiki/File:Aron_Nimzowitsch.jpg",
-          "changes": "Wikimedia thumbnail; cropped to fit the frame.",
-          "sha256": "b93b603f5a03be18c1268bc5d2988be214a3580eead81fe1f30c403c5bdbc8c5"
         }
       }
     },
@@ -1119,7 +1101,7 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1933,
-            "text": "USA · Board 3 · Team gold",
+            "text": "USA · Board 3 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/rn9fvv7c.html"
             ]
@@ -1407,7 +1389,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2010,
-            "text": "UKR · Board 3 · Team gold",
+            "text": "UKR · Board 3 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/3xppjdje.html"
             ]
@@ -1428,7 +1410,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2016,
-            "text": "UKR · Board 1",
+            "text": "UKR · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/3xppjdje.html"
             ]
@@ -1516,7 +1498,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1960,
-            "text": "URS · Board 1 · Team gold",
+            "text": "URS · Board 1 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/o8maieuc.html"
             ]
@@ -1558,7 +1540,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1982,
-            "text": "URS · Board 1 res. · Team gold",
+            "text": "URS · Board 1 res. · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/o8maieuc.html"
             ]
@@ -1695,7 +1677,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1978,
-            "text": "URS · Board 2",
+            "text": "URS · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/ikkqkgyh.html"
             ]
@@ -1798,7 +1780,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1988,
-            "text": "URS · Board 2 · Team gold, Individual gold",
+            "text": "URS · Board 2 · Team gold, Individual silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/r93brrbf.html"
             ]
@@ -1901,14 +1883,14 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2010,
-            "text": "RUS · Board 1",
+            "text": "RUS · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/xfh7zp5h.html"
             ]
           },
           {
             "year": 2012,
-            "text": "RUS · Board 1",
+            "text": "RUS · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/xfh7zp5h.html"
             ]
@@ -1929,7 +1911,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2018,
-            "text": "RUS · Board 3 · Team bronze",
+            "text": "RUS · Board 3 · Team bronze, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/xfh7zp5h.html"
             ]
@@ -2025,7 +2007,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1992,
-            "text": "RUS · Board 1 · Team gold, Individual gold",
+            "text": "RUS · Board 1 · Team gold, Individual silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/ssimw2af.html"
             ]
@@ -2039,7 +2021,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1996,
-            "text": "RUS · Board 1 · Team gold, Individual gold",
+            "text": "RUS · Board 1 · Team gold, Individual gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/ssimw2af.html"
             ]
@@ -2272,14 +2254,14 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1974,
-            "text": "URS · Board 3 · Team gold",
+            "text": "URS · Board 3 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/59pz3v1e.html"
             ]
           },
           {
             "year": 1978,
-            "text": "URS · Board 1",
+            "text": "URS · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/59pz3v1e.html"
             ]
@@ -2381,7 +2363,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1956,
-            "text": "URS · Board 1 · Team gold",
+            "text": "URS · Board 1 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/zrfxxlxi.html"
             ]
@@ -2504,7 +2486,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1958,
-            "text": "URS · Board 2 · Team gold",
+            "text": "URS · Board 2 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/4o26ckqg.html"
             ]
@@ -2539,7 +2521,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1972,
-            "text": "URS · Board 3 · Team gold",
+            "text": "URS · Board 3 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/4o26ckqg.html"
             ]
@@ -2628,7 +2610,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2002,
-            "text": "HUN · Board 2 · Individual bronze",
+            "text": "HUN · Board 2 · Team silver, Individual bronze",
             "sources": [
               "https://www.olimpbase.org/players/d131h7xd.html"
             ]
@@ -2656,7 +2638,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2014,
-            "text": "HUN · Reserve",
+            "text": "HUN · Reserve · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/d131h7xd.html"
             ]
@@ -3199,7 +3181,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2004,
-            "text": "RUS · Board 3",
+            "text": "RUS · Board 3 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/o2m80aij.html"
             ]
@@ -3220,14 +3202,14 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2010,
-            "text": "RUS · Board 2",
+            "text": "RUS · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/o2m80aij.html"
             ]
           },
           {
             "year": 2012,
-            "text": "RUS · Board 2",
+            "text": "RUS · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/o2m80aij.html"
             ]
@@ -3467,7 +3449,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1996,
-            "text": "UKR · Board 1 · Individual bronze",
+            "text": "UKR · Board 1 · Team silver, Individual silver, Individual bronze",
             "sources": [
               "https://www.olimpbase.org/players/oeo8eigf.html"
             ]
@@ -3668,7 +3650,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2008,
-            "text": "ISR · Board 1",
+            "text": "ISR · Board 1 · Team silver, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/gs80e0ie.html"
             ]
@@ -3777,7 +3759,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1998,
-            "text": "RUS · Board 4 · Team gold, Individual bronze",
+            "text": "RUS · Board 4 · Team gold, Individual bronze, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/2cs0ak6l.html"
             ]
@@ -3798,7 +3780,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2004,
-            "text": "RUS · Board 1",
+            "text": "RUS · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/2cs0ak6l.html"
             ]
@@ -3915,7 +3897,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2018,
-            "text": "USA · Board 1",
+            "text": "USA · Board 1 · Team silver, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/npv393vg.html"
             ]
@@ -3929,7 +3911,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2024,
-            "text": "USA · Board 1",
+            "text": "USA · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/npv393vg.html"
             ]
@@ -4039,7 +4021,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2004,
-            "text": "IND · Board 1",
+            "text": "IND · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/mw0k8ogi.html"
             ]
@@ -4149,7 +4131,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2010,
-            "text": "ARM · Board 1",
+            "text": "ARM · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/8yc46a0e.html"
             ]
@@ -4184,7 +4166,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2024,
-            "text": "USA · Board 4 · Individual gold",
+            "text": "USA · Board 4 · Team silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/8yc46a0e.html"
             ]
@@ -4411,7 +4393,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2018,
-            "text": "USA · Board 2",
+            "text": "USA · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/37fbjhpa.html"
             ]
@@ -4425,7 +4407,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2024,
-            "text": "USA · Board 2",
+            "text": "USA · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/37fbjhpa.html"
             ]
@@ -4506,7 +4488,7 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1960,
-            "text": "USA · Board 1 · Individual bronze",
+            "text": "USA · Board 1 · Team silver, Individual bronze",
             "sources": [
               "https://www.olimpbase.org/players/q8aycaol.html"
             ]
@@ -4520,14 +4502,14 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1966,
-            "text": "USA · Board 1",
+            "text": "USA · Board 1 · Team silver, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/q8aycaol.html"
             ]
           },
           {
             "year": 1970,
-            "text": "USA · Board 1",
+            "text": "USA · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/q8aycaol.html"
             ]
@@ -4637,7 +4619,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2018,
-            "text": "USA · Board 3",
+            "text": "USA · Board 3 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/seqomg2g.html"
             ]
@@ -4822,14 +4804,14 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1998,
-            "text": "BUL · Board 1",
+            "text": "BUL · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/vlhj9bbg.html"
             ]
           },
           {
             "year": 2000,
-            "text": "BUL · Board 1",
+            "text": "BUL · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/vlhj9bbg.html"
             ]
@@ -5337,7 +5319,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2004,
-            "text": "RUS · Board 2",
+            "text": "RUS · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/ltx55jxe.html"
             ]
@@ -5358,7 +5340,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2010,
-            "text": "RUS · Board 3",
+            "text": "RUS · Board 3 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/ltx55jxe.html"
             ]
@@ -5439,7 +5421,7 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 2014,
-            "text": "HUN · Board 4",
+            "text": "HUN · Board 4 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/9v3j7ffg.html"
             ]
@@ -5549,14 +5531,14 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2010,
-            "text": "RUS · Board 4 · Individual gold",
+            "text": "RUS · Board 4 · Team silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/isk2qyyg.html"
             ]
           },
           {
             "year": 2012,
-            "text": "RUS · Board 3 · Individual bronze",
+            "text": "RUS · Board 3 · Team silver, Individual bronze",
             "sources": [
               "https://www.olimpbase.org/players/isk2qyyg.html"
             ]
@@ -5802,7 +5784,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2008,
-            "text": "AZE · Board 3",
+            "text": "AZE · Board 3 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/j3tplzzf.html"
             ]
@@ -5863,15 +5845,6 @@ export const PLAYER_BIOS = {
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Jan-Krzysztof_Duda&oldid=1390168850"
           ]
-        },
-        "portrait": {
-          "path": "portraits/fide-1170546.jpg",
-          "author": "Danuta Matloch / Ministerstwo Kultury, Dziedzictwa Narodowego i Sportu",
-          "licence": "CC BY 3.0 pl",
-          "licenceUrl": "https://creativecommons.org/licenses/by/3.0/pl/deed.en",
-          "source": "https://commons.wikimedia.org/wiki/File:Jan-Krzysztof_Duda_2021_(cropped).jpg",
-          "changes": "Wikimedia thumbnail; cropped to fit the frame.",
-          "sha256": "5e303dd1768ed7466f1700d5d0f50e9886e31440d89e36081974c44d166a0a86"
         },
         "olympiads": [
           {
@@ -6307,15 +6280,6 @@ export const PLAYER_BIOS = {
             "https://en.wikipedia.org/w/index.php?title=Nihal_Sarin&oldid=1388548514"
           ]
         },
-        "portrait": {
-          "path": "portraits/fide-25092340.jpg",
-          "author": "Unknown author",
-          "licence": "Public domain",
-          "licenceUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
-          "source": "https://commons.wikimedia.org/wiki/File:NihalSarin-wrb2023.jpg",
-          "changes": "Wikimedia thumbnail; cropped to fit the frame.",
-          "sha256": "99977bd7b8abcbd8d830cedc40b04d3731e804fda1444f15d1eda3512661e8ac"
-        },
         "olympiads": [
           {
             "year": 2022,
@@ -6678,7 +6642,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2026,
-            "text": "CHN · Board 2",
+            "text": "CHN · Board 2 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/f7rnhlv6.html"
             ]
@@ -6961,7 +6925,7 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1972,
-            "text": "HUN · Board 2 res.",
+            "text": "HUN · Board 2 res. · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/q24sks0a.html"
             ]
@@ -6982,7 +6946,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1980,
-            "text": "HUN · Board 3",
+            "text": "HUN · Board 3 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/q24sks0a.html"
             ]
@@ -7099,7 +7063,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1974,
-            "text": "YUG · Board 2",
+            "text": "YUG · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/5nllnfnk.html"
             ]
@@ -7718,7 +7682,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2002,
-            "text": "HUN · Board 1",
+            "text": "HUN · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/bj5j9jvb.html"
             ]
@@ -7746,7 +7710,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2014,
-            "text": "HUN · Board 1",
+            "text": "HUN · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/bj5j9jvb.html"
             ]
@@ -7952,7 +7916,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2012,
-            "text": "RUS · Reserve · Individual gold",
+            "text": "RUS · Reserve · Team silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/4m6woq6h.html"
             ]
@@ -8027,7 +7991,7 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1998,
-            "text": "UKR · Board 2 res. · Team bronze",
+            "text": "UKR · Board 2 res. · Team bronze, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/7b9f7xdi.html"
             ]
@@ -8076,7 +8040,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2016,
-            "text": "UKR · Board 2",
+            "text": "UKR · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/7b9f7xdi.html"
             ]
@@ -8222,7 +8186,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2018,
-            "text": "ISR · Reserve",
+            "text": "ISR · Reserve · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/5jrnbnpc.html"
             ]
@@ -8538,7 +8502,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2006,
-            "text": "CHN · Board 4 · Individual gold",
+            "text": "CHN · Board 4 · Team silver, Individual silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/g8e4oiy8.html"
             ]
@@ -8662,7 +8626,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2006,
-            "text": "CHN · Board 1",
+            "text": "CHN · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/5v7jjr1b.html"
             ]
@@ -8690,7 +8654,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2018,
-            "text": "CHN · Board 4 · Team gold",
+            "text": "CHN · Board 4 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/5v7jjr1b.html"
             ]
@@ -8945,7 +8909,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2018,
-            "text": "USA · Board 4",
+            "text": "USA · Board 4 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/nxl7r17h.html"
             ]
@@ -9154,7 +9118,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1996,
-            "text": "UKR · Board 1 res.",
+            "text": "UKR · Board 1 res. · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/seqc4emj.html"
             ]
@@ -9374,7 +9338,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2008,
-            "text": "ISR · Board 3",
+            "text": "ISR · Board 3 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/o22kk28d.html"
             ]
@@ -9691,15 +9655,6 @@ export const PLAYER_BIOS = {
             "https://en.wikipedia.org/w/index.php?title=Paul_Keres&oldid=1379399715"
           ]
         },
-        "portrait": {
-          "path": "portraits/chessmetrics-63804.jpg",
-          "author": "Photographer unknown, own scan",
-          "licence": "Public domain",
-          "licenceUrl": "https://commons.wikimedia.org/wiki/Commons:Public_domain",
-          "source": "https://commons.wikimedia.org/wiki/File:Paul_Keres.jpg",
-          "changes": "Wikimedia thumbnail; cropped to fit the frame.",
-          "sha256": "391986af7d57f89bc465fae98adeaab393040319ef5f6d65fdcdf1bf144988f2"
-        },
         "olympiads": [
           {
             "year": 1935,
@@ -9710,7 +9665,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1937,
-            "text": "EST · Board 1",
+            "text": "EST · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/cq6agwkb.html"
             ]
@@ -9847,7 +9802,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1954,
-            "text": "URS · Board 3 · Team gold",
+            "text": "URS · Board 3 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/02oqcsug.html"
             ]
@@ -9942,7 +9897,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1966,
-            "text": "URS · Board 4 · Team gold",
+            "text": "URS · Board 4 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/68oawwed.html"
             ]
@@ -10059,14 +10014,14 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1970,
-            "text": "HUN · Board 1",
+            "text": "HUN · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/lhnzltxf.html"
             ]
           },
           {
             "year": 1972,
-            "text": "HUN · Board 1",
+            "text": "HUN · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/lhnzltxf.html"
             ]
@@ -10087,7 +10042,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1980,
-            "text": "HUN · Board 1",
+            "text": "HUN · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/lhnzltxf.html"
             ]
@@ -10115,7 +10070,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1988,
-            "text": "HUN · Board 1 · Individual bronze",
+            "text": "HUN · Board 1 · Individual bronze, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/lhnzltxf.html"
             ]
@@ -10129,7 +10084,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1994,
-            "text": "HUN · Board 2 · Individual bronze",
+            "text": "HUN · Board 2 · Individual bronze, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/lhnzltxf.html"
             ]
@@ -10217,14 +10172,14 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1966,
-            "text": "URS · Board 2 res. · Team gold",
+            "text": "URS · Board 2 res. · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/1r7zr77g.html"
             ]
           },
           {
             "year": 1968,
-            "text": "URS · Board 1 res. · Team gold",
+            "text": "URS · Board 1 res. · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/1r7zr77g.html"
             ]
@@ -10238,7 +10193,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1978,
-            "text": "URS · Board 3",
+            "text": "URS · Board 3 · Team silver, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/1r7zr77g.html"
             ]
@@ -10317,7 +10272,7 @@ export const PLAYER_BIOS = {
         },
         "portrait": {
           "path": "portraits/fide-2000032.jpg",
-          "author": "© James F. Perry",
+          "author": "© 2003 James F. Perry",
           "licence": "CC BY-SA 3.0",
           "licenceUrl": "https://creativecommons.org/licenses/by-sa/3.0",
           "source": "https://commons.wikimedia.org/wiki/File:Seirawan0301_137.jpg",
@@ -10327,7 +10282,7 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1980,
-            "text": "USA · Board 2",
+            "text": "USA · Board 2 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/lzpftltg.html"
             ]
@@ -10355,7 +10310,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1990,
-            "text": "USA · Board 1",
+            "text": "USA · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/lzpftltg.html"
             ]
@@ -10376,7 +10331,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1998,
-            "text": "USA · Board 3",
+            "text": "USA · Board 3 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/lzpftltg.html"
             ]
@@ -10390,7 +10345,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2002,
-            "text": "USA · Board 2",
+            "text": "USA · Board 2 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/lzpftltg.html"
             ]
@@ -10637,7 +10592,7 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1952,
-            "text": "URS · Board 4 · Team gold",
+            "text": "URS · Board 4 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/kwcqa64c.html"
             ]
@@ -10665,7 +10620,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1968,
-            "text": "URS · Board 4 · Team gold",
+            "text": "URS · Board 4 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/kwcqa64c.html"
             ]
@@ -10679,7 +10634,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1980,
-            "text": "URS · Board 4 · Team gold",
+            "text": "URS · Board 4 · Team gold, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/kwcqa64c.html"
             ]
@@ -10761,7 +10716,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1986,
-            "text": "URS · Board 4 · Team gold, Individual gold",
+            "text": "URS · Board 4 · Team gold, Individual silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/6ugukmif.html"
             ]
@@ -10803,7 +10758,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2000,
-            "text": "GER · Board 1",
+            "text": "GER · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/6ugukmif.html"
             ]
@@ -10898,7 +10853,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1976,
-            "text": "NED · Board 1 · Individual gold",
+            "text": "NED · Board 1 · Team silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/ztp57vjb.html"
             ]
@@ -11050,21 +11005,21 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1984,
-            "text": "ENG · Board 3",
+            "text": "ENG · Board 3 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/y26k4ico.html"
             ]
           },
           {
             "year": 1986,
-            "text": "ENG · Board 1 res.",
+            "text": "ENG · Board 1 res. · Team silver, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/y26k4ico.html"
             ]
           },
           {
             "year": 1988,
-            "text": "ENG · Board 2",
+            "text": "ENG · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/y26k4ico.html"
             ]
@@ -11323,28 +11278,28 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1939,
-            "text": "POL · Board 2 · Individual gold",
+            "text": "POL · Board 2 · Team silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/c6mc60wj.html"
             ]
           },
           {
             "year": 1950,
-            "text": "ARG · Board 1 · Individual gold",
+            "text": "ARG · Board 1 · Team silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/c6mc60wj.html"
             ]
           },
           {
             "year": 1952,
-            "text": "ARG · Board 1 · Individual gold",
+            "text": "ARG · Board 1 · Team silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/c6mc60wj.html"
             ]
           },
           {
             "year": 1954,
-            "text": "ARG · Board 1",
+            "text": "ARG · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/c6mc60wj.html"
             ]
@@ -11365,7 +11320,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1962,
-            "text": "ARG · Board 1 · Team bronze",
+            "text": "ARG · Board 1 · Team bronze, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/c6mc60wj.html"
             ]
@@ -11623,14 +11578,14 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1978,
-            "text": "URS · Board 2 res.",
+            "text": "URS · Board 2 res. · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/siswak0g.html"
             ]
           },
           {
             "year": 1984,
-            "text": "URS · Board 3 · Team gold, Individual gold",
+            "text": "URS · Board 3 · Team gold, Individual silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/siswak0g.html"
             ]
@@ -11948,7 +11903,7 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 2014,
-            "text": "ENG · Board 1",
+            "text": "ENG · Board 1 · Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/tfr3xz1e.html"
             ]
@@ -12051,21 +12006,21 @@ export const PLAYER_BIOS = {
         "olympiads": [
           {
             "year": 1984,
-            "text": "ENG · Board 2 res.",
+            "text": "ENG · Board 2 res. · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/zjlrfzfi.html"
             ]
           },
           {
             "year": 1986,
-            "text": "ENG · Board 3 · Individual gold",
+            "text": "ENG · Board 3 · Team silver, Individual gold",
             "sources": [
               "https://www.olimpbase.org/players/zjlrfzfi.html"
             ]
           },
           {
             "year": 1988,
-            "text": "ENG · Board 1",
+            "text": "ENG · Board 1 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/zjlrfzfi.html"
             ]
@@ -12259,21 +12214,21 @@ export const PLAYER_BIOS = {
           },
           {
             "year": 1984,
-            "text": "ENG · Board 2 · Individual gold ×2",
+            "text": "ENG · Board 2 · Team silver, Individual gold ×2",
             "sources": [
               "https://www.olimpbase.org/players/kuksuqwn.html"
             ]
           },
           {
             "year": 1986,
-            "text": "ENG · Board 2",
+            "text": "ENG · Board 2 · Team silver",
             "sources": [
               "https://www.olimpbase.org/players/kuksuqwn.html"
             ]
           },
           {
             "year": 1988,
-            "text": "ENG · Board 3",
+            "text": "ENG · Board 3 · Team silver, Individual silver",
             "sources": [
               "https://www.olimpbase.org/players/kuksuqwn.html"
             ]

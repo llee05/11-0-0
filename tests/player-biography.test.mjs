@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync, readdirSync} from 'node:fs';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {PLAYER_BIOS} from '../dist/player-bios-data.js';
 import {CAREER_PROFILES} from '../dist/traits.js';
 import {ageOn, biographyFor, biographyMarkup, playerName, biographyDialog} from '../dist/player-biography.js';
@@ -49,6 +50,24 @@ test('biography data covers the sourced career batch with localised, cited 40–
   }
 });
 
+test('OlimpBase medals survive extraction, publication and the earlier-appearance view', () => {
+  const url = 'https://www.olimpbase.org/players/npv393vg.html';
+  const expected = [
+    {year: 2016, text: 'USA · Board 1 · Team gold, Individual bronze', sources: [url]},
+    {year: 2018, text: 'USA · Board 1 · Team silver, Individual silver', sources: [url]},
+  ];
+  const parsed = JSON.parse(execFileSync('python3', ['-B', '-c',
+    `import json, pathlib, runpy
+extract = runpy.run_path('scripts/import-biography-olympiads.py')['appearances']
+print(json.dumps(extract(pathlib.Path('tests/fixtures/caruana-olympiads.html').read_text(), '${url}')))`,
+  ], {encoding: 'utf8'}));
+  assert.deepEqual(parsed, expected);
+  const player = {...carlsen, personId: 'fide:2020009', name: 'Fabiano Caruana'};
+  const records = biographyFor(player).olympiads;
+  for (const entry of expected) assert.deepEqual(records.find(o => o.year === entry.year), entry);
+  assert.match(biographyMarkup(player), /2018 · USA · Board 1 · Team silver, Individual silver/);
+});
+
 test('every committed portrait has free licence metadata, attribution, matching bytes and an offline/static allowlist entry', () => {
   const paths=[];
   for (const locales of Object.values(PLAYER_BIOS.players)) for (const record of Object.values(locales)) {
@@ -66,6 +85,24 @@ test('every committed portrait has free licence metadata, attribution, matching 
   assert.ok(paths.length > 0);
   assert.deepEqual(readdirSync(new URL('../dist/portraits/',import.meta.url)).sort(),paths.map(p=>p.slice(10)).sort());
   for (const name of ['player-biography.js','player-bios-data.js']) assert.ok(BROWSER_ASSETS.includes(name));
+});
+
+test('excluded portraits use initials in names and records and leave the asset cohort', () => {
+  for (const [personId, name, path] of [
+    ['fide:25092340', 'Nihal Sarin', 'fide-25092340'],
+    ['chessmetrics:19593', 'José Raúl Capablanca', 'chessmetrics-19593'],
+    ['chessmetrics:93234', 'Aron Nimzowitsch', 'chessmetrics-93234'],
+    ['chessmetrics:63804', 'Paul Keres', 'chessmetrics-63804'],
+    ['fide:1170546', 'Jan-Krzysztof Duda', 'fide-1170546'],
+  ]) {
+    const player = {...carlsen, personId, name};
+    assert.equal(biographyFor(player).portrait, undefined);
+    assert.match(playerName(player, true), /player-initials/);
+    const html = biographyMarkup(player);
+    assert.match(html, /player-initials/);
+    assert.doesNotMatch(html, /<img|bio-credit/);
+    assert.ok(!BROWSER_ASSETS.includes(`portraits/${path}.jpg`));
+  }
 });
 
 const carlsen = {id:'NOR-2026:fide:1503014', personId:'fide:1503014', name:'Magnus Carlsen', flag:'🇳🇴',
