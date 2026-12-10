@@ -1,4 +1,5 @@
 // Draft cards, squad registration and offer comparisons.
+import { copy } from './content.js';
 import { ui } from './app-state.js';
 import {
   nationById,
@@ -36,12 +37,8 @@ function hero() {
       ? 'Team registration'
       : nation
         ? `${esc(nation.name)}, ${esc(offerPeriod(nation))}`
-        : 'Open your scorebook.'
-  }</h1><p>${
-    count() === 5
-      ? 'Five names entered. Check the boards.'
-      : 'One name for the team sheet. Choose carefully.'
-  }</p></div></section>`;
+        : copy.draft.heading
+  }</h1></div></section>`;
 }
 function squadSlot(id, i) {
   const p = playerById(id);
@@ -78,7 +75,7 @@ function squadPanel() {
     `<span class="section-number">02 / TEAM REGISTRATION</span><h2>Team registration</h2></div>` +
     `<button class="text-button on-dark" data-action="team-name" aria-label="${
       esc(ui.state.teamName)
-    } — rename team">${
+    }${copy.draft.rename}">${
       count() || ui.state.teamName !== initialState().teamName
         ? esc(ui.state.teamName)
         : 'Name your team'
@@ -86,9 +83,9 @@ function squadPanel() {
     `<div class="board-coordinate coordinate-top">a <span>b</span> c <span>d</span> e <span>f</span> g ` +
     `<span>h</span></div><div class="squad-grid">${
       ui.state.squad.slice(0, 4).map(squadSlot).join('')
-    }</div><div class="reserve-row"><span class="reserve-note">FOUR MINDS.<br>ONE MISSION.</span>${
+    }</div><div class="reserve-row">${
       squadSlot(ui.state.squad[4], 4)
-    }<span class="reserve-note reserve-right">THE ROAD<br>TO 11–0–0.</span></div>` +
+    }</div>` +
     `<div class="board-coordinate coordinate-bottom">a <span>b</span> c <span>d</span> e <span>f</span> g ` +
     `<span>h</span></div></div><div class="squad-summary"><div>` +
     `<span class="mini-label">PLAYERS DRAFTED</span><strong>${
@@ -100,12 +97,12 @@ function squadPanel() {
           : average(ui.state.squad.slice(0, 4))
         : '—'
     }<small> ELO</small></strong></div></div><div class="squad-profiles">` +
-    `<span>You choose the lineup.</span><button class="text-button on-dark" data-action="profiles" ${
+    `<button class="text-button on-dark" data-action="profiles" ${
       count() ? '' : 'disabled'
     }>Team profiles ↗</button></div><div class="squad-panel-bottom"><span><span class="mint-dot"></span> ${
       complete
-        ? 'Squad complete. Ready for the world.'
-        : 'Select a board, then draft a player to fill it.'
+        ? copy.draft.complete
+        : copy.draft.emptySlot
     }</span><button class="text-button on-dark" data-action="sort">Order by rating ${
       icons.spin
     }</button></div></section>`
@@ -122,9 +119,7 @@ export function compareDraft() {
     : [];
   const best = Math.max(...values);
   modal(
-    `<span class="section-number">YOUR CURRENT OFFER</span><h2 id="dialog-title">Compare the five.</h2>` +
-      `<p class="dialog-lead">Balance immediate strength, specialist conditions and endurance. These are ` +
-      `the assignments already rolled for this offer.</p>
+    `<h2 id="dialog-title">${copy.draft.compare}</h2>
     <div class="comparison-grid">${
         offer.players
           .map((id) => {
@@ -144,7 +139,7 @@ export function compareDraft() {
                   }</p><p class="comparison-outlook"><strong>${
                     (value * 100).toFixed(1)
                   }%</strong> reference board score${
-                    available && Math.abs(value - best) < 1e-12 ? ' · Highest available outlook' : ''
+                    available && Math.abs(value - best) < 1e-12 ? ` · ${copy.draft.bestEstimate}` : ''
                   }</p>`
                   : '<p class="comparison-outlook">Expert · ratings and rating-derived estimates hidden</p>'
               }
@@ -157,7 +152,7 @@ export function compareDraft() {
                 SWINGS[profile.consistency]
               } Elo</dd></div><div><dt>Starting form</dt><dd>${
                 signed(profile.form * FORM_ELO)
-              } Elo, evolves during play</dd></div>` +
+              } ${copy.draft.formChange}</dd></div>` +
               `</dl>
         <button class="secondary-button" data-action="pick" data-id="${esc(id)}" ${
                 available ? '' : 'disabled'
@@ -168,12 +163,9 @@ export function compareDraft() {
       }</div>
     <p class="planning-note">${
         classic
-          ? 'The reference outlook is the same estimate used by Quick Draft: average board score across nine ' +
-            'appearances in eleven rounds against a neutral 2720 reference, integrating trait/style effects, ' +
-            'fatigue, decaying starting form and daily swings. It is a comparison aid, not a forecast of your ' +
-            'tournament.'
-          : 'Expert keeps source ratings, game ratings and estimates derived from ratings hidden here. Compare visible traits, styles and profiles.'
-      } Source observations and all five offered players stay unchanged.</p>` +
+          ? copy.draft.reference
+          : copy.draft.expert
+      }</p>` +
       `<button class="primary-button" data-action="close">Back to the offer →</button>`,
     'planning',
   );
@@ -225,11 +217,11 @@ function draftConsole() {
     `<span class="draft-pick">PICK <strong>${
       Math.min(5, count() + 1)
     }</strong> OF 5</span></div><h2>${
-      complete ? 'The sheet is complete.' : 'Choose one for the team.'
+      complete ? copy.draft.completeHeading : copy.draft.pickHeading
     }</h2><p class="console-description">${
       complete
-        ? 'Your five are ready. Set your boards before round one.'
-        : 'Published top fives and pre-1927 Legends. Every offer keeps all five names.'
+        ? copy.draft.ready
+        : copy.draft.offers
     }</p><div class="mode-switch" role="group" aria-label="Draft difficulty">` +
     `<button data-action="mode" data-mode="classic" class="${
       ui.state.mode === 'classic' ? 'active' : ''
@@ -241,14 +233,14 @@ function draftConsole() {
       count() || offer ? 'disabled' : ''
     }>Expert <span>Ratings hidden</span></button></div>${
       complete
-        ? `<div class="complete-draft"><span>♖</span><strong>The world is waiting.</strong>` +
-          `<p>Four boards, eleven rounds.<br>How far can your team go?</p><div class="complete-stats"><span>${
+        ? `<div class="complete-draft"><span>♖</span>` +
+          `<div class="complete-stats"><span>${
             revealed() ? average(ui.state.squad.slice(0, 4)) : '????'
           }<small>STARTING ELO</small></span><span>5<small>UNIQUE PLAYERS</small></span></div></div>` +
           `<button class="primary-button" data-action="start" ${
             ui.busy ? 'disabled' : ''
           }>Enter the Olympiad <span>→</span></button>` +
-          `<p class="under-button">Click two players on your team to swap their positions.</p>`
+          `<p class="under-button">${copy.draft.swap}</p>`
         : `<div class="nation-draw ${offer ? 'drawn' : ''} ${
           ui.busy ? 'spinning' : ''
         }" aria-live="polite"><div class="nation-flag">${
@@ -258,16 +250,16 @@ function draftConsole() {
             ? nation.kind === 'legends'
               ? 'YOUR LEGENDS COLLECTION'
               : 'YOUR FEDERATION DRAW'
-            : 'THE WORLD IS YOUR PLAYER POOL'
+            : copy.draft.pool
         }</span><strong>${
           nation
             ? `${esc(nation.name)} <b class="snapshot-year">${offerPeriod(nation)}</b>`
-            : 'Which country and year?'
+            : copy.draft.drawPrompt
         }</strong><small>${
           nation
             ? `${
               nation.kind === 'legends'
-                ? 'MIXED ERAS · FIVE HISTORICAL GREATS'
+                ? copy.draft.legends
                 : `${nation.code} / TOP FIVE · ${nation.source.date}`
             }`
             : `${CATALOGUE.countrySnapshotCount.toLocaleString()} country-year rolls + ${
@@ -285,32 +277,22 @@ function draftConsole() {
               }</div><button class="snapshot-source text-button" data-action="snapshot-source">Rating list &amp; ` +
               `source ↗</button><button class="reroll-button" data-action="reroll" ${
                 !ui.state.rerolls || ui.busy ? 'disabled' : ''
-              }>${icons.spin} &nbsp; Redraw nation <span>${
+              }>${icons.spin} &nbsp; ${copy.draft.redraw} <span>${
                 ui.state.rerolls
-              } left</span></button><p class="under-button">Choose wisely. This pick is permanent.</p>`
+              } left</span></button><p class="under-button">${copy.draft.permanent}</p>`
             : `<button class="primary-button" data-action="spin" ${ui.busy ? 'disabled' : ''}>${
               icons.spin
             } ${
               ui.busy
                 ? ui.quickSimRunning
                   ? 'Simulating the Olympiad…'
-                  : 'Drawing your nation…'
-                : 'Spin a nation'
+                  : copy.draft.drawing
+                : copy.draft.draw
             } <span>→</span></button><p class="under-button">${
               ui.state.rerolls
-            } nation rerolls available. Make them count.</p>`
+            } ${copy.draft.rerolls}</p>`
         }`
     }</section>`
-  );
-}
-function bottomCards() {
-  return (
-    `<section class="insight-row"><div class="insight"><span class="insight-icon">♙</span><div>` +
-    `<strong>Build beyond borders</strong><p>Your dream team, drawn from across the world.</p></div></div>` +
-    `<div class="insight"><span class="insight-icon">⚑</span><div><strong>The real team format</strong>` +
-    `<p>Four active boards. One game-changing reserve.</p></div></div><div class="insight">` +
-    `<span class="insight-icon">✦</span><div><strong>Chase the impossible</strong>` +
-    `<p>Eleven wins. No draws. No losses. Can you?</p></div></div></section>`
   );
 }
 export function renderDraft() {
@@ -332,15 +314,15 @@ export function renderDraft() {
       ui.quickSimRunning
         ? 'Playing 11 rounds with automatic rotation…'
         : count() === 5
-          ? 'Your squad. Auto-rotate all 11 rounds.'
+          ? copy.draft.quickComplete
           : count()
-            ? 'Keep your picks. Auto-draft and simulate.'
-            : 'Auto-draft a squad. Play all 11 rounds.'
+            ? copy.draft.quickPartial
+            : copy.draft.quickEmpty
     }</small></div></div><div class="draft-layout">${draftConsole()}${squadPanel()}</div>${
       eraNotice()
-    }${bottomCards()}<div class="reset-row"><span><span class="mint-dot">` +
-    `</span> Your progress saves automatically in this browser.</span>` +
-    `<button class="text-button" data-action="reset">Start fresh ${
+    }<div class="reset-row"><span><span class="mint-dot">` +
+    `</span> ${copy.draft.saved}</span>` +
+    `<button class="text-button" data-action="reset">${copy.draft.newDraft} ${
       icons.spin
     }</button></div></div>`
   );

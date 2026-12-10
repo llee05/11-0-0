@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="theme-color" content="#f7f0df">
   <meta name="catalogue-url" content="/api/catalog">
-  <meta name="description" content="Spin a nation. Draft your dream chess team. Chase a perfect 11–0–0 at the Fantasy Olympiad.">
+  <meta name="description" content="Draft five players from historical rating lists and manage their lineup through eleven rounds of a simulated Chess Olympiad.">
   <title>11–0–0 · The Fantasy Chess Olympiad</title>
   <script>
     (() => {
@@ -27,14 +27,14 @@
   <a class="skip-link" href="#main">Skip to game</a>
   <header class="site-header">
     <div class="header-inner">
-      <a class="brand" href="./"><img class="brand-mark" src="./knight.svg" alt="" width="32" height="39"><span>11<span class="brand-dash">–</span>0<span class="brand-dash">–</span>0<span class="brand-dot">.</span></span><span class="brand-description">my Olympiad scorebook</span></a>
-      <div class="scorebook-name"><span>NAME</span><button id="scorebook-team-name" data-action="team-name" disabled>Name your team</button><small>FOUR BOARDS / ONE RESERVE / ELEVEN ROUNDS</small></div>
+      <a class="brand" href="./"><img class="brand-mark" src="./knight.svg" alt="" width="32" height="39"><span>11<span class="brand-dash">–</span>0<span class="brand-dash">–</span>0<span class="brand-dot">.</span></span></a>
+      <div class="scorebook-name"><span>NAME</span><button id="scorebook-team-name" data-action="team-name" disabled>Name your team</button></div>
       <nav aria-label="Main navigation"><button class="nav-item active" data-action="game">Team sheet <span class="nav-dot"></span></button><button class="nav-item" data-action="history">Best runs</button><button class="nav-item" data-action="rules">How to play <span class="small-arrow">↗</span></button><button id="theme-toggle" class="theme-toggle" type="button" aria-label="Dark mode" aria-pressed="false" title="Switch to dark mode"><svg class="theme-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20.5 14.3A8.5 8.5 0 0 1 9.7 3.5a8.5 8.5 0 1 0 10.8 10.8Z"/></svg><svg class="theme-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.5 1.5m11 11L19 19M5 19l1.5-1.5m11-11L19 5"/></svg></button></nav>
     </div>
   </header>
   <div id="save-status" class="save-status content-wrap" role="status" hidden></div>
   <main id="main"></main>
-  <footer><button data-action="data">Saves &amp; offline ↗</button><a class="footer-brand" href="./">11–0–0.</a><span>Your team. Your match sheets. Eleven rounds.</span><button data-action="about">An independent fantasy game <span>↗</span></button></footer>
+  <footer><button data-action="data">Saves &amp; offline ↗</button><a class="footer-brand" href="./">11–0–0.</a><button data-action="about">About <span>↗</span></button></footer>
   <div id="toast" role="status" aria-live="polite"></div>
   <dialog id="dialog" aria-labelledby="dialog-title"><div id="dialog-content"></div></dialog>
   <script type="module" src="./app.js"></script>

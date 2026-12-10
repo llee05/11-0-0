@@ -1,4 +1,5 @@
 // Browser saves, best-run persistence and portable backup controls.
+import { copy } from './content.js';
 import {
   HISTORY_KEY,
   parseRunHistory,
@@ -71,7 +72,7 @@ export function initializeStorage() {
       localStorage.getItem('11-0-0:save:v1')
     )
       ui.saveNotice =
-        'Player profiles are here. Your older game remains stored separately; a fresh draft uses stamina, styles and form.';
+        copy.storage.oldRules;
   } catch {
     ui.backupBlocked = ui.initialSaveRaw !== null; /* Never replace a save whose backup failed. */
   }
@@ -205,7 +206,7 @@ export async function loadLatest() {
     $('#dialog').close();
     saveStatus();
     render();
-    toast('Latest game loaded. You can continue in this tab.');
+    toast(copy.storage.loaded);
   } catch (error) {
     toast(error.message || 'The latest game could not be loaded. Your current tab is unchanged.');
   }
@@ -230,18 +231,13 @@ export function downloadBackup(game = ui.state, runs = ui.bestRuns) {
 }
 export function dataDialog() {
   modal(
-    `<span class="section-number">YOUR GAME. YOUR DEVICE.</span>` +
-      `<h2 id="dialog-title">Saves &amp; offline.</h2>` +
-      `<p class="dialog-lead">Download your game and Best runs to keep a copy or move between browsers. ` +
-      `Import previews the contents before replacing progress. Reports from older rules can be imported ` +
-      `independently.</p><div class="data-actions">` +
+    `<h2 id="dialog-title">${copy.storage.title}</h2>` +
+      `<p class="dialog-lead">${copy.storage.help}</p><div class="data-actions">` +
       `<button class="primary-button" data-action="export-backup">Download game &amp; reports</button>` +
       `<button class="secondary-button" data-action="export-reports">Download Best runs only</button></div>` +
       `<label class="input-label" for="backup-file">IMPORT A BACKUP OR REPORT FILE</label>` +
       `<input id="backup-file" type="file" accept="application/json,.json">` +
-      `<p class="planning-note">JSON backups up to 10 MB. Incompatible active games stay unplayable; valid ` +
-      `completed reports remain readable. Importing reports merges the best three without duplicate ` +
-      `entries.</p><div id="backup-preview" role="status"></div><div id="offline-controls">${
+      `<p class="planning-note">${copy.storage.backupHelp}</p><div id="backup-preview" role="status"></div><div id="offline-controls">${
         offlineControls()
       }</div><button class="primary-button" data-action="close">Back to the game →</button>`,
   );
@@ -254,7 +250,7 @@ export async function previewBackup(file) {
     pendingBackup = parseBackup(await file.text());
     const p = pendingBackup;
     $('#backup-preview').innerHTML =
-      `<h3>Ready to review</h3><p>${
+      `<h3>${copy.storage.preview}</h3><p>${
         p.game
           ? `${esc(p.game.teamName)} · ${esc(p.game.phase)}${
             p.game.tournament

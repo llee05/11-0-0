@@ -1,4 +1,5 @@
 // Match preparation, forecasts, board order and reserve controls.
+import { copy } from './content.js';
 import {
   esc,
   sourceValue,
@@ -96,7 +97,7 @@ export function matchPreparation(focusBoard = null, message = '') {
     `<span class="section-number">ROUND ${
       t.round + 1
     } / MATCH PREPARATION</span><h2 id="dialog-title">Match sheet</h2>` +
-      `<p class="dialog-lead">Check the boards. Then start the clocks.</p>
+      `
     <div class="preview-matchup">` +
       `<div><span>✦ YOUR TEAM</span><strong>${
         esc(ui.state.teamName)
@@ -107,7 +108,7 @@ export function matchPreparation(focusBoard = null, message = '') {
         expected.toFixed(2)
       } / 4</strong><span>projected board points</span><small>${
         signed(Number(difference.toFixed(2)))
-      } from when you opened this plan · results can vary</small></div>` +
+      } ${copy.planning.change}</small></div>` +
       `<button class="primary-button" data-action="plan-play">Play round ${
         t.round + 1
       } →</button></div>
@@ -123,7 +124,7 @@ export function matchPreparation(focusBoard = null, message = '') {
           .join('')
       }</select><p>The incoming reserve takes the vacated board. A round of rest removes 30 load and moves ` +
       `form toward neutral.</p></div>
-    <aside class="lineup-advice"><h3>Try this lineup?</h3>` +
+    <aside class="lineup-advice"><h3>${copy.planning.advice}</h3>` +
       `<strong>Rest: ${esc(rest.name)}</strong><p>Load ${own.loads[rest.id]} → ${
         Math.max(0, own.loads[rest.id] - 30)
       } after this round. The planner weighs matchups and recovery over ${

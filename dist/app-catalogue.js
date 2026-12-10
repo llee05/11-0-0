@@ -1,4 +1,5 @@
 // Catalogue loading, player/source reference dialogs and game guides.
+import { copy } from './content.js';
 import {
   $,
   modal,
@@ -32,7 +33,7 @@ import { CAREER_PROFILES, TRAIT_BONUS_CAP, TRAITS, traitLabel } from './traits.j
 import { FATIGUE_ELO, FORM_ELO, SWINGS, STYLES } from './player-profile.js';
 export async function loadCatalogue() {
   $('#main').innerHTML =
-    '<div class="content-wrap catalogue-loading" role="status">Opening the chess archive…</div>';
+    `<div class="content-wrap catalogue-loading" role="status">${copy.catalogue.loading}</div>`;
   try {
     const response = await (window.__cataloguePromise ||
       fetch(document.querySelector('meta[name="catalogue-url"]')?.content || '/api/catalog'));
@@ -40,16 +41,15 @@ export async function loadCatalogue() {
     configureCatalogue(await response.json());
   } catch (error) {
     $('#main').innerHTML =
-      '<div class="content-wrap catalogue-loading"><h1>The archive is taking a moment.</h1>' +
-      '<p>Your saved game is still in this browser.</p><a class="primary-button" href="./">Try again</a>' +
+      `<div class="content-wrap catalogue-loading"><h1>${copy.catalogue.unavailable}</h1>` +
+      `<p>${copy.catalogue.savedProgress}</p><a class="primary-button" href="./">Try again</a>` +
       '</div>';
     throw error;
   }
 }
 export function ratingGuide() {
   modal(
-    `<span class="section-number">RATINGS ACROSS THE ERAS</span>` +
-      `<h2 id="dialog-title">A fairer fantasy field.</h2><p class="dialog-lead">${
+    `<h2 id="dialog-title">${copy.catalogue.ratings}</h2><p class="dialog-lead">${
         esc(ERA_DISCLAIMER)
       }</p><div class="rules-note"><strong>Source → Game → Effective</strong>` +
       `<p>The source rating is the original FIDE rating or labelled Chessmetrics estimate. The game rating ` +
@@ -78,15 +78,13 @@ export function playerExplorer() {
     ...new Map(NATIONS.filter((n) => n.kind === 'country').map((n) => [n.code, n.name])).entries(),
   ].sort((a, b) => a[1].localeCompare(b[1]));
   modal(
-    `<span class="section-number">THE PEOPLE IN THE ARCHIVE</span>` +
-      `<h2 id="dialog-title">Find your chess history.</h2>` +
-      `<p class="dialog-lead">Search players, country names or years. Canonical identities connect sampled ` +
-      `editions while keeping namesakes separate.</p>
+    `<h2 id="dialog-title">${copy.catalogue.players}</h2>` +
+      `<p class="dialog-lead">${copy.catalogue.playerHelp}</p>
     <div class="explorer-filters"><div>` +
       `<label class="input-label" for="player-search">PLAYER, COUNTRY OR YEAR</label>` +
       `<input type="search" id="player-search" value="${
         esc(ui.explorerFilters.query)
-      }" placeholder="Try Fischer, Soviet Union or 1972" autocomplete="off"></div>
+      }" placeholder="${copy.catalogue.searchExample}" autocomplete="off"></div>
     <div>` +
       `<label class="input-label" for="player-country">FEDERATION</label><select id="player-country">` +
       `<option value="">All federations</option>${
@@ -217,8 +215,7 @@ export function playerHistory(personId) {
 export function archive() {
   const years = CATALOGUE.requestedYears || CATALOGUE.years;
   modal(
-    `<span class="section-number">THE CHESS ARCHIVE</span>` +
-      `<h2 id="dialog-title">Countries. Years. Great players.</h2><p class="dialog-lead">${
+    `<h2 id="dialog-title">${copy.catalogue.archive}</h2><p class="dialog-lead">${
         CATALOGUE.countrySnapshotCount.toLocaleString()
       } country-year rolls across ${CATALOGUE.countryCount} federation codes, plus ${
         CATALOGUE.legendCount
@@ -247,7 +244,7 @@ export function archive() {
         esc(ERA_DISCLAIMER)
       } Only country-year snapshots with at least one player with a source rating of ${CATALOGUE.minimumTopRating} or higher are included; ` +
       `all five players remain available within those snapshots.</p>` +
-      `<strong>Earlier history is still being verified.</strong><p>${
+      `<strong>${copy.catalogue.earlyCoverage}</strong><p>${
         CATALOGUE.missingYears.length
           ? `Years without a qualifying country top five: ${CATALOGUE.missingYears.join(', ')}.`
           : 'Every scheduled year is represented. Early country coverage is selective; only audited top fives meeting the rating cutoff are available.'
@@ -290,8 +287,7 @@ export function snapshotSource(id = ui.state.offer?.nation) {
       esc(offerPeriod(nation))
     }</h2><p class="dialog-lead">${
       nation.kind === 'legends'
-        ? 'A fictional collection of five distinct pre-1927 greats, selected by their best observed source ' +
-          'estimates. Players span countries and years; this is not a historical national team.'
+        ? copy.catalogue.legends
         : 'The source list’s top five by source rating. Players are included regardless of whether they played ' +
           'in that year’s Olympiad. Explicitly inactive players are excluded when activity flags are available.'
     }</p><div class="source-roster">${
@@ -331,8 +327,7 @@ export function snapshotSource(id = ui.state.offer?.nation) {
 }
 export function allTimeField() {
   modal(
-    `<span class="section-number">THE ALL-TIME OLYMPIAD</span>` +
-      `<h2 id="dialog-title">The strongest lineups.<br>Across the eras.</h2>` +
+    `<h2 id="dialog-title">${copy.catalogue.field}</h2>` +
       `<p class="dialog-lead">Your squad faces these ${
         OPPONENTS.length
       } national A/B teams. Each roster combines five distinct players at their best recorded era-balanced ` +
@@ -344,7 +339,7 @@ export function allTimeField() {
               esc(team.name)
             }</span><span>${team.rating} ELO</span></button>`,
         ).join('')
-      }</div><div class="rules-note"><strong>One person. One opposing team.</strong>` +
+      }</div><div class="rules-note"><strong>${copy.catalogue.uniquePlayers}</strong>` +
       `<p>Players represent the federation of their highest era-balanced country edition, with the latest ` +
       `year breaking ties. Russia and the Soviet Union remain separate. A teams take their nation's ` +
       `strongest five; B teams take the next five and qualify on the same four-board average.</p>` +
@@ -403,12 +398,8 @@ export function allTimeTeam(id) {
 }
 export function traitsGuide() {
   modal(
-    `<span class="section-number">STYLE MEETS STRATEGY</span>` +
-      `<h2 id="dialog-title">More than a rating.</h2>` +
-      `<p class="dialog-lead">25 abilities give different players a reason to make your five. Source ` +
-      `ratings stay visible; era-balanced game bases and traits change match probabilities under abstract ` +
-      `conditions. These are fictional game mechanics, not measured Elo advantages or claims about a ` +
-      `player's weaknesses.</p><div class="rules-note"><strong>Career traits and surprises.</strong><p>${
+    `<h2 id="dialog-title">${copy.catalogue.traits}</h2>` +
+      `<p class="dialog-lead">${copy.catalogue.traitHelp}</p><div class="rules-note"><strong>${copy.catalogue.traitRolls}</strong><p>${
         CAREER_PROFILES.length
       } curated players keep one sourced, career-inspired trait across all their year editions. Everyone ` +
       `else rolls a trait when drawn: 25% no trait, otherwise an equal chance of each ability. Rolled ` +
@@ -473,9 +464,8 @@ export function teamProfiles() {
     ids = t?.squad || ui.state.squad,
     own = t?.teams.find((team) => team.id === 'YOU');
   modal(
-    `<span class="section-number">KNOW YOUR FIVE</span><h2 id="dialog-title">Team profiles.</h2>` +
-      `<p class="dialog-lead">Compare styles, stamina, form and consistency before choosing your lineup. ` +
-      `You manage the team and its reserve.</p><div class="team-profiles">${
+    `<h2 id="dialog-title">${copy.catalogue.profiles}</h2>` +
+      `<div class="team-profiles">${
         ids
           .filter(Boolean)
           .map((id) => {
@@ -497,52 +487,38 @@ export function teamProfiles() {
 }
 export function rules() {
   modal(
-    `<span class="section-number">THE PLAYBOOK</span>` +
-      `<h2 id="dialog-title">Five minds.<br>One perfect run.</h2>` +
-      `<p class="dialog-lead">A fantasy team builder inspired by <a href="https://38-0-0.com/" ` +
-      `target="_blank" rel="noopener">38–0–0</a>. Your challenge: win all eleven rounds. Choose Quick sim ` +
-      `to keep your picks, auto-draft empty slots and play the full Olympiad with automatic reserve ` +
-      `rotation.</p><ol class="rules-list"><li><span>01</span><div><strong>Spin. Choose. Repeat.</strong>` +
-      `<p>Draw a country-year top five or a pre-1927 Legends collection and choose a player. People already ` +
-      `drafted stay visible but cannot be picked again, even from a different year. Pick four active ` +
-      `players and one reserve. Rolls favour stronger available leaders, with every qualifying country-year ` +
-      `still possible. Two nation rerolls give you a second chance. Picks cannot be undone.</p></div></li>` +
-      `<li><span>02</span><div><strong>Find your best four.</strong>` +
+    `<h2 id="dialog-title">${copy.catalogue.rules}</h2>` +
+      `<p class="dialog-lead">${copy.catalogue.rulesHelp}</p><ol class="rules-list"><li><span>01</span><div><strong>${copy.catalogue.draftStep}</strong>` +
+      `<p>${copy.catalogue.draftRules}</p></div></li>` +
+      `<li><span>02</span><div><strong>${copy.catalogue.lineupStep}</strong>` +
       `<p>Select an empty board before drafting. Click two filled slots to swap players. Active boards ` +
       `start in game-rating order. During the tournament, use Arrange boards to swap starters into any ` +
       `board. A substitute takes the exact board being rested.</p></div></li><li><span>03</span><div>` +
-      `<strong>Take on the world.</strong><p>Play eleven rounds against the ${
+      `<strong>${copy.catalogue.tournamentStep}</strong><p>Play eleven rounds against the ${
         OPPONENTS.length
       } strongest all-time national A/B lineups in the catalogue. Your team completes the ${
         OPPONENTS.length + 1
       }-team field. A board win is 1 point, a draw ½. Win the four-board match for 2 match points, or draw ` +
       `it for 1. Similar scores are paired with no rematches.</p></div></li><li><span>04</span><div>` +
-      `<strong>Keep something in reserve.</strong>` +
+      `<strong>${copy.catalogue.reserveStep}</strong>` +
       `<p>Each game adds 9–13 fatigue load according to stamina. Load is capped at 100; every point above ` +
       `24 costs ${
         FATIGUE_ELO
-      } effective Elo. Grinders lose half as much. Sitting out removes 30 load and moves form toward ` +
-      `neutral. Opponents plan rotations up to three rounds ahead using traits, styles, match chances and ` +
-      `recovery. Rotate manually, use the recommended lineup, or choose Auto-rotate &amp; finish to manage ` +
-      `your reserve through the remaining rounds. You act as captain: choose the lineup, manage recovery ` +
-      `and compare styles, form and consistency in the next-match preview. Higher Elo improves your ` +
-      `chances, but guarantees nothing.</p></div></li></ol><div class="rules-note">` +
-      `<strong>Play to their strengths.</strong>` +
+      } ${copy.catalogue.reserveRules}</p></div></li></ol><div class="rules-note">` +
+      `<strong>${copy.catalogue.traitRules}</strong>` +
       `<p>Famous players have sourced career-inspired traits. Other players roll an ability or no trait ` +
       `each time they appear in an offer; picks keep that roll for the game. Preview the next match to see ` +
       `abstract conditions and both sides’ effects before choosing your reserve. Trait numbers and ` +
       `tradeoffs are fictional balance rules.</p>` +
       `<button class="text-button" data-action="traits">Explore all player traits ↗</button></div>` +
-      `<div class="rules-note"><strong>A fantasy, grounded in chess.</strong><p>${
+      `<div class="rules-note"><strong>${copy.catalogue.simulation}</strong><p>${
         esc(ERA_DISCLAIMER)
       } Country-year rolls require at least one player with a source rating of ${CATALOGUE.minimumTopRating} or higher. Top-five selection ` +
       `uses source ratings and federation, independent of Olympiad participation. A ${
         OPPONENTS.length + 1
-      }-team field, simplified Swiss pairings and simplified Sonneborn–Berger tiebreaks keep this prototype ` +
-      `quick. No actual chess moves are played. Expert mode hides Elo during the draft; choose using ` +
-      `playing styles, traits and your chess knowledge.</p>` +
+      }${copy.catalogue.simulationHelp}</p>` +
       `<a href="https://handbook.fide.com/files/handbook/Olympiad2024.pdf" target="_blank" ` +
       `rel="noopener">The real Olympiad format ↗</a></div>` +
-      `<button class="primary-button" data-action="close">Let's play <span>→</span></button>`,
+      `<button class="primary-button" data-action="close">${copy.catalogue.closeRules} <span>→</span></button>`,
   );
 }

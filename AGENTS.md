@@ -2,6 +2,8 @@
 
 These instructions apply throughout this repository. Read `README.md` for setup, gameplay and the simulation's data boundaries before changing the app.
 
+Follow [WRITING_STYLE.md](WRITING_STYLE.md) for all player-facing text.
+
 ## App architecture
 
 11–0–0 is a fantasy Chess Olympiad game with a browser ES-module UI and a shared historical rating catalogue. Local development uses Node.js 22.13 or newer and built-in SQLite without runtime packages. Hosted Sites uses an isolated Vinext adapter and Cloudflare D1.

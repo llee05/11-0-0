@@ -1,4 +1,5 @@
 // Delegated browser events; game changes use the existing engine functions.
+import { copy } from './content.js';
 import { ui } from './app-state.js';
 import {
   canMutate,
@@ -149,14 +150,9 @@ export function registerEvents() {
     if (action === 'snapshot-source') snapshotSource();
     if (action === 'about')
       modal(
-        `<span class="section-number">INDEPENDENT BY DESIGN</span>` +
-          `<h2 id="dialog-title">Chess. Reimagined.</h2>` +
-          `<p class="dialog-lead">11–0–0 is an independent, unofficial prototype inspired by the random-draft ` +
-          `football game <a href="https://38-0-0.com/" target="_blank" rel="noopener">38–0–0</a> and the team ` +
-          `format of the Chess Olympiad.</p>` +
-          `<p>Player names are real; historical ratings and labelled estimates come from sourced lists; traits, ` +
-          `profiles and results are game data. This is not affiliated with FIDE, the Olympiad or 38–0–0. Your ` +
-          `game saves in this browser.</p>` +
+        `<h2 id="dialog-title">${copy.events.about}</h2>` +
+          `<p class="dialog-lead">${copy.events.aboutHelp}</p>` +
+          `<p>${copy.events.aboutData}</p>` +
           `<button class="primary-button" data-action="close">Back to the board <span>→</span></button>`,
       );
     if (action === 'close') $('#dialog').close();
@@ -220,7 +216,7 @@ export function registerEvents() {
     }
     if (action === 'team-name' && ui.state.phase === 'draft')
       modal(
-        `<span class="section-number">MAKE IT YOURS</span><h2 id="dialog-title">Name your team.</h2>` +
+        `<h2 id="dialog-title">${copy.events.teamName}</h2>` +
           `<form id="team-form"><label class="input-label" for="team-name">TEAM NAME</label>` +
           `<input id="team-name" name="teamName" value="${
             esc(ui.state.teamName)
@@ -300,7 +296,7 @@ export function registerEvents() {
     if (action === 'recommend-lineup') {
       ui.state.tournament = applyRecommendedLineup(ui.state.tournament);
       render();
-      matchPreparation(null, 'Recommended lineup selected. Recovery follows the round.');
+      matchPreparation(null, copy.events.recommended);
       $('#dialog [data-action="recommend-lineup"]').focus();
     }
     if (action === 'plan-play') {
@@ -323,7 +319,7 @@ export function registerEvents() {
     if (ui.state.phase !== 'draft' || !canMutate()) return;
     const name = $('#team-name').value.trim();
     if (!name) {
-      $('#team-name').setCustomValidity('Give your team a name.');
+      $('#team-name').setCustomValidity(copy.events.nameRequired);
       $('#team-name').reportValidity();
       return;
     }
