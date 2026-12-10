@@ -80,11 +80,11 @@ try {
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'COUNTRIES & YEARS'}).click();
   assert.equal(await page.locator('#archive-year option').count(),51);
-  assert.ok((await page.getByRole('dialog').textContent()).includes('source rating above 2650'));
+  assert.ok((await page.getByRole('dialog').textContent()).includes('source rating of 2700 or higher'));
   const catalogue=await page.evaluate(async()=>await (await fetch(document.querySelector('meta[name="catalogue-url"]')?.content||'/api/catalog')).json());
   assert.ok(catalogue.players.every(p=>!Object.hasOwn(p,'cost')));
-  assert.equal(catalogue.metadata.snapshotCount,474);
-  assert.equal(catalogue.metadata.countryCount,52);
+  assert.equal(catalogue.metadata.snapshotCount,281);
+  assert.equal(catalogue.metadata.countryCount,33);
   assert.equal(catalogue.metadata.legendCount,8);
   assert.equal(catalogue.metadata.normalization,'era-balanced-1');
   assert.equal(await page.locator('.legends-grid button').count(),8);
@@ -101,7 +101,7 @@ try {
   await page.locator('[data-id="USA-2024"][data-action="archive-country"]').click();
   assert.ok((await page.locator('.source-roster').textContent()).includes('2804'));
   await page.getByRole('button',{name:'Explore other years'}).click();
-  assert.ok(catalogue.nations.every(n=>n.players.some(id=>catalogue.players.find(p=>p.id===id).rawRating>2650)));
+  assert.ok(catalogue.nations.every(n=>n.kind!=='country'||n.players.some(id=>catalogue.players.find(p=>p.id===id).rawRating>=catalogue.metadata.minimumTopRating)));
   assert.equal(await page.locator('[data-id="AUS-2026"][data-action="archive-country"]').count(),0);
   assert.equal(await page.locator('[data-id="MGL-2026"][data-action="archive-country"]').count(),0);
   await page.locator('[data-id="USA-2026"][data-action="archive-country"]').click();
@@ -109,9 +109,10 @@ try {
   assert.ok((await page.locator('.source-roster').textContent()).includes('Hikaru Nakamura'));
   assert.ok((await page.locator('.source-roster').textContent()).includes('2810'));
   assert.ok((await page.locator('.source-roster').textContent()).includes('Career · Resourceful defender'));
-  for(const [country,name,trait] of [['FRA','Firouzja','Intuitive player'],['RUS','Nepomniachtchi','Dynamic player'],['ENG','Adams','Positional technician'],['IND','Erigaisi','Initiative hunter']]){
+  for(const [country,year,name,trait] of [['FRA',2026,'Firouzja','Intuitive player'],['RUS',2026,'Nepomniachtchi','Dynamic player'],['ENG',2018,'Adams','Positional technician'],['IND',2026,'Erigaisi','Initiative hunter']]){
     await page.getByRole('button',{name:'Explore other years'}).click();
-    await page.locator(`[data-id="${country}-2026"][data-action="archive-country"]`).click();
+    await page.getByLabel('EXPLORE A SNAPSHOT YEAR').selectOption(String(year));
+    await page.locator(`[data-id="${country}-${year}"][data-action="archive-country"]`).click();
     const row=page.locator('.source-roster>div').filter({hasText:name});
     assert.equal(await row.count(),1);
     assert.ok((await row.textContent()).includes(`Career · ${trait}`));
@@ -123,14 +124,14 @@ try {
   assert.ok((await page.locator('.source-roster').textContent()).includes('Fabiano Caruana'));
   await page.getByRole('button',{name:'Explore other years'}).click();
   await page.getByLabel('EXPLORE A SNAPSHOT YEAR').selectOption('1927');
-  assert.ok((await page.locator('.archive-summary').textContent()).includes('No country snapshot has a source rating above 2650'));
+  assert.ok((await page.locator('.archive-summary').textContent()).includes('No country snapshot has a source rating of 2700 or higher'));
   assert.equal(await page.locator('#archive-countries [data-action="archive-country"]').count(),0);
   await page.getByLabel('EXPLORE A SNAPSHOT YEAR').selectOption('1932');
   await page.locator('[data-id="USA-1932"][data-action="archive-country"]').click();
   assert.equal(await page.locator('.source-roster>div').count(),5);
   assert.ok((await page.locator('.source-roster').textContent()).includes('Isaac Kashdan'));
   assert.equal(await page.locator('.source-roster small').first().textContent(),'SOURCE ESTIMATE');
-  for(const [year,country,name] of [['1934','USA','Frank Marshall'],['1938','HUN','Lajos Steiner'],['1942','USA','Reuben Fine']]){
+  for(const [year,country,name] of [['1934','USA','Frank Marshall'],['1966','HUN','Lajos Portisch'],['1942','USA','Reuben Fine']]){
     await page.getByRole('button',{name:'Explore other years'}).click();
     await page.getByLabel('EXPLORE A SNAPSHOT YEAR').selectOption(year);
     await page.locator(`[data-id="${country}-${year}"][data-action="archive-country"]`).click();
