@@ -1,3 +1,4 @@
+import { playerName } from './player-biography.js';
 // Draft cards, squad registration and offer comparisons.
 import { copy } from './content.js';
 import { ui } from './app-state.js';
@@ -42,21 +43,21 @@ function hero() {
 }
 function squadSlot(id, i) {
   const p = playerById(id);
-  return `<button class="squad-slot ${p ? 'filled' : ''} ${
+  return `<div class="squad-slot ${p ? 'filled' : ''} ${
     ui.selectedSlot === i && ui.state.phase === 'draft' ? 'selected' : ''
   } ${ui.swapSlot === i ? 'swap-selected' : ''} ${
     i === 4 ? 'reserve-slot' : ''
-  }" data-action="slot" data-slot="${i}" aria-pressed="${
+  }" ><button class="slot-label slot-control" data-action="slot" data-slot="${i}" aria-pressed="${
     ui.selectedSlot === i && ui.state.phase === 'draft'
-  }" ${p ? 'title="Click to swap positions"' : ''}><span class="slot-label">${
+  }" ${p ? 'title="Click to swap positions"' : ''}>${
     i === 4
       ? 'THE RESERVE'
       : `BOARD 0${i + 1}`
-  } ${p ? '<span class="slot-status" aria-hidden="true">●</span>' : ''}</span>${
+  } ${p ? '<span class="slot-status" aria-hidden="true">●</span>' : ''}</button>${
     p
       ? `<span class="piece-token" aria-hidden="true">${
         icons[pieces[i]]
-      }</span><span class="slot-player">${esc(p.name)}</span><span class="slot-meta">${p.flag} ${
+      }</span><span class="slot-player">${playerName(p)}</span><span class="slot-meta">${p.flag} ${
         playerOrigin(p)
       } ${p.year} <b>·</b> ${rating(p)}</span>${traitBadge(p, ui.state.traits[p.id])}${
         profileMarkup(ui.state.profiles[p.id], ui.state.profiles[p.id].form, true)
@@ -66,7 +67,7 @@ function squadSlot(id, i) {
       }</span><span class="slot-empty">${
         i === 4 ? 'reserve' : 'name'
       }</span><span class="slot-plus" aria-hidden="true">+</span>`
-  }</button>`;
+  }</div>`;
 }
 function squadPanel() {
   const complete = count() === 5;
@@ -131,7 +132,7 @@ export function compareDraft() {
             return (
               `<article class="comparison-card"><span class="section-number">#${p.rank} · ${
                 esc(playerOrigin(p))
-              } ${p.year}${available ? '' : ' · ALREADY DRAFTED'}</span><h3>${esc(p.name)}</h3>
+              } ${p.year}${available ? '' : ' · ALREADY DRAFTED'}</span><h3>${playerName(p, true)}</h3>
         ${
                 classic
                   ? `<p><strong>${p.rating}</strong> game Elo · ${
@@ -178,15 +179,13 @@ function candidateCard(id) {
       .some((id) => playerById(id).personId === p.personId);
   const reason = alreadyPicked ? 'Already in your squad' : '';
   return (
-    `<button class="candidate" data-action="pick" data-id="${p.id}" ${
-      ui.busy || !available ? 'disabled' : ''
-    }><span class="candidate-initial" aria-hidden="true">${p.rank}.<span>${
+    `<article class="candidate ${!available ? 'entered-candidate' : ''}"><span class="candidate-initial" aria-hidden="true">${p.rank}.<span>${
       p.flag
     }</span></span><span class="candidate-info"><span class="candidate-title">#${
       p.rank
     } IN ${playerOrigin(p)} ${p.year} <span>${
       esc(p.title || 'PLAYER')
-    }</span></span><strong>${esc(p.name)}</strong><span class="candidate-rating">${
+    }</span></span><strong>${playerName(p, true)}</strong><span class="candidate-rating">${
       rating(p)
     } <small>GAME ELO</small></span><span class="source-rating">${
       revealed()
@@ -198,12 +197,12 @@ function candidateCard(id) {
         : ''
     }</span>${traitBadge(p, ui.state.offer.traits[id])}<span class="trait-description">${
       esc(traitById(ui.state.offer.traits[id])?.description || 'No match modifier.')
-    }</span>${profileMarkup(ui.state.offer.profiles[id])}<span class="entry-action">${
+    }</span>${profileMarkup(ui.state.offer.profiles[id])}<button class="entry-action" data-action="pick" data-id="${esc(p.id)}" ${ui.busy || !available ? 'disabled' : ''}>${
       available
         ? `Enter ${esc(p.name.split(' ').at(-1))} ↗`
         : 'Already entered'
-    }</span></span><span class="candidate-end" aria-hidden="true"><span class="pick-arrow">↗</span></span>` +
-    `</button>`
+    }</button></span><span class="candidate-end" aria-hidden="true"><span class="pick-arrow">↗</span></span>` +
+    `</article>`
   );
 }
 function draftConsole() {

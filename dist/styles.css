@@ -692,3 +692,52 @@ dialog .field-grid button>span:last-child{font-size:16px}
 dialog .source-roster>div{font-size:17px}
 dialog .field-roster .text-button,dialog .archive-summary,dialog #explorer-count,dialog .run-fixtures>div{font-size:14px}
 dialog .explorer-filters input,dialog .explorer-filters select,dialog #backup-file{font-size:16px}
+/* Player records use the scorebook's type, rules and paper palette. */
+.player-name{font:inherit;font-weight:inherit;line-height:inherit;text-align:inherit;color:inherit;max-width:100%;text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:3px;overflow-wrap:anywhere}
+.player-name:hover{color:var(--emphasis)}
+.player-name:focus-visible,.slot-control:focus-visible{outline:2px solid var(--emphasis);outline-offset:3px}
+.player-identity{display:flex;align-items:center;gap:10px}
+.player-thumb{display:block;flex:0 0 36px;width:36px;height:44px;object-fit:cover;border:1px solid var(--line)}
+.player-initials{display:grid;place-items:center;background:var(--surface-inset);color:var(--ink);font-family:var(--display);font-weight:500;text-decoration:none}
+.slot-control{font:inherit;text-align:inherit;min-height:32px;cursor:pointer}
+.entered-candidate .entry-action{opacity:.65}
+.candidate .entry-action:disabled{cursor:not-allowed}
+#player-dialog-content{position:relative}
+dialog.player-dialog{width:min(600px,calc(100% - 24px));padding:28px;overscroll-behavior:contain}
+.player-dialog .dialog-close{top:-18px;right:-18px}
+.bio-heading{display:flex;align-items:center;gap:16px;padding-right:16px}
+.bio-heading>div{min-width:0}
+.bio-heading h2{font-size:30px;line-height:1.1;margin:8px 0;overflow-wrap:anywhere}
+.bio-heading p{margin:0}
+.bio-portrait{display:block;flex:0 0 88px;width:88px;height:110px;object-fit:cover;border:1px solid var(--line)}
+.bio-portrait.player-initials{display:grid;font-size:32px}
+.bio-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-block:1px solid var(--line);padding:16px 0;margin:20px 0 10px}
+.bio-stats dt{font-size:12px;color:var(--muted)}
+.bio-stats dd{margin:3px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
+.bio-sheet section{margin-top:18px}
+.bio-sheet h3{font-size:16px;margin:0 0 6px}
+.bio-sheet section p{margin:0}
+.bio-sheet ul{padding-left:20px;margin:0}
+.bio-sheet li{margin:6px 0;line-height:1.5}
+.bio-citations{font-size:11px;white-space:normal}
+.bio-citations a{display:inline-block}
+dialog .bio-note,dialog .bio-credit{font-size:12px;line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
+.bio-credit{border-top:1px solid var(--line);padding-top:12px}
+@media(max-width:400px){
+  dialog.player-dialog{padding:24px 16px}
+  .bio-heading{gap:10px}.bio-heading h2{font-size:25px}
+  .bio-portrait{flex-basis:64px;width:64px;height:80px}
+  .bio-stats{gap:12px 8px}.bio-stats dd{font-size:16px}
+  .player-dialog .dialog-close{right:-8px;top:-16px}
+}
+
+.bio-olympiads{margin-top:18px;border-block:1px solid var(--line);padding:10px 0}
+.bio-olympiads summary{cursor:pointer;font-size:16px;font-weight:600}
+.bio-olympiads[open] summary{margin-bottom:10px}
+.player-dialog ul{font-size:15px}
+
+.explorer-person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:16px;border:1px solid var(--line);background:var(--white)}
+.explorer-person>strong{grid-area:1/1;font-size:22px;min-width:0}
+.explorer-person>span{grid-area:2/1/3/3;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
+.explorer-person>.text-button{grid-area:1/2;align-self:center;white-space:nowrap}
+.player-identity>span:last-child{min-width:0}

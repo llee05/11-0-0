@@ -15,7 +15,7 @@ if(!/^\/(?:[A-Za-z0-9._~-]+\/)*$/.test(base)||base.split('/').some(part=>part===
 try{await access(resolve(root,'index.html'));}
 catch{throw new Error(`No static release found. Run npm run build:${target} first.`);}
 const types={'.html':'text/html; charset=utf-8','.json':'application/json; charset=utf-8','.js':'text/javascript; charset=utf-8',
-  '.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
+  '.css':'text/css; charset=utf-8','.svg':'image/svg+xml','.jpg':'image/jpeg','.png':'image/png','.ttf':'font/ttf','.txt':'text/plain; charset=utf-8'};
 const server=createServer(async(req,res)=>{
   try{
     const url=new URL(req.url,'http://localhost');

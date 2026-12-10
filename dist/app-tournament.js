@@ -1,3 +1,4 @@
+import { playerName } from './player-biography.js';
 // Tournament views, match reports and independent best-run reports.
 import { copy } from './content.js';
 import { ui } from './app-state.js';
@@ -66,11 +67,11 @@ function matchDetails(round, game = ui.state) {
             i + 1
           }</span><div><strong><i class="color-dot ${white ? 'white' : 'black'}" title="${
             white ? 'White' : 'Black'
-          } pieces"></i>${esc(us.name)}</strong>${
+          } pieces"></i>${playerName(us)}</strong>${
             boardReadout(us, true, game.formElo)
           }</div><span class="board-score ${points === 1 ? 'win' : points === 0 ? 'loss' : ''}">${
             scoreLabel(points, 1 - points)
-          }</span><div><strong>${esc(other.name.replace(' · board', ' · #'))}</strong>${
+          }</span><div><strong>${playerName(other)}</strong>${
             boardReadout(other, true, game.formElo)
           }</div><small class="board-condition">${esc(contextLabel(b.context))}</small></div>`;
         })
@@ -163,7 +164,7 @@ function tournamentSquad() {
             i === 4
               ? 'R'
               : `0${i + 1}`
-          }</span><span>${p.flag}</span><strong>${esc(p.name)}${
+          }</span><span>${p.flag}</span><strong>${playerName(p)}${
             traitBadge(p, ui.state.traits[id])
           }${profileMarkup(ui.state.profiles[id], own.forms[id])}<small>${p.rating} GAME ELO · ${
             eraLine(p)
@@ -317,7 +318,7 @@ function storyPanel(run, archived = false) {
     `<section class="tournament-story" aria-label="Tournament story">` +
     `<h2>${copy.tournament.summary}</h2>
     <div class="story-highlights"><article><span>TOP SCORER</span><strong>${
-      esc(leader.name)
+      playerName(run.squad.find(p => p.id === leader.id))
     }</strong><p>${label(leader.points)} points from ${leader.games} games</p></article>
     <article><span>BIGGEST UPSET WIN</span><strong>${
       upset ? esc(upset.player) : 'No underdog wins'
@@ -352,7 +353,7 @@ function storyPanel(run, archived = false) {
       story.players
         .map(
           (p) =>
-            `<tr><th scope="row">${esc(p.name)}</th><td>${p.games}</td><td>${p.w}–${p.d}–${
+            `<tr><th scope="row">${playerName(run.squad.find(e => e.id === p.id))}</th><td>${p.games}</td><td>${p.w}–${p.d}–${
               p.l
             }</td><td><strong>${label(p.points)}</strong></td><td>${
               p.expected === null ? 'Unavailable' : p.expected.toFixed(2)
@@ -405,7 +406,7 @@ export function runHistory() {
                   } / ${run.standings.length} · ${run.summary.mp} match points · ${
                     label(run.summary.bp)
                   } board points</p><p class="run-card-squad">${
-                    run.squad.map((p) => esc(p.name)).join(' · ')
+                    run.squad.map((p) => playerName(p)).join(' · ')
                   }</p><button class="secondary-button" data-action="run-details" data-id="${
                     esc(run.id)
                   }">View tournament <span aria-hidden="true">↗</span><span class="sr-only">: ${
@@ -429,7 +430,7 @@ function runSquad(run) {
               b.a.id === p.id ? [b.score] : b.b.id === p.id ? [1 - b.score] : [],
             ),
           );
-          return `<article><strong>${esc(p.flag)} ${esc(p.name)}</strong><small>${
+          return `<article><strong>${esc(p.flag)} ${playerName(p)}</strong><small>${
             i === 4
               ? 'Final reserve'
               : `Final board ${i + 1}`

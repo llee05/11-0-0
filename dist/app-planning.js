@@ -1,3 +1,4 @@
+import { playerName } from './player-biography.js';
 // Match preparation, forecasts, board order and reserve controls.
 import { copy } from './content.js';
 import {
@@ -26,7 +27,7 @@ function forecastPlayer(p, white) {
   return `<div class="forecast-player"><span class="piece-colour"><i class="color-dot ${
     white ? 'white' : 'black'
   }" aria-hidden="true"></i>${white ? 'White' : 'Black'} pieces</span><strong>${
-    esc(p.name)
+    playerName(p)
   }</strong><div class="forecast-ratings"><span>${
     sourceValue(p)
   }<small>SOURCE ELO</small></span><b>→</b><span>${
@@ -125,7 +126,7 @@ export function matchPreparation(focusBoard = null, message = '') {
       }</select><p>The incoming reserve takes the vacated board. A round of rest removes 30 load and moves ` +
       `form toward neutral.</p></div>
     <aside class="lineup-advice"><h3>${copy.planning.advice}</h3>` +
-      `<strong>Rest: ${esc(rest.name)}</strong><p>Load ${own.loads[rest.id]} → ${
+      `<strong>Rest: ${playerName(rest)}</strong><p>Load ${own.loads[rest.id]} → ${
         Math.max(0, own.loads[rest.id] - 30)
       } after this round. The planner weighs matchups and recovery over ${
         horizon
@@ -178,7 +179,7 @@ export function matchPreparation(focusBoard = null, message = '') {
                       }>${direction < 0 ? '↑' : '↓'}</button>`,
                   )
                   .join('')
-              }</div><p class="board-order-opponent">vs <strong>${esc(other.name)}</strong> · ${
+              }</div><p class="board-order-opponent">vs <strong>${playerName(other)}</strong> · ${
                 other.baseRating
               } game Elo</p></div>
         <div class="forecast-pair">${forecastPlayer(a, white)}${
@@ -193,7 +194,7 @@ export function matchPreparation(focusBoard = null, message = '') {
           .map(
             (team) =>
               `<div><span>${team.id === 'YOU' ? 'YOUR RESERVE' : 'OPPONENT RESERVE'}</span><strong>${
-                esc(playerById(team.lineup[4]).name)
+                playerName(playerById(team.lineup[4]))
               }</strong>${fatigueMarkup(team, team.lineup[4], true)}</div>`,
           )
           .join('')
