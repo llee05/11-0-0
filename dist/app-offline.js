@@ -1,13 +1,14 @@
 // Opt-in offline preparation and service-worker updates.
+import { copy } from './content.js';
 import { esc, $, toast } from './app-ui.js';
 import { ui } from './app-state.js';
 import { canMutate } from './app-storage.js';
 let offlineRegistration = null,
-  offlineMessage = 'Enable offline play to keep this release and its catalogue on this device.',
+  offlineMessage = copy.offline.help,
   offlineBusy = false;
 export function offlineControls() {
   return (
-    `<section class="offline-controls"><h3>Play without a connection</h3>` +
+    `<section class="offline-controls"><h3>${copy.offline.title}</h3>` +
     `<p id="offline-status" role="status">${
       esc(offlineMessage)
     }</p><div class="data-actions"><button class="secondary-button" data-action="enable-offline" ${
@@ -91,7 +92,7 @@ export async function enableOffline() {
         finish();
       });
     offlineMessage = registration.waiting
-      ? 'An offline update is ready. Reload when you are ready.'
+      ? copy.offline.updateReady
       : registration.active
         ? 'This release is available offline on this device.'
         : 'Finishing offline preparation…';

@@ -1,4 +1,5 @@
 // Draft and tournament actions, reset confirmation and clipboard sharing.
+import { copy } from './content.js';
 import { ui } from './app-state.js';
 import {
   initialState,
@@ -27,7 +28,7 @@ export function newDraft() {
     top: 0,
     behavior: 'smooth',
   });
-  toast('A fresh board. A new possibility.');
+  toast(copy.actions.newDraft);
 }
 export function reset() {
   if (!count() && !ui.state.offer) {
@@ -35,9 +36,8 @@ export function reset() {
     return;
   }
   modal(
-    `<span class="section-number">A CLEAN SLATE</span><h2 id="dialog-title">One more run?</h2>` +
-      `<p class="dialog-lead">This replaces your current team and tournament with a fresh draft. Your three ` +
-      `best completed runs stay in Best runs.</p>` +
+    `<h2 id="dialog-title">${copy.actions.reset}</h2>` +
+      `<p class="dialog-lead">${copy.actions.resetHelp}</p>` +
       `<button class="primary-button" data-action="confirm-reset">Start a new draft <span>→</span></button>` +
       `<button class="secondary-button" data-action="close">Keep my team</button>`,
   );
@@ -69,10 +69,8 @@ export async function spin(reroll = false) {
 export function quick() {
   if (count())
     modal(
-      `<span class="section-number">BUILD A COMPETITIVE FIVE</span>` +
-        `<h2 id="dialog-title">Finish the draft?</h2>` +
-        `<p class="dialog-lead">Keep your existing picks. The assistant weighs ratings, traits, playing ` +
-        `styles and stamina for the remaining boards.</p>` +
+    `<h2 id="dialog-title">${copy.actions.finishDraft}</h2>` +
+        `<p class="dialog-lead">${copy.actions.quickHelp}</p>` +
         `<button class="primary-button" data-action="confirm-quick">Complete my team <span>→</span></button>` +
         `<button class="secondary-button" data-action="close">Back to the draft</button>`,
     );
@@ -82,7 +80,7 @@ export function quickDraft() {
   ui.state = completeDraft(ui.state);
   $('#dialog').close();
   render();
-  toast('Your five are ready. Review your lineup and enter the Olympiad.');
+  toast(copy.actions.squadReady);
 }
 export async function runQuickSim() {
   if (ui.busy || ui.state.phase !== 'draft') return;
@@ -150,14 +148,13 @@ export async function share() {
         .slice(0, 4)
         .map((id) => playerById(id).name)
         .join(' · ')
-    }\nBuild your dream team: ${location.origin}${location.pathname}`;
+    }\n${copy.actions.shareLink} ${location.origin}${location.pathname}`;
   try {
     await navigator.clipboard.writeText(result);
-    toast('Result copied. Your dream team deserves an audience.');
+    toast(copy.actions.copied);
   } catch {
     modal(
-      `<span class="section-number">YOUR OLYMPIAD RESULT</span>` +
-        `<h2 id="dialog-title">A run worth sharing.</h2><p class="dialog-lead">Copy your result below.</p>` +
+    `<h2 id="dialog-title">${copy.actions.share}</h2>` +
         `<textarea class="share-text" readonly aria-label="Result to copy">${
           esc(result)
         }</textarea><button class="primary-button" data-action="close">Done <span>✓</span></button>`,

@@ -1,4 +1,5 @@
 // Tournament views, match reports and independent best-run reports.
+import { copy } from './content.js';
 import { ui } from './app-state.js';
 import {
   esc,
@@ -34,8 +35,8 @@ function matchDetails(round, game = ui.state) {
   const match = userMatch(round, game);
   if (!match)
     return (
-      `<div class="awaiting-match"><span>♔</span><h2>Your Olympiad starts here.</h2>` +
-      `<p>Play the first round to meet your opening opponent.</p></div>`
+      `<div class="awaiting-match"><span>♔</span><h2>${copy.tournament.awaiting}</h2>` +
+      `<p>${copy.tournament.awaitingHelp}</p></div>`
     );
   const result = match.ourPoints > 2 ? 'Victory' : match.ourPoints === 2 ? 'Draw' : 'Defeat';
   return (
@@ -45,7 +46,7 @@ function matchDetails(round, game = ui.state) {
       result
     }</span></div><div class="match-score"><div><span class="team-emblem">✦</span><strong>${
       esc(game.teamName)
-    }</strong><small>YOUR FANTASY TEAM</small></div><strong>${
+    }</strong><small>${copy.tournament.yourTeam}</small></div><strong>${
       scoreLabel(match.ourPoints, 4 - match.ourPoints)
     }</strong><div><span class="team-emblem">${esc(match.opponent.flag)}</span><strong>${
       esc(match.opponent.name)
@@ -54,7 +55,7 @@ function matchDetails(round, game = ui.state) {
         match.boards.reduce((sum, b) => sum + (match.us ? b.b : b.a).baseRating, 0) / 4,
       )
     } TEAM ELO</small></div></div><div class="board-results"><div class="board-results-head">` +
-    `<span>BOARD</span><span>YOUR GRANDMASTER</span><span>SCORE</span><span>OPPOSITION</span></div>${
+    `<span>BOARD</span><span>${copy.tournament.yourPlayer}</span><span>SCORE</span><span>OPPOSITION</span></div>${
       match.boards
         .map((b, i) => {
           const us = match.us ? b.a : b.b,
@@ -148,7 +149,7 @@ function tournamentSquad() {
     own = t.teams.find((team) => team.id === 'YOU');
   return (
     `<div class="live-squad"><div class="live-squad-title">` +
-    `<span class="section-number">YOUR MATCHDAY FIVE</span>` +
+    `<span class="section-number">${copy.tournament.squad}</span>` +
     `<button class="text-button" data-action="rotate" ${
       ui.state.phase === 'results' ? 'disabled' : ''
     }>Rotate reserve ${
@@ -186,20 +187,14 @@ function tournamentActions(done, rank, perfect) {
     done
       ? `<span class="next-round-label">TOURNAMENT COMPLETE</span><strong>${
         perfect
-          ? '11–0–0. Legendary.'
+          ? copy.tournament.perfect
           : rank === 1
-            ? 'Gold looks good on you.'
-            : 'The next run could be the one.'
+            ? copy.tournament.champion
+            : copy.tournament.finished
       }</strong>`
       : `<div class="next-round-label"><span class="mint-dot"></span> NEXT UP / ROUND ${
         String(round + 1).padStart(2, '0')
-      }</div><p>${
-        round === 0
-          ? 'The first move is yours.'
-          : round === 10
-            ? 'One last round. Make it count.'
-            : 'New round. New opponent.'
-      }</p>`
+      }</div>`
   }</div><div class="round-actions">${
     done
       ? `<button class="primary-button" data-action="share">Copy result <span>↗</span></button>` +
@@ -212,7 +207,7 @@ function tournamentActions(done, rank, perfect) {
         ui.busy ? 'disabled' : ''
       }>${
         ui.busy
-          ? 'Playing the boards…'
+          ? copy.tournament.playing
           : `Play round ${round + 1}`
       } <span>→</span></button><button class="text-button board-order-button" data-action="board-order" ${
         ui.busy ? 'disabled' : ''
@@ -236,12 +231,10 @@ export function renderTournament() {
         : `MATCH SHEETS / AFTER ROUND ${t.round} OF 11`
     }</span><h1>${esc(ui.state.teamName)}</h1><div class="tournament-hero-bottom"><p>${
       done
-        ? `${ordinal(rank)} of ${t.teams.length}. ${
-          perfect ? 'Eleven wins entered in the book.' : 'The final scores are in.'
-        }`
+        ? copy.tournament.finalPlace(ordinal(rank), t.teams.length)
         : t.round
-          ? `${t.round} rounds in. ${11 - t.round} to go. ${ordinal(rank)} place.`
-          : 'Round one ahead. Check the boards, then start the clocks.'
+          ? copy.tournament.progress(ordinal(rank), t.round)
+          : copy.tournament.beforeStart
     }</p><span class="live-tag"><i></i> ${
       done ? 'TOURNAMENT COMPLETE' : 'TOURNAMENT IN PROGRESS'
     }</span></div></div></div><div class="content-wrap tournament-content">` +
@@ -249,16 +242,14 @@ export function renderTournament() {
       me.d
     }<i>–</i>${
       me.l
-    }</strong><small>WINS · DRAWS · LOSSES</small></div><div><span>WORLD RANK</span><strong>${
+    }</strong><small>WINS · DRAWS · LOSSES</small></div><div><span>${copy.tournament.position}</span><strong>${
       String(rank).padStart(2, '0')
-    }<small> / ${t.teams.length}</small></strong><small>${
-      rank <= 3 ? 'PODIUM POSITION' : 'KEEP CLIMBING'
-    }</small></div><div><span>MATCH POINTS</span><strong>${me.mp}<small> / ${
+    }<small> / ${t.teams.length}</small></strong></div><div><span>MATCH POINTS</span><strong>${me.mp}<small> / ${
       t.round * 2 || 22
     }</small></strong><small>2 FOR A WIN · 1 FOR A DRAW</small></div><div><span>BOARD POINTS</span>` +
     `<strong>${label(me.bp)}<small> / ${
       t.round * 4 || 44
-    }</small></strong><small>EVERY BOARD COUNTS</small></div></section>${
+    }</small></strong></div></section>${
       tournamentActions(done, rank, perfect)
     }${done ? storyPanel(snapshotRun(ui.state)) : ''}${
       eraNotice()
@@ -266,7 +257,7 @@ export function renderTournament() {
     `<div class="match-panel-toolbar"><div class="view-tabs" role="group" aria-label="Tournament view">` +
     `<button class="${
       ui.view === 'matches' ? 'active' : ''
-    }" data-action="view" data-view="matches">My results so far</button><button class="${
+    }" data-action="view" data-view="matches">${copy.tournament.reports}</button><button class="${
       ui.view === 'standings' ? 'active' : ''
     }" data-action="view" data-view="standings">Full standings</button></div><div class="match-tools">` +
     `<button class="text-button" data-action="explorer">Player explorer ↗</button>` +
@@ -310,8 +301,8 @@ export function renderTournament() {
       tournamentSquad()
     }</aside></div><div class="reset-row"><span><span class="mint-dot"></span> ${
       done
-        ? 'Game ratings and simulated results. Your own alternate chess universe.'
-        : 'Progress saved. Rotate your reserve to manage player fatigue.'
+        ? copy.tournament.finishedSave
+        : copy.tournament.saved
     }</span><button class="text-button" data-action="reset">New draft ${
       icons.spin
     }</button></div></div>`
@@ -324,8 +315,7 @@ function storyPanel(run, archived = false) {
     closest = story.closest;
   return (
     `<section class="tournament-story" aria-label="Tournament story">` +
-    `<span class="section-number">ELEVEN ROUNDS. YOUR STORY.</span>` +
-    `<h2>A team effort.</h2>
+    `<h2>${copy.tournament.summary}</h2>
     <div class="story-highlights"><article><span>TOP SCORER</span><strong>${
       esc(leader.name)
     }</strong><p>${label(leader.points)} points from ${leader.games} games</p></article>
@@ -351,9 +341,7 @@ function storyPanel(run, archived = false) {
                 : ''
             } data-round="${r.round}"><span>R${r.round}</span><strong>#${
               r.rank
-            }</strong><small>${r.mp} MP</small><span class="sr-only"> — review round ${
-              r.round
-            }, ranked ${r.rank} of ${run.standings.length}</span></button></li>`,
+            }</strong><small>${r.mp} MP</small><span class="sr-only">${copy.tournament.reviewRound(r.round, r.rank, run.standings.length)}</span></button></li>`,
         )
         .join('')
     }</ol>
@@ -372,9 +360,7 @@ function storyPanel(run, archived = false) {
         )
         .join('')
     }</tbody></table></div>
-    <p class="planning-note">Forecast totals sum the expectations on boards ` +
-    `actually played. Opponents and form adapt to results along the Swiss path; these are diagnostics, ` +
-    `not unconditional tournament expectations. Equal highlights keep the earlier round.</p></section>`
+    <p class="planning-note">${copy.tournament.forecastHelp}</p></section>`
   );
 }
 export function ordinal(n) {
@@ -396,10 +382,8 @@ const runDate = (run) =>
   });
 export function runHistory() {
   modal(
-    `<span class="section-number">YOUR PERSONAL RECORDS</span><h2 id="dialog-title">Best runs</h2>` +
-      `<p class="dialog-lead">Your best completed Olympiads, saved in this browser across new drafts. ` +
-      `Ranked by match points, then wins, finishing place, Sonneborn–Berger and board points. Exact ties ` +
-      `keep the earlier record.</p>${
+    `<h2 id="dialog-title">Best runs</h2>` +
+      `<p class="dialog-lead">${copy.tournament.historyHelp}</p>${
         ui.historyNotice
           ? `<p role="status">${esc(ui.historyNotice)}</p>`
           : ''
@@ -429,9 +413,8 @@ export function runHistory() {
                   }</span></button></article>`,
               )
               .join('')
-          : '<div class="run-empty"><span aria-hidden="true">♔</span><h3>Your first record is waiting.</h3>' +
-            '<p>Complete all eleven rounds, manually or with Quick sim. Your three best results and their ' +
-            'tournament details will appear here.</p></div>'
+          : `<div class="run-empty"><span aria-hidden="true">♔</span><h3>${copy.tournament.noHistory}</h3>` +
+            `<p>${copy.tournament.noHistoryHelp}</p></div>`
       }</div><button class="primary-button" data-action="close">Back to the game →</button>`,
   );
 }
@@ -507,8 +490,8 @@ export function runDetails(id) {
       }</strong></div></div><div class="view-tabs run-view-tabs" role="group" aria-label="Saved tournament ` +
       `view">${
         [
-          ['matches', 'My results so far'],
-          ['story', 'Tournament story'],
+          ['matches', copy.tournament.archivedReports],
+          ['story', copy.tournament.archivedSummary],
           ['standings', 'Final standings'],
           ['squad', 'Your squad'],
         ]
