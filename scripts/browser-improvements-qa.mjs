@@ -9,7 +9,7 @@ try{
   const context=await browser.newContext({viewport:{width:1440,height:1000}}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   const url=process.env.QA_URL||'http://localhost:4173/';
-  await page.goto(url);await page.getByRole('button',{name:'Spin a nation'}).click();
+  await page.goto(url);await page.getByRole('button',{name:'Draw an offer'}).click();
   await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.offer);
   const before=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
@@ -40,7 +40,7 @@ try{
   await page.keyboard.press('Escape');assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),discoverySave);
   // Two tabs share one active game. A stale tab must pause before it writes.
   const otherTab=await context.newPage();await otherTab.goto(url);await otherTab.getByRole('button',{name:'Complete my team'}).waitFor();
-  await page.getByRole('button',{name:'Spin a nation'}).click();await page.locator('.candidate').first().waitFor();
+  await page.getByRole('button',{name:'Draw an offer'}).click();await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.offer);
   await otherTab.locator('#save-status').waitFor({state:'visible'});
   const fresh=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
@@ -63,9 +63,9 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4:backup')),beforeImport);
   const expertPage=await (await browser.newContext({viewport:{width:390,height:844}})).newPage();
   await expertPage.goto(url);await expertPage.getByRole('button',{name:'Expert Ratings hidden'}).click();
-  await expertPage.getByRole('button',{name:'Spin a nation'}).click();await expertPage.getByRole('button',{name:'Compare candidates'}).click();
+  await expertPage.getByRole('button',{name:'Draw an offer'}).click();await expertPage.getByRole('button',{name:'Compare candidates'}).click();
   const expertText=await expertPage.locator('.comparison-grid').textContent();
-  assert.ok(!/reference board score|game Elo|Highest available outlook/.test(expertText));
+  assert.ok(!/reference board score|game Elo|Best available estimate/.test(expertText));
   assert.equal(await expertPage.locator('.comparison-card').count(),5);
   assert.equal(await expertPage.locator('.comparison-card>p>strong').count(),0);
   assert.ok((await expertPage.locator('.comparison-outlook').allTextContents()).every(text=>text.includes('rating-derived estimates hidden')));
@@ -76,7 +76,7 @@ try{
   await expertPage.locator('.rank-trail button').first().click();assert.match(await expertPage.locator('.match-heading').textContent(),/ROUND 01/);
   assert.equal(await expertPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),completed);
   await expertPage.getByRole('button',{name:'Best runs',exact:true}).click();await expertPage.getByRole('button',{name:/View tournament/}).first().click();
-  await expertPage.getByRole('button',{name:'Tournament story',exact:true}).click();assert.equal(await expertPage.locator('#dialog .rank-trail button').count(),11);
+  await expertPage.getByRole('button',{name:'Tournament summary',exact:true}).click();assert.equal(await expertPage.locator('#dialog .rank-trail button').count(),11);
   await expertPage.locator('#dialog .rank-trail button').first().click();assert.match(await expertPage.locator('#dialog .match-heading').textContent(),/ROUND 01/);
   await expertPage.keyboard.press('Escape');assert.deepEqual(errors,[]);
   // Independent reports survive incompatible active rules and merge without duplicates.

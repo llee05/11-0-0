@@ -21,7 +21,7 @@ try{
   assert.ok(responses.every(status=>status===200));assert.deepEqual(errors,[]);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
 
-  for(const asset of ['catalog.json','sw.js','app.js',
+  for(const asset of ['catalog.json','sw.js','app.js','content.js',
   'app-state.js','app-theme.js','app-storage.js','app-offline.js','app-ui.js','app-draft.js',
   'app-tournament.js','app-catalogue.js','app-planning.js','app-actions.js','app-events.js',
   'engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js','styles.css','favicon.svg','king.svg','knight.svg','fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf']){
@@ -54,7 +54,7 @@ try{
   // Missing and malformed exports preserve saves and recover via the retry link.
   for(const [status,body] of [[503,'Unavailable'],[200,'{"metadata":null}']]){
     await page.route(catalogueURL,route=>route.fulfill({status,contentType:'application/json',body}));
-    await page.reload();await page.getByRole('heading',{name:'The archive is taking a moment.'}).waitFor();
+    await page.reload();await page.getByRole('heading',{name:'Player catalogue unavailable'}).waitFor();
     assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),saved);
     assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v1')),records);
     await page.unroute(catalogueURL);
@@ -73,9 +73,9 @@ try{
     assert.equal(headers['x-frame-options'],'DENY');
     const missing=await page.goto(new URL('missing/nested/page',home).href);
     assert.equal(missing.status(),404);
-    await page.getByRole('heading',{name:'That page is off the board.'}).waitFor();
+    await page.getByRole('heading',{name:'Page not found'}).waitFor();
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
-    await page.getByRole('link',{name:'Play 11–0–0 →'}).click();
+    await page.getByRole('link',{name:'Return to the game →'}).click();
     await page.getByRole('button',{name:'Copy result'}).waitFor();
     assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),saved);
     assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v1')),records);

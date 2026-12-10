@@ -57,7 +57,7 @@ try {
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Best runs',exact:true}).click();
   assert.equal(await page.locator('.run-card').count(),0);
-  assert.ok((await page.getByRole('dialog').textContent()).includes('Your first record is waiting'));
+  assert.ok((await page.getByRole('dialog').textContent()).includes('No completed tournaments'));
   await page.keyboard.press('Escape');
   assert.equal(await page.locator('.squad-budget,.slot-cost,.price').count(),0);
   assert.equal(await page.title(),'11–0–0 · The Fantasy Chess Olympiad');
@@ -89,7 +89,7 @@ try {
   assert.equal(catalogue.metadata.normalization,'era-balanced-1');
   assert.equal(await page.locator('.legends-grid button').count(),8);
   await page.locator('[data-id="LEGENDS-4"][data-action="archive-country"]').click();
-  assert.ok((await page.getByRole('dialog').textContent()).includes('not a historical national team'));
+  assert.ok((await page.getByRole('dialog').textContent()).includes('no national affiliation'));
   const morphy=page.locator('.source-roster>div').filter({hasText:'Paul Morphy'});
   assert.ok((await morphy.textContent()).includes('2743'));
   assert.ok((await morphy.textContent()).includes('1859-06-01'));
@@ -157,13 +157,13 @@ try {
   await page.locator('.field-roster [data-action="archive-country"]').first().click();
   assert.ok((await page.locator('.source-roster').textContent()).includes(usaLeader.name));
   await page.keyboard.press('Escape');
-  await page.getByRole('button',{name:/ — rename team$/}).click();
+  await page.getByRole('button',{name:/: rename team$/}).click();
   await page.getByLabel('TEAM NAME',{exact:true}).fill('Queensland Knights');
   await page.getByRole('button',{name:'Save team name'}).click();
   await page.getByRole('button',{name:'Expert Ratings hidden'}).click();
   await page.getByRole('button',{name:'Classic Ratings visible'}).click();
   await page.locator('[data-action="slot"][data-slot="4"]').click();
-  await page.getByRole('button',{name:'Spin a nation'}).click();
+  await page.getByRole('button',{name:'Draw an offer'}).click();
   await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.offer?.profiles);
   const firstOffer=await page.locator('.nation-code').textContent();
@@ -178,9 +178,9 @@ try {
   await page.reload();await page.locator('.candidate').first().waitFor();
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer.traits),offeredTraits);
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer.profiles),offeredProfiles);
-  await page.getByRole('button',{name:'Redraw nation'}).click();
+  await page.getByRole('button',{name:'Redraw offer'}).click();
   await page.waitForFunction(()=>document.querySelector('.reroll-button')?.textContent.includes('1 left'));
-  assert.ok((await page.getByRole('button',{name:'Redraw nation'}).textContent()).includes('1 left'));
+  assert.ok((await page.getByRole('button',{name:'Redraw offer'}).textContent()).includes('1 left'));
   await page.screenshot({path:`${artifacts}/desktop-offer.png`,fullPage:true});
   await page.locator('[data-action="slot"][data-slot="4"]').click();
   const selectedId=await page.locator('.candidate:not([disabled])').first().getAttribute('data-id');
@@ -194,9 +194,9 @@ try {
   assert.equal(await page.locator('.squad-slot.filled').count(),1);
   assert.equal(await page.evaluate(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).traits[id],selectedId),selectedTrait);
   assert.deepEqual(await page.evaluate(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).profiles[id],selectedId),selectedProfile);
-  assert.ok((await page.getByRole('button',{name:/ — rename team$/}).textContent()).includes('Queensland Knights'));
+  assert.ok((await page.getByRole('button',{name:/: rename team$/}).textContent()).includes('Queensland Knights'));
   for(let i=1;i<5;i++){
-    await page.getByRole('button',{name:'Spin a nation'}).click();
+    await page.getByRole('button',{name:'Draw an offer'}).click();
     await page.locator('.candidate:not([disabled])').first().click();
   }
   assert.equal(await page.locator('.squad-slot.filled').count(),5);
@@ -330,7 +330,7 @@ try {
   assert.ok((await page.locator('.match-heading').textContent()).includes('ROUND 01'));
   await page.getByRole('button',{name:'Full standings',exact:true}).click();
   assert.equal(await page.locator('.crosstable tbody tr').count(),50);
-  await page.getByRole('button',{name:'My results so far',exact:true}).click();
+  await page.getByRole('button',{name:'Match reports',exact:true}).click();
   await page.screenshot({path:`${artifacts}/desktop-tournament.png`,fullPage:true});
   await page.reload();
   await page.getByRole('button',{name:'Play round 3'}).waitFor();
@@ -403,7 +403,7 @@ try {
   assert.ok(await page.evaluate(()=>document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth));
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Expert Ratings hidden'}).click();
-  await page.getByRole('button',{name:'Spin a nation'}).click();
+  await page.getByRole('button',{name:'Draw an offer'}).click();
   await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.offer?.profiles);
   assert.ok((await page.locator('.candidate-rating').first().textContent()).includes('????'));
@@ -438,7 +438,7 @@ try {
   await page.getByRole('button',{name:'Full standings',exact:true}).click();
   assert.equal(await page.locator('.crosstable tbody tr').count(),50);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
-  await page.getByRole('button',{name:'My results so far',exact:true}).click();
+  await page.getByRole('button',{name:'Match reports',exact:true}).click();
   await page.screenshot({path:`${artifacts}/mobile-results.png`,fullPage:true});
   await page.setViewportSize({width:320,height:740});
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
@@ -505,7 +505,7 @@ try {
   await quickPage.getByRole('button',{name:'Start a new draft'}).click();
   await quickPage.setViewportSize({width:320,height:740});
   assert.ok(await quickPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
-  await quickPage.getByRole('button',{name:'Spin a nation'}).click();
+  await quickPage.getByRole('button',{name:'Draw an offer'}).click();
   await quickPage.locator('.candidate:not([disabled])').first().click();
   await quickPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.squad?.some(Boolean));
   const partial=await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')));
