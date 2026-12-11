@@ -64,6 +64,7 @@ jobs:
           PREVIEW_PID=$!
           timeout 30 bash -c 'until curl -s http://127.0.0.1:4174/11-0-0/ >/dev/null; do sleep 0.2; done'
           QA_URL=http://localhost:4174/11-0-0/ node scripts/browser-pages-qa.mjs
+          QA_URL=http://localhost:4174/11-0-0/ QA_REVEAL_OFFLINE=1 node scripts/browser-reveal-qa.mjs
           kill $PREVIEW_PID
 
   hosted-build:
