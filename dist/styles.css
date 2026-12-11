@@ -821,3 +821,15 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .explorer-person>span{grid-area:2/1/3/3;font-size:15px;color:var(--muted);overflow-wrap:anywhere}
 .explorer-person>.text-button{grid-area:1/2;align-self:center;white-space:nowrap}
 .player-identity>span:last-child{min-width:0}
+
+/* Replay records use the same paper, ink and ruled sections as match sheets. */
+.replay-controls{width:min(var(--page-width),calc(100% - 2 * var(--page-gutter)));margin:0 auto 24px;padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(140px,220px) 1fr;gap:12px 20px;align-items:center}
+.replay-controls label{font-weight:700}.replay-controls select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:10px;max-width:100%}
+.replay-controls p{font-size:13px;line-height:1.6;margin:0}.replay-links{display:flex;gap:24px;flex-wrap:wrap;grid-column:1/-1}
+.daily-stamp,.format-stamp{font-weight:700;overflow-wrap:anywhere}.replay-controls .daily-stamp{grid-column:1/3}
+.career-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--ink);margin:24px 0}
+.career-metrics>div{padding:16px 10px;display:grid;gap:10px}.career-metrics span{font-size:12px}.career-metrics strong{font:700 27px var(--display);font-variant-numeric:tabular-nums}
+.career-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.career-awards article{padding:16px;border:1px solid var(--line)}
+.career-awards article.earned{border-color:var(--ink);border-left:4px solid var(--gold)}.career-awards h4{margin:0;font-size:18px}.career-awards p{font-size:14px;line-height:1.6;margin:10px 0}.career-awards small{font-size:12px}
+.career-best,.daily-results{border-top:1px solid var(--line)}.daily-results{max-height:300px;overflow:auto}.daily-results p,.career-best p{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.7;margin:0}.result-career{display:flex;gap:20px;flex-wrap:wrap;margin:20px 0}
+@media(max-width:650px){.replay-controls{grid-template-columns:minmax(0,1fr)}.replay-controls p,.replay-controls .daily-stamp{grid-column:1}.career-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.career-metrics strong{font-size:25px}.career-awards{grid-template-columns:minmax(0,1fr)}}

@@ -54,6 +54,7 @@ function validateSave(s) {
     !Number.isInteger(s.rerolls) || s.rerolls < 0 || s.rerolls > 2 ||
     typeof s.teamName !== 'string' || s.teamName.length > 30)
     return false;
+  if (s.challenge && s.challenge.roll !== s.squad.filter(Boolean).length + (2 - s.rerolls) + (s.offer ? 1 : 0)) return false;
   return s.phase === 'draft' ? validateDraft(s) : validateTournament(s);
 }
 function validateDraft(s) {

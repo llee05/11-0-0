@@ -1,3 +1,6 @@
+import {careerView,dailyView,confirmDaily} from './app-replay.js';
+import {formatById} from './tournament-formats.js';
+import {validDailyDate} from './daily-challenge.js';
 // Delegated browser events; game changes use the existing engine functions.
 import { biographyDialog, biographyMarkup } from './player-biography.js';
 import { PLAYERS } from './engine.js';
@@ -83,6 +86,8 @@ export function registerEvents() {
       'plan-play',
       'plan-reveal',
       'import-game',
+      'daily-confirm',
+      'daily-start',
     ];
     if (ui.reveal && changesGame.includes(action)) return;
     if (changesGame.includes(action) && !canMutate()) return;
@@ -111,6 +116,10 @@ export function registerEvents() {
     if (action === 'import-game') await importBackup(true);
     if (action === 'import-reports') await importBackup(false);
     if (action === 'history') runHistory();
+    if (action === 'career') careerView();
+    if (action === 'daily') dailyView();
+    if (action === 'daily-confirm' && validDailyDate(target.dataset.date) && confirmDaily(target.dataset.date)) newDraft(target.dataset.date);
+    if (action === 'daily-start' && validDailyDate(target.dataset.date)) newDraft(target.dataset.date);
     if (action === 'run-details') {
       ui.runRound = 11;
       ui.runView = 'matches';
@@ -238,9 +247,10 @@ export function registerEvents() {
       ui.state.tournament = startTournament(
         ui.state.squad,
         ui.state.teamName,
-        undefined,
+        ui.state.challenge?.seed,
         ui.state.traits,
         ui.state.profiles,
+        ui.state.format,
       );
       ui.state.squad = [...ui.state.tournament.squad];
       ui.state.phase = 'tournament';
@@ -359,6 +369,14 @@ export function registerEvents() {
     render();
   });
   document.addEventListener('change', async (event) => {
+    if (event.target.id === 'tournament-format') {
+      if (ui.state.phase === 'draft' && !ui.busy && !ui.state.challenge && formatById(event.target.value) && canMutate()) {
+        ui.state.format = event.target.value;
+        render();
+        $('#tournament-format')?.focus({preventScroll:true});
+      }
+      return;
+    }
     if (event.target.id === 'backup-file') await previewBackup(event.target.files[0]);
     if (
       (event.target.id === 'rest-player' || event.target.matches('[data-board-order]')) &&

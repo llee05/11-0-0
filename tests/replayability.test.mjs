@@ -28,7 +28,7 @@ test('daily manual offers, reload and Quick Draft share numbered streams and ret
   const one=quickSim(completed,1),two=quickSim(again,999);
   assert.deepEqual(one,two);assert.equal(one.tournament.seed,dailySeed('2026-12-11'));
   assert.ok(validSave(one));assert.ok(validRun(snapshotRun(one)));
-  for(const mutate of [s=>s.challenge.seed++,s=>s.challenge.roll=8,s=>s.challenge.date='2026-02-30',s=>s.tournament.seed++]){
+  for(const mutate of [s=>s.challenge.seed++,s=>s.challenge.roll=8,s=>s.challenge.roll=0,s=>s.challenge.date='2026-02-30',s=>s.tournament.seed++]){
     const corrupt=structuredClone(one);mutate(corrupt);assert.equal(validSave(corrupt),false);
   }
 });

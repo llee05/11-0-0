@@ -3,7 +3,8 @@ import { copy } from './content.js';
 import { ui } from './app-state.js';
 import {
   initialState,
-  createOffer,
+  drawOffer,
+  dailyState,
   completeDraft,
   quickSim,
   ROUND_COUNT,
@@ -17,9 +18,9 @@ import { count, esc } from './app-markup.js';
 import { canMutate } from './app-storage.js';
 import { ordinal } from './app-reports.js';
 import { beginMatchReveal, endMatchReveal } from './app-reveal.js';
-export function newDraft() {
+export function newDraft(date = null) {
   endMatchReveal();
-  ui.state = initialState();
+  ui.state = date ? dailyState(date) : initialState();
   ui.selectedSlot = 0;
   ui.swapSlot = null;
   ui.selectedRound = null;
@@ -61,7 +62,7 @@ export async function spin(reroll = false) {
     render();
     return;
   }
-  ui.state.offer = createOffer(ui.state.squad);
+  ui.state = drawOffer(ui.state);
   if (reroll) ui.state.rerolls--;
   ui.busy = false;
   render();
