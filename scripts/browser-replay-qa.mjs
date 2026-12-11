@@ -46,7 +46,7 @@ try {
   assert.match(stamp,/Daily \d{4}-\d{2}-\d{2} UTC · Seed \d+/);
   await page.locator('[data-action="daily-confirm"]').click();
   await page.locator('[data-action="daily-start"]').click();
-  await page.getByRole('button',{name:'Draw an offer',exact:true}).click();
+  await page.getByRole('button',{name:'Draw an offer'}).click();
   await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer!==null);
   const first=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')));
@@ -66,7 +66,7 @@ try {
   await page.locator('.result-career [data-action="daily"]').click();
   assert.equal(await page.locator('[data-action="daily-confirm"]').textContent(),'Replay today’s challenge →');
   await page.locator('[data-action="daily-confirm"]').click();await page.locator('[data-action="daily-start"]').click();
-  await page.getByRole('button',{name:'Draw an offer',exact:true}).click();await page.locator('.candidate').first().waitFor();
+  await page.getByRole('button',{name:'Draw an offer'}).click();await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer!==null);
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer),first.offer);
   await page.locator('[data-action="quick-sim"]').click();await page.getByRole('button',{name:'Copy result'}).waitFor();

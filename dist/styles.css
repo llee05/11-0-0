@@ -500,7 +500,7 @@ body::before{content:'';position:absolute;left:14px;top:0;bottom:0;border-left:1
 .brand{font:700 44px/1 var(--sans);letter-spacing:-1.5px;flex-wrap:wrap;gap:4px 10px;align-items:baseline}
 .brand-mark,.brand-dot{display:none}
 .brand-description{flex-basis:100%;padding:0;margin:4px 0 0;border:0;font:26px/1.2 var(--hand);letter-spacing:0}
-.header-inner nav{grid-column:1/-1;grid-row:2;margin:0;height:auto;gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);overflow-x:auto;padding:4px;scroll-padding:6px}
+.header-inner nav{grid-column:1/-1;grid-row:2;margin:0;height:auto;gap:0;border-top:2px solid var(--ink);border-bottom:1px solid var(--ink);flex-wrap:wrap;min-width:0;padding:4px}
 .nav-item{font-size:15px;padding:10px 24px;border-right:1px solid var(--line);flex-shrink:0;min-height:44px}
 .nav-item.active::after{background:var(--orange);height:3px;bottom:0}
 .theme-toggle{margin-left:auto;color:var(--ink);width:44px}

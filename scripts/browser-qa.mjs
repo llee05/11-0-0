@@ -39,7 +39,11 @@ try {
   for(const width of [320,375,600,768,1050]){
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Theme toggle fits at ${width}px`);
-    const bounds=await themeToggle.boundingBox();assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width);
+    // Every header action must fit the viewport, including Career after catalogue loading.
+    for(const button of await page.locator('.header-inner nav button').all()){
+      const bounds=await button.boundingBox();
+      assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width,`${await button.getAttribute('aria-label')||await button.textContent()} fits at ${width}px`);
+    }
   }
   await page.setViewportSize({width:375,height:900});
   await page.screenshot({path:`${artifacts}/mobile-dark-draft.png`,fullPage:true});
