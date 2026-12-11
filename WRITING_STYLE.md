@@ -9,6 +9,6 @@ Write like a restrained sports management game. Use established games as a tonal
 - Allow occasional dry humour when it suits the situation. Do not add jokes to errors or manufacture excitement around routine actions.
 - Preserve numerical rules, source qualifications and the distinction between historical ratings and fictional game values.
 
-Keep runtime wording in `dist/content.js`, grouped by screen. UI modules select and interpolate that content; callers escape user values before inserting them into HTML. Static shell and error-page text stays in its existing HTML. Sourced catalogue notes and trait definitions stay with their existing content records. Do not add narrative or tutorial literals to gameplay scripts.
+Keep runtime wording in `dist/content.js`, grouped by screen. UI modules select and interpolate that content; callers escape user values before inserting them into HTML. Static shell and error-page text stays in its existing HTML. Sourced catalogue notes, trait definitions and player biographies stay with their existing content records; see [the biography data guide](data/README.md#player-biographies). Do not add narrative or tutorial literals to gameplay scripts.
 
 Do not overwrite manually approved writing without explicit permission.

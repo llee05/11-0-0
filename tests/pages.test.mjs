@@ -1,3 +1,4 @@
+import {PLAYER_BIOS} from '../dist/player-bios-data.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {readFileSync,readdirSync,writeFileSync,existsSync} from 'node:fs';
@@ -9,7 +10,8 @@ import {readCatalogue} from '../server/catalog.mjs';
 
 const root=new URL('../',import.meta.url);
 const output=new URL('release/pages/',root);
-const assets=['app.js','content.js',
+const assets=['app.js','content.js','player-biography.js','player-bios-data.js',
+  ...Object.values(PLAYER_BIOS.players).flatMap(p=>p.en.portrait ? [p.en.portrait.path] : []),
   'app-state.js','app-theme.js','app-storage.js','app-offline.js','app-ui.js','app-draft.js',
   'app-tournament.js','app-catalogue.js','app-planning.js','app-actions.js','app-events.js',
   'engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js','styles.css','favicon.svg','king.svg','knight.svg',

@@ -1,4 +1,6 @@
 // Delegated browser events; game changes use the existing engine functions.
+import { biographyDialog, biographyMarkup } from './player-biography.js';
+import { PLAYERS } from './engine.js';
 import { copy } from './content.js';
 import { ui } from './app-state.js';
 import {
@@ -48,10 +50,16 @@ import {
   rotateReserve,
 } from './engine.js';
 export function registerEvents() {
+  const showBiography = biographyDialog($('#player-dialog'), $('#player-dialog-content'), value =>
+    typeof value === 'object' ? value : playerById(value), p => biographyMarkup(p, PLAYERS));
   document.addEventListener('click', async (event) => {
-    const target = event.target.closest('[data-action]');
+    const target = event.target.closest('[data-action]') || event.target.closest('.squad-slot')?.querySelector('.slot-control') || event.target.closest('.candidate')?.querySelector('.entry-action');
     if (!target || target.disabled) return;
     const action = target.dataset.action;
+    if (action === 'player-bio') {
+      showBiography(JSON.parse(target.dataset.player), target);
+      return;
+    }
     if (ui.busy && !['rules', 'about', 'close', 'game', 'data', 'export-backup'].includes(action))
       return;
     const changesGame = [

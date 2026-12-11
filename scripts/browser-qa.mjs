@@ -76,6 +76,10 @@ try {
   assert.ok(profileGuide.includes('6 Elo per level'));
   assert.ok(profileGuide.includes('±16, ±12, ±8, ±4, ±2 Elo'));
   assert.ok((await page.locator('.career-list').textContent()).includes('Bobby Fischer'));
+  await page.locator('.career-list').getByRole('button',{name:'Player details: Bobby Fischer',exact:true}).click();
+  assert.ok((await page.locator('#player-dialog').textContent()).includes('Robert James Fischer'));
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.career-list').isVisible(),true);
   for(const name of ['Ian Nepomniachtchi','Alireza Firouzja','Paul Keres','Yasser Seirawan'])assert.ok((await page.locator('.career-list').textContent()).includes(name));
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'COUNTRIES & YEARS'}).click();
@@ -184,10 +188,10 @@ try {
   assert.ok((await page.getByRole('button',{name:'Redraw offer'}).textContent()).includes('1 left'));
   await page.screenshot({path:`${artifacts}/desktop-offer.png`,fullPage:true});
   await page.locator('[data-action="slot"][data-slot="4"]').click();
-  const selectedId=await page.locator('.candidate:not([disabled])').first().getAttribute('data-id');
+  const selectedId=await page.locator('.candidate .entry-action:not([disabled])').first().getAttribute('data-id');
   const selectedProfile=await page.evaluate(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer.profiles[id],selectedId);
   const selectedTrait=await page.evaluate(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer.traits[id],selectedId);
-  await page.locator('.candidate:not([disabled])').first().click();
+  await page.locator('.candidate .entry-action:not([disabled])').first().click();
   assert.ok(await page.locator('.reserve-slot').evaluate(el=>el.classList.contains('filled')));
   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.squad?.[4]===id,selectedId);
   await page.reload();
@@ -198,7 +202,7 @@ try {
   assert.ok((await page.getByRole('button',{name:/: rename team$/}).textContent()).includes('Queensland Knights'));
   for(let i=1;i<5;i++){
     await page.getByRole('button',{name:'Draw an offer'}).click();
-    await page.locator('.candidate:not([disabled])').first().click();
+    await page.locator('.candidate .entry-action:not([disabled])').first().click();
   }
   assert.equal(await page.locator('.squad-slot.filled').count(),5);
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.squad?.filter(Boolean).length===5);
@@ -507,7 +511,7 @@ try {
   await quickPage.setViewportSize({width:320,height:740});
   assert.ok(await quickPage.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
   await quickPage.getByRole('button',{name:'Draw an offer'}).click();
-  await quickPage.locator('.candidate:not([disabled])').first().click();
+  await quickPage.locator('.candidate .entry-action:not([disabled])').first().click();
   await quickPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.squad?.some(Boolean));
   const partial=await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')));
   await quickPage.screenshot({path:`${artifacts}/mobile-quick-sim-draft.png`,fullPage:true});

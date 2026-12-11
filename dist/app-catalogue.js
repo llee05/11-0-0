@@ -1,3 +1,4 @@
+import { playerName } from './player-biography.js';
 // Catalogue loading, player/source reference dialogs and game guides.
 import { copy } from './content.js';
 import {
@@ -135,15 +136,15 @@ export function renderPeople() {
         .slice(0, ui.explorerLimit)
         .map(
           (p) =>
-            `<button data-action="player-history" data-id="${esc(p.id)}"><strong>${
-              esc(p.name)
+            `<div class="explorer-person"><strong>${
+              playerName(p.editions[0], true)
             }</strong><span>${Math.min(...p.editions.map((e) => e.year))}–${
               Math.max(...p.editions.map((e) => e.year))
             } · ${p.editions.length} sampled ${
               p.editions.length === 1 ? 'edition' : 'editions'
             } · ${
               [...new Set(p.editions.map((e) => playerOrigin(e)))].map(esc).join(', ')
-            }</span><span aria-hidden="true">↗</span></button>`,
+            }</span><button class="text-button" data-action="player-history" data-id="${esc(p.id)}">${copy.biography.editions} ↗<span class="sr-only">: ${esc(p.name)}</span></button></div>`,
         )
         .join('')
     }${
@@ -168,7 +169,7 @@ export function playerHistory(personId) {
         editions.length
       } SAMPLED EDITIONS</span><h2 id="dialog-title">${
         esc(person.name)
-      }</h2><p class="dialog-lead">${
+      }</h2><p>${playerName(best, true)}</p><p class="dialog-lead">${
         person.names.length > 1
           ? `Source name variants: ${person.names.map(esc).join(' · ')}. `
           : ''
@@ -185,7 +186,7 @@ export function playerHistory(personId) {
         editions
           .map(
             (p) =>
-              `<tr><th scope="row">${esc(p.source.date)}</th><td>${
+              `<tr><th scope="row">${esc(p.source.date)}<br>${playerName(p)}</th><td>${
                 p.offerKind === 'legends'
                   ? 'Legends · no affiliation inferred'
                   : `${esc(nationById(p.nation).name)} (${esc(p.federation)})`
@@ -294,7 +295,7 @@ export function snapshotSource(id = ui.state.offer?.nation) {
       nation.players
         .map((id) => {
           const p = playerById(id);
-          return `<div><span>${p.rank}. ${esc(p.name)}${catalogueTrait(p)}${
+          return `<div><span>${p.rank}. ${playerName(p)}${catalogueTrait(p)}${
             nation.kind === 'legends'
               ? `<a href="${esc(p.source.url)}" target="_blank" rel="noopener">${
                 esc(p.source.date)
@@ -376,7 +377,7 @@ export function allTimeTeam(id) {
         lineup
           .map((id, i) => {
             const p = playerById(id);
-            return `<div><span>${i === 4 ? 'R' : i + 1}. ${esc(p.name)}${
+            return `<div><span>${i === 4 ? 'R' : i + 1}. ${playerName(p)}${
               active
                 ? `${traitBadge(p, active.traits[id])}${profileMarkup(active.profiles[id], active.forms[id])}${
                   fatigueMarkup(active, id, i === 4)
@@ -449,7 +450,7 @@ export function traitsGuide() {
       `evidence.</p><div class="career-list">${
         CAREER_PROFILES.map(
           (p) =>
-            `<article><strong>${esc(p.name)} <span>${esc(traitLabel(p.trait))}</span></strong><p>${
+            `<article><strong>${playerName({...PLAYERS.find(e => e.personId === p.personId) || p, name: p.name})} <span>${esc(traitLabel(p.trait))}</span></strong><p>${
               esc(p.reason)
             }</p><a href="${
               esc(p.source)
@@ -471,7 +472,7 @@ export function teamProfiles() {
           .map((id) => {
             const p = playerById(id),
               profile = ui.state.profiles[id];
-            return `<article><strong>${esc(p.name)}</strong><small>${
+            return `<article><strong>${playerName(p)}</strong><small>${
               ids[4] === id ? 'Reserve' : 'Active board'
             } · ${rating(p)} GAME ELO${
               revealed()

@@ -1,6 +1,18 @@
 // Player-facing runtime copy. Follow WRITING_STYLE.md.
 // Arguments used in HTML templates must be escaped by the caller.
 export const copy = {
+  biography: {
+    editions: "Editions", open: "Player details:", close: "Close player details", player: "PLAYER RECORD",
+    edition: "Source date", age: "Age on source date", fide: "FIDE standard rating",
+    estimate: "Chessmetrics estimate", highestSampled: "Highest sampled rating to date",
+    publishedPeak: "Published FIDE peak by this date",
+    snapshotNote: "Federation, title and rating follow this source edition. This is a rating-list snapshot, not an Olympiad roster.",
+    peakNote: "Selected catalogue observations only; this is not a verified career peak.",
+    career: "Career overview", style: "Playing style", openings: "Opening preferences",
+    olympiads: "Recorded earlier Olympiads", achievements: "Career achievements", source: "Source",
+    legends: "Legends · no affiliation inferred", photo: "Photo:", original: "Original",
+    birthSource: "Date of birth:", nameSource: "Full name:",
+  },
   draft: {
     heading: "Draft your team",
     rename: ": rename team",
