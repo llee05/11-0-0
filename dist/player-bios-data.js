@@ -12,7 +12,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Capablanca won the world championship from Emanuel Lasker in 1921 and held it until 1927. His tournament record included victory at San Sebastián in 1911. He was particularly effective in simple positions and endgames, although his games also showed tactical accuracy. His instructional books included Chess Fundamentals.",
+          "text": "Capablanca's victory at San Sebastián in 1911 preceded his world championship by a decade. When he took the title from Emanuel Lasker in 1921, he began a reign that lasted until 1927. The apparent simplicity of his play could obscure its tactical accuracy: exchanges and quiet positions gave him opportunities to demonstrate his endgame technique. In Chess Fundamentals, one of his instructional books, he brought that understanding of the game to readers as well as opponents.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Jos%C3%A9_Ra%C3%BAl_Capablanca&oldid=1387761421",
             "https://museum.fide.com/champions/jose-raul-capablanca"
@@ -70,7 +70,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Lasker held the world championship from 1894 to 1921, the longest reign in the title's history. He defeated Wilhelm Steinitz to win it and again in their rematch. A mathematician as well as a chess professional, he combined strategic judgement with a flexible approach to practical competition.",
+          "text": "Lasker's world championship began with victory over Wilhelm Steinitz in 1894 and survived their rematch in 1896–1897. He held the title until 1921, twenty-seven years in all, the longest reign in its history. A mathematician as well as a chess professional, he brought strategic judgement and a flexible, practical approach to competition; FIDE's portrait also stresses his psychological skill. Losing the title did not end his tournament career. At sixty-six he finished third in the second Moscow International without losing a game, still competing successfully against a much younger generation.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Emanuel_Lasker&oldid=1387497701",
             "https://museum.fide.com/champions/emanuel-lasker"
@@ -128,7 +128,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Maróczy won the minor tournament at Hastings in 1895 before becoming a regular contender in international master events. His later career included first-board service for Hungary's winning team at the 1927 Olympiad. Defensive technique and queen endings featured in assessments of his play. FIDE awarded him the grandmaster title in 1950.",
+          "text": "The minor tournament at Hastings in 1895 gave Maróczy an early success before he became a regular contender in international master events. Decades later, Hungary still called on him for first board when its team won the 1927 Olympiad. Across that long career, his defensive technique and handling of queen endings drew particular attention from commentators. FIDE awarded him the grandmaster title in 1950, long after the tournament years on which his standing rested.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=G%C3%A9za_Mar%C3%B3czy&oldid=1377806625",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -200,7 +200,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Tarrasch combined a medical practice with tournament chess and instructional writing. He won successive major events at Breslau, Manchester, Dresden and Leipzig between 1889 and 1894. His classical approach stressed active pieces and control of the centre. In 1908 he challenged Emanuel Lasker for the world championship, losing the match.",
+          "text": "During the years when he maintained a medical practice, Tarrasch also became a leading tournament player and teacher of the game. Successive victories at Breslau, Manchester, Dresden and Leipzig between 1889 and 1894 gave authority to his instructional writing. He taught the value of active pieces and control of the centre, principles visible in his own classical play. The world championship challenge came later, in 1908. By then Emanuel Lasker held the title, and Tarrasch could not take it from him.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Siegbert_Tarrasch&oldid=1358379380",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -258,7 +258,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Pillsbury won Hastings in 1895 at his first major European tournament, finishing ahead of Lasker and Steinitz. He became United States champion by beating Jackson Showalter in 1897 and retained the title until his death. His games provided recurring examples of attacking breakthroughs.",
+          "text": "Pillsbury arrived at Hastings in 1895 for his first major European tournament and won ahead of Lasker and Steinitz. The newcomer had beaten a field containing two world champions. In 1897 he defeated Jackson Showalter for the United States championship, which he held until his death in 1906. His attacking breakthroughs became recurring examples in later analysis. The interval between Hastings and his death was little more than a decade, leaving a short career with an unusually substantial opening success.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Harry_Nelson_Pillsbury&oldid=1378256673",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -307,7 +307,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Steinitz won the first match explicitly contested for the world championship, defeating Johannes Zukertort in 1886. He held the title until 1894 and defended it against Chigorin and Gunsberg. His writing and mature positional methods helped establish a systematic account of defence, accumulated advantages and the preparation of attacks.",
+          "text": "Steinitz began as a sacrificial player, but his mature methods helped give positional chess a systematic language. In his writing, defence and the accumulation of small advantages became foundations from which an attack could be prepared. The first match explicitly contested for the world championship came in 1886, when he defeated Johannes Zukertort. He then defended the title against Chigorin in 1889, Gunsberg and Chigorin again in 1892. His reign ended in 1894; the positional principles outlasted it.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Wilhelm_Steinitz&oldid=1384243405",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -365,7 +365,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Alekhine defeated José Raúl Capablanca in 1927 to become world champion. After losing to Max Euwe in 1935, he regained the title in their 1937 rematch. His combinations rested on sustained preparation and successive attacking threats. He also played first board for France at five Olympiads, receiving individual prizes at each.",
+          "text": "Alekhine defeated José Raúl Capablanca in 1927 to become world champion. His combinations grew from careful preparation: an opponent might answer one series of threats only to face another attack. Losing the title to Max Euwe in 1935 interrupted the reign, but Alekhine recovered it in their 1937 rematch. He also played first board for France at five Olympiads, receiving an individual prize at each. The Second World War prevented further title matches, and he died in 1946 before an agreed match with Botvinnik could take place.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Alexander_Alekhine&oldid=1388430695",
             "https://museum.fide.com/champions/alexander-alekhin"
@@ -460,7 +460,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Rubinstein's strongest tournament sequence came in 1912, when he finished first in five consecutive major events. A planned world championship match with Emanuel Lasker did not take place after war broke out in 1914. His endgame technique remains a central feature of published analysis, alongside examples of forceful attacking play.",
+          "text": "Five consecutive first places in major tournaments made 1912 Rubinstein's strongest year. San Sebastián and Pöstyén were among the victories, but the sequence never led to a world title match. A planned meeting with Emanuel Lasker did not take place after war broke out in 1914. His endgames remained central to later study of his chess. Joel Benjamin's analysis also draws attention to forceful attacks, preserving a wider picture of a player often remembered chiefly for technical mastery in the final phase.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Akiba_Rubinstein&oldid=1389790798",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/9159.pdf"
@@ -528,7 +528,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Zukertort won the London tournament of 1883, finishing three points ahead of Wilhelm Steinitz. Their subsequent 1886 match became the first explicitly recognised world championship contest, which Steinitz won. Zukertort's tournament successes also included Paris in 1878. Contemporary games combined tactical ability with positional methods.",
+          "text": "Zukertort won Paris in 1878 after a playoff against Winawer. At London in 1883 he finished three points ahead of Wilhelm Steinitz, establishing a tournament result to set beside their later rivalry for the title. In 1886 the two met in the first explicitly recognised world championship match. Steinitz won the contest, leaving the championship with the player Zukertort had finished ahead of in London. His games combined tactical ability with positional methods, both of which Jimmy Adams identifies in his career study.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Johannes_Zukertort&oldid=1360789167",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/998.pdf"
@@ -577,7 +577,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Chigorin twice challenged Wilhelm Steinitz for the world championship, losing their Havana matches in 1889 and 1892. His tournament results included a share of first place at New York in 1889 and victory after a playoff at Budapest in 1896. Later assessments identified him as a model of combinational play.",
+          "text": "The Havana matches of 1889 and 1892 brought Chigorin two attempts at the world championship. Wilhelm Steinitz won both, although Chigorin's tournament successes continued across those years: he shared first at New York in 1889 and won the Budapest playoff in 1896. His influence extended into the next generation of attacking players. The Russian federation's account of Alekhine names Chigorin among his models of combinational play, a connection carried through the games despite the unsuccessful challenges for the title.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Mikhail_Chigorin&oldid=1382049769",
             "https://ruchess.ru/en/persons_of_day/alexander_alekhine/"
@@ -635,7 +635,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Janowski established his professional career in Paris during the 1890s. He won Monte Carlo in 1901 and Hanover in 1902, then challenged Emanuel Lasker for the world championship in 1910. His attacking play and intuitive handling of the bishop pair were recurring features of Ossip Bernstein's later assessment of his games.",
+          "text": "Paris became the setting for Janowski's professional career during the 1890s. Victories at Monte Carlo in 1901 and Hanover in 1902 preceded his world championship challenge against Emanuel Lasker in 1910. The attacking character of his games remained a subject of discussion long afterwards. Writing in 1956, Ossip Bernstein recalled both Janowski's persistent pursuit of attacks and his intuitive use of the bishop pair, linking a recognisable method of play to the career's tournament record.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Dawid_Janowski&oldid=1367387287",
             "https://www.chesshistory.com/winter/extra/janowsky.html"
@@ -693,7 +693,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Marshall won Cambridge Springs in 1904 ahead of a field that included Emanuel Lasker. He became United States champion in 1909 and held the title until 1936. His games frequently featured imaginative attacks and sacrifices. He also won the U.S. Congress in 1904, but claimed the national title only after winning it in competition.",
+          "text": "Marshall's victory at Cambridge Springs in 1904 came against a field that included Emanuel Lasker. He won the U.S. Congress that year too, but waited to claim the national championship until he had won it in competition in 1909. Once champion, he kept the title until 1936. His games supplied Réti with examples of imaginative attacks and sacrifices, giving later readers a way to study the attacking play behind a national reign of more than a quarter of a century.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Frank_Marshall_%28chess_player%29&oldid=1389996850",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -779,7 +779,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Bogoljubow won the Moscow tournament in 1925 ahead of a field including Lasker and Capablanca. He had already shared first at Karlsbad in 1923. His career crossed Russian and German chess, with much of his adult life spent in Germany. Réti's analysis highlighted connected manoeuvres operating across both wings.",
+          "text": "Bogoljubow spent much of his adult life in Germany, his career crossing the worlds of Russian and German chess. Sharing first at Karlsbad in 1923 preceded his victory at Moscow in 1925, where the field included both Lasker and Capablanca. In analysing his games, Réti traced manoeuvres that connected operations on both wings. That patient coordination forms part of the play behind a tournament victory in which Bogoljubow finished ahead of two players who had held the world title.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Efim_Bogoljubow&oldid=1375766914",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -837,7 +837,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Schlechter drew his ten-game world championship match with Emanuel Lasker in 1910; Lasker retained the title. His tournament record included first or shared first at Ostend in 1906 and Hamburg in 1910. A classical positional foundation underpinned his play, but published analysis also records combinations.",
+          "text": "A first or shared first at Ostend in 1906 was among Schlechter's successes before he challenged Emanuel Lasker in 1910. Their ten-game match ended 5–5, and Lasker retained the world championship. Schlechter also finished first or shared first at Hamburg that year. His classical positional play did not exclude combinations, as Réti's analysis makes clear. The drawn title match is therefore an incomplete guide to the range of a player whose games could also turn on tactical opportunities.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Carl_Schlechter&oldid=1368379153",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -895,7 +895,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Morphy won the First American Chess Congress in 1857 before travelling to Europe. There he defeated leading players in matches, including Adolf Anderssen, and returned to the United States in 1859. His active career was brief. Development and coordinated pieces supplied the basis for attacks that later writers used as instructional examples.",
+          "text": "Victory in the First American Chess Congress in 1857 took Morphy towards a brief European campaign. He defeated leading players in matches, among them Adolf Anderssen in 1858, before returning to the United States in 1859. His active career was short enough for these years to carry much of its story. Later writers found lasting instructional value in the games, where rapid development and coordinated pieces supplied the foundations of attacks rather than merely accompanying them.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Paul_Morphy&oldid=1390159945",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -953,7 +953,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Anderssen won the London international tournaments of 1851 and 1862 and remained successful later in his career, including Baden-Baden in 1870. His sacrificial attacks produced the games subsequently called the Immortal and Evergreen games. He also worked as a mathematics teacher and contributed to chess problem composition alongside competitive play.",
+          "text": "Anderssen won London's international tournament in 1851 and returned to win there again in 1862. His later victory at Baden-Baden in 1870 gave his competitive career a span beyond the games for which he is most often remembered. The sacrificial attacks subsequently named the Immortal and Evergreen games became examples for later students of combinations. Alongside tournament play, he worked as a mathematics teacher and composed chess problems, sustaining several forms of engagement with the game.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Adolf_Anderssen&oldid=1388674217",
             "https://www.scribd.com/document/576547315/Reti-Richard-Masters-of-the-Chessboard"
@@ -1002,7 +1002,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Nimzowitsch developed his strategic ideas in My System and illustrated them further in Chess Praxis. His tournament successes included Dresden in 1926 and Carlsbad in 1929. He settled in Copenhagen in 1922. Restraint, blockade and prophylaxis were central subjects of his writing, which challenged several established rules of classical chess teaching.",
+          "text": "Nimzowitsch settled in Copenhagen in 1922. The years that followed brought victories at Dresden in 1926 and Carlsbad in 1929, while his books developed a challenge to established classical teaching. My System explored restraint, blockade and prophylaxis; Chess Praxis gave further illustrations of the ideas in play. Restricting an opponent's possibilities became a subject for sustained study. His tournament results gave that strategic argument a practical setting, with the author testing positions at the board as well as explaining them on the page.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Aron_Nimzowitsch&oldid=1381174822",
             "https://www.qualitychess.co.uk/ebooks/MySystem-excerpt.pdf"
@@ -1051,7 +1051,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Fine shared first place at the AVRO tournament in 1938 and won the United States Open on all seven occasions he entered. He represented the United States at three Olympiads, collecting five medals. His books addressed openings, middlegames and endings. He later concentrated on psychology, declining an invitation to the 1948 world championship tournament.",
+          "text": "Fine's seven appearances in the United States Open produced seven victories. Internationally, he represented the United States at three Olympiads and collected five medals, then shared first place at AVRO in 1938. His books ranged across openings, middlegames and endings, extending the reach of his playing career. He later concentrated on psychology and declined an invitation to the 1948 world championship tournament, so that his earlier successes did not lead to participation in that contest for the title.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Reuben_Fine&oldid=1371751994",
             "https://compulsivereader.com/2007/03/23/a-review-of-reuben-fine-by-aidan-woodger/"
@@ -1132,7 +1132,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Li Chao became a grandmaster in 2007 and won the Asian championship in 2013. His international career included work as an assistant to Wang Yue. Grandmaster Kevin Goh's account describes aggressive attacking play supported by opening preparation. His identity is distinct from the other Chinese player with the same name.",
+          "text": "After becoming a grandmaster in 2007, Li Chao went on to win the Asian championship in 2013. He also worked as an assistant to Wang Yue, participating in another player's preparation as well as pursuing his own international career. Kevin Goh describes aggressive attacking play supported by opening work, with preparation helping to create the chances at the board. The name needs care in historical records: another Chinese player is also called Li Chao, and the two careers are distinct.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Li_Chao_%28chess_player%29&oldid=1363399511",
             "https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster/1000"
@@ -1228,7 +1228,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Wang Hao won the 2019 FIDE Grand Swiss to qualify for the Candidates tournament. His earlier victories included the 2012 Biel grandmaster tournament. The Biel organiser's 2012 dossier described a predominantly positional player whose tactical vision and preparation served strategic aims; that assessment documents a phase of his career.",
+          "text": "At Biel in 2012, Wang Hao won the grandmaster tournament. The organiser's dossier from that year described a predominantly positional player, with tactical vision and preparation serving strategic aims. It is a portrait of that stage of his development, rather than a claim that his approach never changed. Seven years later, victory in the 2019 FIDE Grand Swiss carried a further consequence: it qualified him for the Candidates tournament and a place in the world championship cycle.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Wang_Hao_%28chess_player%29&oldid=1363403416",
             "https://www.bielchessfestival.ch/dam/jcr:4e74c507-1d78-4913-987f-feaa477aa376/2012_gmt-bio.pdf"
@@ -1317,7 +1317,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Eljanov's tournament results included victory in the Corus B group in 2007 and the Bosna tournament in Sarajevo in 2009. He also worked as a second for world championship contenders. Published analysis identifies endgame technique as a particular strength. His Olympiad record includes two team gold medals and an individual silver.",
+          "text": "Eljanov's victory in the Corus B group in 2007 was followed by success at the Bosna tournament in Sarajevo in 2009. His endgame technique drew particular attention in published analysis, while his work as a second took him into the preparation of world championship contenders. Team chess also brought substantial rewards. Two Olympiad team golds and an individual silver sit beside those tournament victories, the collective results forming a sustained part of his career.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Pavel_Eljanov&oldid=1363401389",
             "https://thechessworld.com/articles/middle-game/opposite-color-bishop-middlegame-according-to-gm-pavel-eljanov/"
@@ -1434,7 +1434,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Tal won the 1959 Candidates tournament and defeated Mikhail Botvinnik for the world championship in 1960. Botvinnik won their return match the following year. Tal's combinations and willingness to sacrifice material for the initiative became recurring subjects of published analysis. He also won the strong Bled tournament in 1961.",
+          "text": "Winning the Candidates tournament in 1959 gave Tal a match against Mikhail Botvinnik. His combinations and readiness to sacrifice for the initiative carried him to the world title in 1960, but Botvinnik recovered it in the return match a year later. Tal won the strong Bled tournament in 1961 as well, and his competitive life continued long after the brief reign. In 1988, aged fifty-one, he won the world blitz championship ahead of Kasparov. His sacrifices and combinations remained recurring subjects of published analysis.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Mikhail_Tal&oldid=1389933772",
             "https://museum.fide.com/champions/mikhail-tal"
@@ -1557,7 +1557,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Petrosian defeated Mikhail Botvinnik to become world champion in 1963 and retained the title against Boris Spassky in 1966. Spassky won their second title match in 1969. Petrosian also won four Soviet championships. His preventive approach to threats and defensive technique feature prominently in FIDE's assessment of his career.",
+          "text": "Petrosian's preventive approach could make the threats he stopped less conspicuous than an attack carried through to its conclusion. FIDE's assessment gives that defensive technique a central place, while also recording his tactical strength. He earned his title challenge by winning the 1962 Candidates tournament at Curaçao, then defeated Mikhail Botvinnik in 1963. After defending against Boris Spassky in 1966, he lost their second match in 1969. His four Soviet championships spanned 1959 to 1975, extending the record on both sides of his world championship reign.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Tigran_Petrosian&oldid=1389682293",
             "https://museum.fide.com/champions/tigran-petrosian"
@@ -1694,7 +1694,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Karpov held the world championship from 1975 to 1985 and later won three FIDE world titles during the divided championship period. His Soviet team appearances included six Olympiad victories. In discussing his own game, he described a lasting preference for positional play and endgames.",
+          "text": "Karpov described positional play and endgames as lasting preferences in his chess. They accompanied a world championship reign from 1975 to 1985, followed by further title contests during the period when the championship was divided. He won the FIDE titles of 1993, 1996 and 1998. His Soviet team career brought six Olympiad victories as well, so the individual championships formed only part of a competitive record that also included repeated national team success.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Anatoly_Karpov&oldid=1388976955",
             "https://bigthink.com/videos/big-think-interview-with-anatoly-karpov/"
@@ -1797,7 +1797,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Kramnik defeated Garry Kasparov in 2000 to become classical world champion. He retained that title against Peter Leko in 2004, then won the 2006 unification match against Veselin Topalov. His own assessment emphasised positional strengths. He announced his retirement from professional chess in 2019, after a career spanning several championship cycles.",
+          "text": "In 2000 Kramnik defeated Garry Kasparov for the classical world championship. Retaining the title against Peter Leko in 2004 kept him in place for the 2006 match with Veselin Topalov, whose outcome unified the championship. Kramnik won that match too. His own assessment gave positional strengths a central place in his chess. He continued through later championship cycles before announcing retirement from professional play in 2019, nineteen years after the victory that had first made him champion.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Vladimir_Kramnik&oldid=1388416649",
             "https://en.chessbase.com/post/kramnik-on-health-plans-and-computers"
@@ -1928,7 +1928,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Kasparov defeated Anatoly Karpov for the world championship in 1985 and retained the classical title until 2000. His opening innovations and extensive preparation were central to his competitive methods. He reached a published rating of 2851 in 1999 and remained the highest-rated player when he retired from regular competition in 2005.",
+          "text": "Kasparov took the world championship from Anatoly Karpov in 1985 and held the classical title until 2000. His opening innovations depended on extensive preparation, making work away from the board an important part of his competitive methods. In 1999 his published rating reached 2851. When he retired from regular competition in 2005, he was still the highest-rated player: five years had passed since the end of his classical title reign, but he had kept his place at the head of the rating list.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Garry_Kasparov&oldid=1390547549",
             "https://museum.fide.com/champions/garry-kasparov"
@@ -2045,7 +2045,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Carlsen won the world championship from Viswanathan Anand in 2013 and successfully defended it four times before relinquishing the title. He won the World Cup in 2023. His games are noted for endgame play and continued attempts to create winning chances in balanced positions. His published rating reached 2882 in 2014.",
+          "text": "Endgame play and the continued search for winning chances in balanced positions became characteristic of Carlsen's games. In 2013 he defeated Viswanathan Anand to become world champion, and his published rating reached 2882 the following year. Four successful title defences followed before he relinquished the championship. He also won the World Cup in 2023, adding success in that competition to the record accumulated through championship matches and his long efforts to turn apparently balanced games into wins.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Magnus_Carlsen&oldid=1390780981",
             "https://museum.fide.com/champions/magnus-carlsen"
@@ -2162,7 +2162,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Spassky became world champion by defeating Tigran Petrosian in 1969, after losing their first title match in 1966. He lost the championship to Bobby Fischer in 1972. His record also included two outright Soviet championship victories. FIDE's career portrait highlights the breadth of his play.",
+          "text": "Spassky won the Soviet championship outright in 1961, before his first world title match against Tigran Petrosian in 1966. He lost that challenge, then won their second meeting in 1969 to become world champion. The title passed to Bobby Fischer in 1972, but Spassky returned to win another outright Soviet championship in 1973. FIDE's career portrait stresses the breadth of his play, a range visible across a career that continued on either side of the championship reign.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Boris_Spassky&oldid=1384069026",
             "https://museum.fide.com/champions/boris-spassky"
@@ -2299,7 +2299,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Botvinnik won the 1948 world championship tournament and held the title in three separate reigns, regaining it in 1958 and 1961. His systematic analytical preparation influenced Soviet chess training. An electrical engineer, he also worked on computer chess. His later teaching involved players who became world champions, including Karpov, Kasparov and Kramnik.",
+          "text": "Botvinnik won the 1948 world championship tournament and eventually held the title in three separate reigns, recovering it in 1958 and 1961. His systematic analytical preparation also influenced Soviet chess training. An electrical engineer, he pursued work on computer chess alongside his involvement in the game. His later teaching connected his own championship generation with those that followed: Karpov, Kasparov and Kramnik were among the players he taught who went on to become world champions.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Mikhail_Botvinnik&oldid=1389001831",
             "https://museum.fide.com/champions/michael-botvinnik"
@@ -2408,7 +2408,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Smyslov defeated Mikhail Botvinnik to become world champion in 1957, losing their return match in 1958. He twice shared first place in the Soviet championship and remained a championship contender into his sixties. His career assessments emphasise piece harmony and coordination. His Olympiad record included seventeen team and individual medals combined.",
+          "text": "Smyslov shared first in the Soviet championships of 1949 and 1955 before taking the world title from Mikhail Botvinnik in 1957. The return match went to Botvinnik in 1958. Yet Smyslov was still a championship contender in his sixties, giving that one-year reign a much longer competitive setting. His Olympiad record brought seventeen team and individual medals combined. Assessments of his games repeatedly emphasise harmony and coordination, with the pieces working together through the changing demands of a position.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Vasily_Smyslov&oldid=1382794435",
             "https://museum.fide.com/champions/vasily-smyslov"
@@ -2538,7 +2538,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Polgár became a grandmaster in 1991 at fifteen, breaking Fischer's age record at the time. She reached the world's top ten and competed in the 2005 world championship tournament. Her own account describes a preference for aggressive play and the initiative. She retired from competitive chess in 2014 after decades as the highest-rated woman.",
+          "text": "At fifteen, Polgár became a grandmaster in 1991, breaking the age record then held by Fischer. She went on to reach the world's top ten and take part in the 2005 world championship tournament. In her own account, aggressive play and the initiative were matters of preference, not merely labels applied from outside. She retired from competitive chess in 2014 after decades as the highest-rated woman, with a career measured against the wider field at its highest levels.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Judit_Polg%C3%A1r&oldid=1389987035",
             "https://magazine.032c.com/magazine/chess-grandmaster-judit-polgar"
@@ -2655,7 +2655,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Shirov defeated Vladimir Kramnik in their 1998 challenger-selection match, although the planned title contest with Kasparov never took place. His tournament victories included Biel in 1991 and Munich in 1993. His selected games document inventive attacking play. He represented both Latvia and Spain during a career that began with world youth success.",
+          "text": "Shirov's world under-sixteen title in 1988 preceded tournament victories at Biel in 1991 and Munich in 1993. In 1998 he defeated Vladimir Kramnik in a challenger-selection match, but the planned world title contest with Kasparov never followed. That unplayed match left a gap between qualification and opportunity. His selected games preserve the inventive attacks behind the results, across a career in which he represented both Latvia and Spain after his early world youth success.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Alexei_Shirov&oldid=1383860105",
             "https://www.newinchess.com/fire-on-board-shirov-s-best-games-part-1"
@@ -2821,7 +2821,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Korchnoi won four Soviet championships and challenged Anatoly Karpov for the world title in 1978 and 1981. He later represented Switzerland and continued competing into old age, winning the 2006 World Senior championship. Career assessments describe material-conscious play combined with persistent defensive resourcefulness.",
+          "text": "Four Soviet championships helped establish Korchnoi's domestic record before his world title challenges against Anatoly Karpov in 1978 and 1981. He later represented Switzerland and continued competing into old age, winning the World Senior championship in 2006. Accounts of his career join material-conscious play with persistent defensive resourcefulness. Those qualities offer a thread through a competitive life that extended far beyond the two championship matches by which it is often dated.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Viktor_Korchnoi&oldid=1380954091",
             "https://www.fide.com/in-memory-of-viktor-korchnoi-on-the-95th-anniversary-of-his-birth/"
@@ -3007,7 +3007,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Larsen won the Danish championship six times and reached the Candidates semifinals on three occasions. His international career included victories over each world champion from Botvinnik through Karpov. His selected games and their commentary describe an independent approach, with unconventional choices used to create playable positions.",
+          "text": "Larsen won six Danish championships during an international career that took him to three Candidates semifinals. He won games against every world champion from Botvinnik through Karpov, measuring an independent approach against several generations at the top. Unconventional choices recur in his selected games, where they serve the search for playable positions. The accompanying commentary explains those decisions through the positions themselves, preserving the practical reasoning behind moves that could look unusual on first acquaintance.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Bent_Larsen&oldid=1389089636",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/995.pdf"
@@ -3116,7 +3116,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Grischuk won the Russian championship in 2009 and the world blitz championship in 2006, 2012 and 2015. He reached the final of the 2011 Candidates matches. FIDE's career portrait records both his recurrent time trouble in classical games and his strength at faster time controls, two distinct features of his competitive record.",
+          "text": "Grischuk won the world blitz championship in 2006 and the Russian championship in 2009. After reaching the final of the 2011 Candidates matches, he added two more world blitz titles, in 2012 and 2015. FIDE's portrait places his strength at fast time controls beside recurrent time trouble in classical chess. His career thus presents the same player repeatedly short of time in long games and repeatedly successful in a format that gives little time from the outset.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Alexander_Grischuk&oldid=1390129393",
             "https://www.fide.com/introducing-candidates-alexander-grischuk/"
@@ -3240,7 +3240,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Vachier-Lagrave won the world junior championship in 2009 and the Sinquefield Cup in 2017 and 2021. He became a grandmaster in 2005 and also won multiple French championships. His own account of his repertoire emphasises sustained work on the Najdorf Sicilian and Grünfeld Defence.",
+          "text": "The Najdorf Sicilian and Grünfeld Defence occupied a sustained place in Vachier-Lagrave's preparation, as his own account of his repertoire explains. He became a grandmaster in 2005 and world junior champion in 2009, and won multiple French championships during his international career. Sinquefield Cup victories in 2017 and 2021 were separated by four years. The recurring opening work gives some continuity to that span, with familiar defences remaining subjects of study across successive tournaments.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Maxime_Vachier-Lagrave&oldid=1386861746",
             "https://www.mvlchess.com/en/2018/02/13/maxime-vous-repond/"
@@ -3370,7 +3370,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Ivanchuk became a grandmaster in 1988 and rose to second in the world rankings on three occasions. His titles include the 2007 world blitz and 2016 world rapid championships. His tournament wins span Linares, Wijk aan Zee and other major events. Published career commentary describes an unusually broad opening repertoire.",
+          "text": "Ivanchuk became a grandmaster in 1988 and reached second in the world rankings on three occasions. Alongside wins at Linares, Wijk aan Zee and other major events came world titles in faster chess: blitz in 2007 and rapid in 2016. His unusually broad opening repertoire, noted in published career commentary, gave opponents many different positions to prepare for. The variety of those openings accompanied results spread across major classical tournaments and two distinct forms of faster competition.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Vasyl_Ivanchuk&oldid=1385463106",
             "https://www.schachversand.de/ivanchuk-move-by-move.html"
@@ -3550,7 +3550,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Gelfand won the 2009 World Cup and the 2011 Candidates matches before challenging Viswanathan Anand for the world championship in 2012. Their classical games finished level; Anand won the rapid playoff. Gelfand's instructional writing explains his approach to positional decisions. His international career also included major tournament victories and repeated Olympiad appearances.",
+          "text": "Gelfand won the World Cup in 2009, then the Candidates matches in 2011, earning a challenge against Viswanathan Anand. Their 2012 world championship match finished level in the classical games; Anand won the rapid playoff. Gelfand's books explain the positional decisions that occupied him at the board. Major tournament victories and repeated Olympiad appearances give that match its wider setting, while the writing lets readers follow some of the choices behind the competitive results.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Boris_Gelfand&oldid=1386203063",
             "https://www.qualitychess.co.uk/ebooks/PositionalDecisionMakinginChess-excerpt.pdf"
@@ -3701,7 +3701,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Morozevich won the Lloyds Bank tournament in 1994 with nine and a half points from ten games. He later won multiple Biel and Amber tournaments and represented Russia at seven Olympiads. His individual, inventive approach features in other grandmasters' assessments. He reached second place in the world rankings in July 2008.",
+          "text": "Nine and a half points from ten games won Morozevich the Lloyds Bank tournament in 1994. Multiple victories at Biel and Amber followed, and in July 2008 he reached second in the world rankings. Seven Olympiads with Russia made team competition another recurring part of his international life. Grandmasters who assessed his games drew attention to an individual, inventive approach, the play behind a rise that began with an unusually commanding open-tournament score.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Alexander_Morozevich&oldid=1388723875",
             "https://www.qualitychess.co.uk/ebooks/PositionalDecisionMakinginChess-excerpt.pdf"
@@ -3811,7 +3811,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Caruana won the Sinquefield Cup in 2014 and the Candidates tournament in 2018. His world championship match against Carlsen ended with twelve drawn classical games before he lost the rapid playoff. He has represented Italy and the United States. Anand's assessment highlights concrete calculation and a willingness to examine exceptions to general positional rules.",
+          "text": "Caruana won the Sinquefield Cup in 2014, then the Candidates tournament in 2018 to earn a world championship match against Carlsen. Twelve classical draws left that contest to a rapid playoff, which he lost. Across his career he has represented Italy and the United States. Anand's assessment emphasises concrete calculation and a readiness to examine exceptions to positional rules, describing a player prepared to test a general principle against the particular demands of the board.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Fabiano_Caruana&oldid=1390613023",
             "https://conversationswithtyler.com/episodes/vishy-anand/"
@@ -3935,7 +3935,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Anand became India's first grandmaster in 1988. He won the FIDE world title in 2000 and the unified championship tournament in 2007, defending the latter title in three matches. In discussing his own play, he emphasised pattern recognition and intuitive assessment. His career also included world rapid titles and further Candidates success.",
+          "text": "Anand became India's first grandmaster in 1988, before a championship career that crossed the division and reunification of the world title. He won the FIDE championship in 2000 and the unified championship tournament in 2007, then defended the latter title in three matches. World rapid titles and further Candidates success extended his results beyond those victories. In describing his own play, he emphasised pattern recognition and intuitive assessment, giving a personal account of the decisions behind the championship record.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Viswanathan_Anand&oldid=1388859722",
             "https://conversationswithtyler.com/episodes/vishy-anand/"
@@ -4052,7 +4052,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Aronian won the World Cup in 2005 and 2017 and helped Armenia win three Olympiad team gold medals. He later transferred to the United States federation. His own interviews describe experimentation and a search for creative positions. His competitive record also includes the 2010 world blitz title and major classical tournament victories.",
+          "text": "Three Olympiad team gold medals tied Aronian's career to Armenia's successes before his later transfer to the United States federation. Individually, he won the World Cup in 2005 and again in 2017, with the 2010 world blitz title between them. Major classical tournament victories added to those titles. His interviews describe experimentation and a search for creative positions, a recurring interest through a career spent in individual tournaments as well as with the national side.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Levon_Aronian&oldid=1388666964",
             "https://chessjournalism.org/wp-content/uploads/2024/06/ACM_38-Interview-D.-Krunic_Interview-with-Levon-Aronian.pdf"
@@ -4190,7 +4190,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Giri won the Tata Steel Masters in 2023 after several earlier attempts. He represented the Netherlands after transferring from Russia in 2009 and competed in the 2016 and 2020–2021 Candidates tournaments. His own assessment identifies opening preparation as a strength. He also won the Reggio Emilia tournament in 2012.",
+          "text": "Giri transferred from Russia to the Netherlands in 2009 and won Reggio Emilia in 2012. Opening preparation, which he identifies as a strength in his own play, became part of a career at the leading international tournaments. He entered the Candidates in 2016 and again in 2020–2021. Tata Steel required a longer wait: after several earlier attempts, he won the Masters in 2023, adding that tournament victory more than a decade after Reggio Emilia.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Anish_Giri&oldid=1390668801",
             "https://michelschessblog.com/2025/12/08/in-the-spotlight-anish-giri/"
@@ -4307,7 +4307,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "So won the 2017 Tata Steel Masters and became the first official World Fischer Random champion in 2019. He represented the Philippines before transferring to the United States in 2014. His own interviews describe a pragmatic approach to results and the role of solid play. His record also includes Grand Chess Tour titles.",
+          "text": "So transferred from the Philippines to the United States in 2014. His win at the 2017 Tata Steel Masters was followed by the first official World Fischer Random championship in 2019, taking his success into a form of chess distinct from the classical tournaments. Grand Chess Tour titles also belong to his record. In interviews he has explained the value he places on solid play and a pragmatic approach to results, preferences that help make sense of his decisions at the board.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Wesley_So&oldid=1390410670",
             "https://en.chessbase.com/post/interview-with-the-man-of-the-moment-wesley-so"
@@ -4431,7 +4431,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Fischer won eight United States championships, including the 1963–1964 event with eleven wins from eleven games. He defeated Boris Spassky to become world champion in 1972. His road to that match included six-to-zero victories over Taimanov and Larsen. Published analysis of his endings illustrates technical conversion alongside his more widely discussed opening preparation.",
+          "text": "Fischer won eight United States championships; in 1963–1964 he scored eleven wins from eleven games. The road to his 1972 world title match brought six-to-zero victories over Taimanov and Larsen before he defeated Boris Spassky for the championship, which he held until 1975. Extensive opening preparation was one part of his play. Published analysis of his endings also shows the technical conversion of advantages, the final work required after the opening and middlegame had passed.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Bobby_Fischer&oldid=1390024318",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/9286.pdf"
@@ -4526,7 +4526,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Nakamura became a grandmaster at fifteen and won five United States championships. He added the World Fischer Random title in 2022 and represented the United States at seven Olympiads between 2006 and 2018. In a published career interview, he described persistence and the search for defensive resources as strengths in his play.",
+          "text": "Persistence and the search for defensive resources are strengths Nakamura identified in a career interview. His results began to accumulate early: he became a grandmaster at fifteen and went on to win five United States championships. Between 2006 and 2018 he represented the country at seven Olympiads. Victory in the 2022 World Fischer Random championship later added a different world title to a career already established through national tournaments and repeated international team appearances.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Hikaru_Nakamura&oldid=1390762789",
             "https://www.edition-olms.com/buecher/fighting-chess-with-hikaru-nakamura/"
@@ -4636,7 +4636,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Ding won the world championship in 2023 after a rapid playoff against Ian Nepomniachtchi. He had previously won three Chinese championships and helped China take Olympiad team gold in 2014 and 2018. His classical unbeaten sequence reached one hundred games. Published analysis highlights recurring positional features across his games from 2009 to 2021.",
+          "text": "Before his world championship match, Ding had won three Chinese titles and helped China take Olympiad gold in 2014 and 2018. He also put together a classical unbeaten sequence of one hundred games. Analysis of the games from 2009 to 2021 traces recurring positional features across those years. The championship itself was decided in faster chess: in 2023 he defeated Ian Nepomniachtchi after a rapid playoff. He held the world title until 2024.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Ding_Liren&oldid=1390108658",
             "https://en.chessbase.com/post/cbm-210-special-ding-liren"
@@ -4739,7 +4739,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Topalov won the 2005 FIDE world championship tournament and later challenged Viswanathan Anand for the unified title in 2010. He also held the world number-one ranking during two separate periods. Published career commentary describes an optimistic attacking approach. His tournament victories included major events at Linares, Wijk aan Zee and Stavanger.",
+          "text": "The 2005 FIDE world championship tournament made Topalov a title holder during the divided championship period. In 2010 he challenged Viswanathan Anand for the unified title. His career also brought two separate periods as world number one and victories at Linares, Wijk aan Zee and Stavanger. Career commentary describes an optimistic attacking approach, carried into tournaments as well as matches, with major results spread across the years before and after his FIDE championship victory.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Veselin_Topalov&oldid=1385916698",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/9129.pdf"
@@ -4863,7 +4863,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Gukesh won the 2024 Candidates tournament and defeated Ding Liren to become world champion at eighteen. He had earned the grandmaster title in 2019. His Olympiad results included individual gold in 2022 and both team and individual gold in 2024. Vincent Keymer's assessment highlights concrete calculation in his play so far.",
+          "text": "Gukesh became a grandmaster in 2019 and won individual gold at the 2022 Olympiad. In 2024 his progress converged with India's team success: he took both team and individual Olympiad gold, won the Candidates tournament and defeated Ding Liren for the world championship at eighteen. Vincent Keymer's assessment singles out concrete calculation in his play so far. It is an observation made early in a career that had already reached the title, while still leaving much of its course ahead.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Gukesh_Dommaraju&oldid=1390750720",
             "https://en.chessbase.com/post/i-still-have-weaknesses-to-work-on-an-interview-with-vincent-keymer-i"
@@ -4938,7 +4938,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Mamedyarov won the world junior championship twice, in 2003 and 2005, then the world rapid title in 2013. He represented Azerbaijan in successful European team campaigns and competed in several Candidates events. Published analysis describes creative attacks grounded in classical ideas.",
+          "text": "World junior victories in 2003 and 2005 gave Mamedyarov the same title twice before his later success in senior international competition. He won the world rapid championship in 2013 and appeared in several Candidates events. Azerbaijan's successful European team campaigns made national team play another part of those years. Published analysis describes creative attacks grounded in classical ideas, with the strategic preparation of a position supporting the inventive possibilities that emerged from it.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Shakhriyar_Mamedyarov&oldid=1386102688",
             "https://www.chess.com/article/view/the-talented-mamedyarov"
@@ -5083,7 +5083,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Firouzja won the Iranian championship at twelve and the Grand Swiss in 2021, qualifying for the Candidates tournament. He moved to France and obtained French citizenship in 2021. Former coach Ivan Sokolov described quick understanding and recognition of ideas, an assessment of his developing career.",
+          "text": "Firouzja was twelve when he won the Iranian championship in 2016. Five years later he won the Grand Swiss and qualified for the Candidates, taking his early national success into the world title cycle. By then he had moved to France and obtained French citizenship. Former coach Ivan Sokolov described quick understanding and recognition of ideas in his developing play; that assessment concerns the young career seen so far, with its later course still to unfold.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Alireza_Firouzja&oldid=1388713738",
             "https://chessbase.in/news/Sokolov-on-Iran-chess"
@@ -5158,7 +5158,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Nepomniachtchi won consecutive Candidates tournaments in 2021 and 2022, earning world championship matches against Carlsen and Ding. His other titles include the 2010 European individual championship and two Russian championships. In discussing his tournament strategy, he contrasted occasional restraint with his usual preference for active, creative play.",
+          "text": "After winning the European individual title in 2010 and two Russian championships, Nepomniachtchi won consecutive Candidates tournaments in 2021 and 2022. Each victory brought a world championship match, first against Carlsen and then against Ding. His own account of tournament strategy makes room for occasional restraint within a usual preference for active, creative play. The need to manage an event could influence those choices, even for a player drawn to activity at the board.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Ian_Nepomniachtchi&oldid=1390001611",
             "https://www.fide.com/ian-nepomniachtchi-the-strategy-was-not-to-lose/"
@@ -5233,7 +5233,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Svidler won the Russian championship eight times and the World Cup in 2011. He also competed in world championship and Candidates tournaments and represented Russia at ten Olympiads. In his own account, the Grünfeld Defence remained part of his repertoire for roughly twenty years after he chose it as a teenager.",
+          "text": "Svidler chose the Grünfeld Defence as a teenager and, in his own account, kept it in his repertoire for roughly twenty years. Eight Russian championships and the 2011 World Cup were among the results of his playing career. He also entered world championship and Candidates tournaments, while ten Olympiads for Russia made him a recurring presence in the national team. The long commitment to one defence ran through a career encompassing several different routes to individual and team success.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Peter_Svidler&oldid=1389762449",
             "https://www.crestbook.com/node/1390"
@@ -5370,7 +5370,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Rapport became Hungary's youngest grandmaster before turning fourteen and won the national championship in 2017. He later qualified for the 2022 Candidates tournament through the Grand Prix. FIDE's career portrait emphasises originality and unusual openings. His federation history includes a period representing Romania before a return to Hungary in 2024.",
+          "text": "Rapport became Hungary's youngest grandmaster before turning fourteen, then won the national championship in 2017. Originality and unusual openings, emphasised in FIDE's portrait, remained conspicuous features of his international play. Qualification through the Grand Prix brought him to the 2022 Candidates tournament. His federation history also took a turn: after a period representing Romania, he returned to Hungary in 2024, fourteen years after the early grandmaster milestone that had marked his arrival in Hungarian chess.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Rich%C3%A1rd_Rapport&oldid=1389558248",
             "https://www.fide.com/world-cup-round-3-tiebreaks-when-the-clock-decides-the-better-players-rise/"
@@ -5459,7 +5459,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Karjakin won the 2015 World Cup and the 2016 Candidates tournament before challenging Magnus Carlsen for the world championship. Their classical games finished level, with Carlsen winning the rapid playoff. Karjakin had represented Ukraine before transferring to Russia. FIDE's player introduction describes an established reputation for finding defensive resources in difficult positions.",
+          "text": "Karjakin won the 2015 World Cup and the 2016 Candidates tournament, successive steps towards a world championship match with Magnus Carlsen. The classical games finished level, but Carlsen won the rapid playoff. Earlier in his career Karjakin had represented Ukraine before transferring to Russia. FIDE's introduction records an established reputation for finding defensive resources in difficult positions, a strength in the games behind a campaign that brought him all the way to the title match.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Sergey_Karjakin&oldid=1390653204",
             "https://old.fide.com/component/content/article/1-fide-news/11723-vachier-lagrave-sole-winner-on-the-first-day-of-the-fide-grand-prix-in-riga.html"
@@ -5576,7 +5576,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Radjabov shared first place in the 2007 Corus tournament and won the World Cup in 2019. He also helped Azerbaijan win three European team championships. In discussing his repertoire, he identified the King's Indian as a longstanding specialty developed through years of work with Igor Nataf. His record includes several Candidates appearances.",
+          "text": "Years of work with Igor Nataf helped make the King's Indian a longstanding specialty for Radjabov, as he explained in discussing his repertoire. He shared first in the 2007 Corus tournament and went on to win the World Cup in 2019. Several Candidates appearances took him through the world championship cycle. He also helped Azerbaijan win three European team titles, giving the long opening work a setting in team contests as well as individual tournaments.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Teimour_Radjabov&oldid=1386788531",
             "https://en.chessbase.com/post/teimour-radjabov-launches-online-chess-academy"
@@ -5706,7 +5706,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Gashimov won the Acropolis tournament in 2005 and Reggio Emilia in 2010–2011. He represented Azerbaijan at four Olympiads and helped win the 2009 European team championship. His regular use of the Modern Benoni against 1.d4 was noted by fellow grandmaster Ruslan Ponomariov.",
+          "text": "Gashimov won the Acropolis tournament in 2005. Four Olympiad appearances and a share in Azerbaijan's 2009 European team championship placed national team competition beside his individual results. Victory at Reggio Emilia in 2010–2011 followed that team success. Fellow grandmaster Ruslan Ponomariov noted his regular use of the Modern Benoni against 1.d4, identifying a recurring choice of defence across a career played in both individual tournaments and the national side.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Vugar_Gashimov&oldid=1379997067",
             "https://astrakhan2010.fide.com/11th-round-press-conferences-2.html"
@@ -5807,7 +5807,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Duda won the Polish championship in 2018 and the World Cup in 2021, qualifying for the 2022 Candidates tournament. He became a grandmaster in 2013 and had earlier won the world under-ten title. In an interview, he described deliberately maintaining a broad repertoire, trying new openings and seeking variety.",
+          "text": "A world under-ten title preceded Duda's grandmaster title in 2013. He won the Polish championship in 2018, then the World Cup in 2021, a victory that qualified him for the 2022 Candidates tournament. His own description of preparation stresses variety: he deliberately maintained a broad repertoire and tried new openings. The progression from junior title to championship qualification was therefore accompanied by an interest in seeking different positions, not only returning to familiar ones.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Jan-Krzysztof_Duda&oldid=1390168850",
             "https://www.chess.com/article/view/dawid-czerw-duda-interview"
@@ -5866,7 +5866,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Abdusattorov won the 2021 world rapid championship at seventeen and played first board for Uzbekistan's gold-medal team at the 2022 Olympiad. He had earlier won the world under-eight championship. Coach Ivan Sokolov described active positional play, sound decisions and strong technique; the assessment concerns his career so far.",
+          "text": "Abdusattorov's early world under-eight title was followed by the world rapid championship in 2021, when he was seventeen. The next year he played first board as Uzbekistan won Olympiad gold. Within two seasons he had moved from an individual world title to the leading board of a winning national team. Coach Ivan Sokolov describes active positional play, sound decisions and strong technique in his career so far, placing those successes beside an assessment of the young player's methods.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Nodirbek_Abdusattorov&oldid=1389548361",
             "https://en.chessbase.com/post/sokolov-interview-2022"
@@ -5941,7 +5941,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Keymer won the Prague Challengers tournament in 2022 and finished second in that year's world rapid championship. He also worked on Gukesh's team for the 2024 world championship match. His longtime coach Peter Leko describes strategic ambition guided by harmonious positions, an assessment of his career so far.",
+          "text": "In 2022 Keymer won the Prague Challengers and finished second in the world rapid championship. Two years later he worked on Gukesh's team for the 2024 world championship match, helping prepare another player's campaign. Longtime coach Peter Leko describes strategic ambition guided by harmonious positions in Keymer's play so far. The tournament player and the member of a championship preparation team are thus two roles within the same developing career.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Vincent_Keymer&oldid=1390509400",
             "https://indianexpress.com/article/sports/chess/vincent-keymer-peter-leko-trainer-gukesh-pragg-success-motivates-10199523/"
@@ -6023,7 +6023,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Erigaisi won the Tata Steel Challengers and Indian championship in 2022 before passing 2800 on the published FIDE list in 2024. His own interview describes adopting more ambitious, uncompromising play around the pandemic. He contrasted that approach with a more technical childhood style, making the change a documented phase of his development.",
+          "text": "Around the pandemic, Erigaisi changed his approach. In interview he described becoming more ambitious and uncompromising, contrasting the new play with a more technical childhood style. Tournament success followed in 2022, when he won both the Tata Steel Challengers and the Indian championship. In 2024 he passed 2800 on the published FIDE list. His own recollection of the earlier change gives that rise a chronology of development as well as a sequence of results.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Arjun_Erigaisi&oldid=1387773230",
             "https://indianexpress.com/article/sports/chess/grandmaster-arjun-erigaisi-interview-results-respect-9386316/"
@@ -6098,7 +6098,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Praggnanandhaa became a grandmaster in 2018 and finished second in the 2023 World Cup. He won the Tata Steel Masters in 2025 and represented India's gold-medal team at the 2024 Olympiad. FIDE's career profile describes calculation, tactical precision and positional understanding together; this assessment concerns his career so far.",
+          "text": "The grandmaster title came to Praggnanandhaa in 2018. By 2023 he was a World Cup finalist, finishing second, before helping India win Olympiad gold in 2024 and taking the Tata Steel Masters in 2025. FIDE's career profile brings calculation and tactical precision together with positional understanding in the games so far. Those combined qualities form the assessment of a developing player whose results had already advanced from an early title to major team and tournament successes.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=R_Praggnanandhaa&oldid=1390720296",
             "https://www.fide.com/fide-candidates-2026-eight-contenders-one-dream/"
@@ -6173,7 +6173,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Gujrathi became a grandmaster in 2013 and won the 2023 Grand Swiss to qualify for the Candidates tournament. He was the fourth Indian player to pass a published rating of 2700. In career reporting that includes a direct interview, International Master Sagar Shah describes his established thoroughness in opening preparation.",
+          "text": "Gujrathi became a grandmaster in 2013 and later became the fourth Indian player to pass 2700 on the published FIDE list. The 2023 Grand Swiss gave his career a further direction: victory qualified him for the 2024 Candidates tournament. International Master Sagar Shah's reporting, which includes a direct interview, describes established thoroughness in opening preparation. The work before a game forms part of the portrait of a player who had reached the world championship qualifying field.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Vidit_Gujrathi&oldid=1388086203",
             "https://en.chessbase.com/post/blindfold-challenge-with-vidit-gujrathi"
@@ -6241,7 +6241,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Nihal won the world under-ten championship in 2014 and became a grandmaster in 2018. His junior record also included second place in the 2015 world under-twelve championship. Grandmaster Ivan Sokolov highlights his technique when converting favourable endings, while distinguishing that strength from the defence of inferior positions in his career so far.",
+          "text": "Nihal won the world under-ten championship in 2014 and finished second in the world under-twelve event in 2015. Becoming a grandmaster in 2018 carried those junior successes into a new stage of competition. Ivan Sokolov's assessment of his career so far is precise about endgames: he highlights the conversion of favourable positions while distinguishing it from the defence of inferior ones. The strength lies in making an existing advantage count, with difficult defensive endings remaining a separate part of the game.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Nihal_Sarin&oldid=1388548514",
             "https://en.chessbase.com/post/sokolov-interview-2022"
@@ -6300,7 +6300,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Maghsoodloo won the 2018 world junior championship with a round to spare, finishing a point clear of his nearest rivals. His domestic record includes three Iranian championships. Former coach Ivan Sokolov describes repeated resourcefulness from inferior positions in games and analysis.",
+          "text": "A round remained when Maghsoodloo secured the 2018 world junior championship. He finished a full point ahead of his nearest rivals, so the early decision of the title was reflected in the final table. His domestic results include three Iranian championships. Former coach Ivan Sokolov recalls repeated resourcefulness from inferior positions in both games and analysis, with Maghsoodloo continuing to find possibilities even when the position favoured his opponent.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Parham_Maghsoodloo&oldid=1369407165",
             "https://chessbase.in/news/Sokolov-on-Iran-chess"
@@ -6359,7 +6359,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Dubov won the 2018 world rapid championship in Saint Petersburg. He completed his final grandmaster norm in 2011, before turning fifteen, and earlier won medals at European youth championships. FIDE's general introduction highlights a creative approach and a recurring search for new ideas, alongside his results in classical and faster competition.",
+          "text": "Dubov's European youth medals preceded his final grandmaster norm in 2011, completed before his fifteenth birthday. In 2018 he won the world rapid championship in Saint Petersburg, taking his early progress into a senior world event. FIDE's general introduction highlights a creative approach and a continuing search for new ideas. Those observations accompany results in classical and faster chess, with the rapid title forming one part of a career across time controls.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Daniil_Dubov&oldid=1369682716",
             "https://www.fide.com/world-championship-match-venue-commentators-schedule/"
@@ -6418,7 +6418,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Jobava won the Aeroflot Open in 2006 and European rapid championship in 2011. His Olympiad record includes individual gold medals in 2004 and 2016. In discussing his own play, he described a multi-year shift towards surprising systems and independent ideas, with an emphasis on avoiding the most predictable paths of opening theory.",
+          "text": "Jobava's individual Olympiad gold in 2004 was followed by victory in the 2006 Aeroflot Open and the 2011 European rapid championship. Another Olympiad gold came in 2016. In his own account, his openings changed over several years as he turned towards surprising systems and independent ideas. He sought to avoid the most predictable paths of theory, making the choice of an unfamiliar position part of his approach to a game before its later complications arose.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Baadur_Jobava&oldid=1363384760",
             "https://en.chessbase.com/post/living-life-the-jobi-way-1-2"
@@ -6563,7 +6563,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Wei Yi became a grandmaster at thirteen and won three Chinese championships. His later results included the 2018 Asian championship and 2024 Tata Steel Masters. FIDE's career portrait describes attacking play supported by calculation and creativity across his development. He has also represented Jiangsu in China's national chess league.",
+          "text": "Wei Yi became a grandmaster at thirteen. Three Chinese championships and the 2018 Asian title preceded victory in the 2024 Tata Steel Masters, while national league play brought appearances for Jiangsu. FIDE's portrait describes attacking play supported by calculation and creativity across his development. The attacks therefore belong within a longer progression, from the young grandmaster through domestic and continental competition to a later success in one of the major international tournaments.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Wei_Yi&oldid=1388872691",
             "https://www.fide.com/fide-world-cup-a-quick-draw-sets-up-tiebreaks-for-title-as-esipenko-wins-third-place/"
@@ -6659,7 +6659,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Sindarov became a grandmaster in 2018, aged twelve, and played in Uzbekistan's gold-medal team at the 2022 Olympiad. He won the 2025 World Cup by defeating Wei Yi in the final. In his own account, he enjoys dynamic positions with either colour, a description of his career so far.",
+          "text": "Sindarov became a grandmaster in 2018 at twelve. In 2022 he played in Uzbekistan's gold-medal Olympiad team, then defeated Wei Yi in the final of the 2025 World Cup. The team achievement preceded a major individual knockout victory by three years. He describes enjoying dynamic positions with either colour, a preference stated during this early part of his career. It gives some sense of the positions he seeks while his game continues to develop.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Javokhir_Sindarov&oldid=1390767875",
             "https://candidates2026.fide.com/tpost/8ns92kg9t1-candidates-clash-sindarov-breaks-away-ca"
@@ -6727,7 +6727,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Blübaum won the European individual championship in 2022 and again in 2025. He became a grandmaster in 2015 and represented Germany in international team competitions. Second place at the 2025 Grand Swiss earned him a Candidates berth. FIDE's player profile highlights positional understanding and resilience across sustained competition.",
+          "text": "Blübaum's European individual titles came three years apart, in 2022 and 2025. He had become a grandmaster in 2015 and represented Germany in international team competitions before those later successes. Second place at the 2025 Grand Swiss earned him a Candidates berth, so his second continental championship season also brought world title qualification. FIDE's player profile emphasises positional understanding and resilience through sustained competition, qualities observed across his play.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Matthias_Bl%C3%BCbaum&oldid=1376787471",
             "https://candidates2026.fide.com/about"
@@ -6809,7 +6809,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Esipenko won the European under-ten championship in 2012 and both European and world under-sixteen titles in 2017. His later victories included the Qatar Masters in 2024. FIDE's career assessment describes harmonious, natural piece placement in his play so far. He received the grandmaster title in 2018.",
+          "text": "Esipenko's European under-ten title in 2012 was followed by both the European and world under-sixteen championships in 2017. He received the grandmaster title in 2018. Six years later, victory at the 2024 Qatar Masters extended his international results beyond the youth championships. FIDE's assessment describes harmonious, natural piece placement in his play so far, tracing a positional quality in the games of a player whose early titles preceded that later open-tournament success.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Andrey_Esipenko&oldid=1379928130",
             "https://www.fide.com/fide-world-cup-a-quick-draw-sets-up-tiebreaks-for-title-as-esipenko-wins-third-place/"
@@ -6868,7 +6868,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Sax won the European junior championship in 1972 and became a grandmaster in 1974. He won or shared the Hungarian title in 1976 and 1977, later qualifying for consecutive Candidates cycles. His tournament record also included a share of first place at Wijk aan Zee in 1989, alongside other international victories.",
+          "text": "Sax won the European junior championship in 1972 and became a grandmaster two years later. Hungarian championships, outright or shared, followed in 1976 and 1977, carrying the early success into domestic senior competition. He later qualified for consecutive Candidates cycles. A share of first at Wijk aan Zee in 1989 was among his international victories, seventeen years after the junior title and well into the tournament career that had followed it.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Gyula_Sax&oldid=1363448255",
             "https://old.fide.com/component/content/article/1-fide-news/7716-in-memoriam-gm-gyula-sax.html"
@@ -7005,7 +7005,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Ljubojević won or shared the Yugoslav championship in 1977 and 1982 and tied for first at Linares in 1985. He represented Yugoslavia at twelve Olympiads, frequently on first board. His team record included silver at Nice in 1974 and individual gold at Skopje in 1972. He became a grandmaster in 1971.",
+          "text": "A year after becoming a grandmaster in 1971, Ljubojević won individual gold at the Skopje Olympiad. Team silver followed at Nice in 1974. He represented Yugoslavia at twelve Olympiads in all, frequently on first board, carrying that responsibility through much of his international career. Alongside the team events, he won or shared the Yugoslav championship in 1977 and 1982 and tied for first at Linares in 1985, bringing major individual success into the same years.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Ljubomir_Ljubojevi%C4%87&oldid=1386646033",
             "https://www.fide.com/ljubomir-ljubojevic-turns-75/"
@@ -7150,7 +7150,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Adorján won the European junior championship in 1969–1970 and became a grandmaster in 1973. He qualified for the Candidates through the 1979 Riga Interzonal and represented Hungary's winning team at the 1978 Olympiad. His Hungarian championship results included shared first in 1973 and an outright victory in 1984.",
+          "text": "Adorján's European junior championship in 1969–1970 preceded the grandmaster title and a share of first in the Hungarian championship, both in 1973. Team and individual opportunities followed close together: he played in Hungary's winning side at the 1978 Olympiad, then qualified for the Candidates through Riga in 1979. The later outright Hungarian championship in 1984 came eleven years after his shared title, continuing a domestic career alongside the international qualification and team success.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Andr%C3%A1s_Adorj%C3%A1n&oldid=1365502030",
             "https://www.fide.com/andras-adorjan-1950-2023/"
@@ -7259,7 +7259,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Kasimdzhanov won the Asian championship in 1998 and the FIDE world championship knockout in 2004. His later career included work as a second for Anand in three world championship matches. Representing Uzbekistan, he earned individual bronze at the 2000 Olympiad. His competitive record also includes tournament victories at Essen and Pamplona.",
+          "text": "The Asian championship in 1998 and individual bronze for Uzbekistan at the 2000 Olympiad preceded Kasimdzhanov's victory in the 2004 FIDE world championship knockout. He had won a world title during the divided championship period. Later he returned to championship preparation as Anand's second for three title matches, bringing his experience to another player's campaign. Victories at Essen and Pamplona also formed part of his own tournament career, beside the knockout championship that had made him a title holder.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Rustam_Kasimdzhanov&oldid=1376756141",
             "https://shop.chessbase.com/en/products/endgames_for_experts"
@@ -7404,7 +7404,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Yu Yangyi qualified for the grandmaster title in 2009, before turning fifteen. He won the Asian championship in 2014 and helped China win Olympiad team gold in 2014 and 2018. His record includes three Chinese championships and fourth place in the 2019 World Cup, alongside appearances in major individual and team competitions.",
+          "text": "Yu Yangyi qualified for the grandmaster title in 2009 before turning fifteen. In 2014 the Asian championship coincided with China's Olympiad team gold; he helped the national side win gold again in 2018. Three Chinese championships contributed domestic success over the course of the career. Fourth place in the 2019 World Cup then added a later knockout result, following years of appearances in major individual and team events.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Yu_Yangyi&oldid=1384644181",
             "https://www.chess.com/news/view/artemiev-wins-clear-first-at-gibraltar-chess-festival"
@@ -7500,7 +7500,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Domínguez won five Cuban championships and the 2008 world blitz title. His international tournament successes included the Capablanca Memorial in 2004, 2008 and 2009. He represented Cuba before transferring to the United States federation in 2018. He also reached the quarterfinals of the 2004 FIDE world championship knockout.",
+          "text": "Domínguez won the Capablanca Memorial in 2004 and reached the FIDE world championship quarterfinals that year. Further Memorial victories followed in 2008 and 2009; in 2008 he also became world blitz champion. Five Cuban championships established his national record alongside the international results. He represented Cuba before transferring to the United States federation in 2018, beginning a new affiliation well after the earlier sequence of tournament and championship successes.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Leinier_Dom%C3%ADnguez&oldid=1383656097",
             "https://www.chess.com/news/view/2022-fide-grand-prix-berlin-group-tiebreaks"
@@ -7610,7 +7610,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Leko became the world's youngest grandmaster in 1994 and drew his 2004 classical world championship match with Vladimir Kramnik, who retained the title. His tournament victories include Dortmund, Linares and Wijk aan Zee. He represented Hungary at eight Olympiads, collecting two team silvers and an individual gold during that team career.",
+          "text": "Leko became the world's youngest grandmaster in 1994. In 2004 he drew his classical world championship match with Vladimir Kramnik 7–7, leaving the championship with Kramnik. His tournament victories included Dortmund, Linares and Wijk aan Zee, while eight Olympiads for Hungary brought two team silvers and an individual gold. The early age record had led to a long place in international competition, reaching a title match without producing a change of champion.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Peter_Leko&oldid=1383860463",
             "https://en.chessbase.com/post/it-s-a-matter-of-seconds"
@@ -7748,7 +7748,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Kamsky reached the final of the 1996 FIDE world championship before a long break from regular rated competition. After returning, he won the 2007 World Cup. His domestic record includes five United States championships. The two championship phases place his later successes in the context of a career interrupted between 1997 and 2004.",
+          "text": "Kamsky reached the 1996 FIDE world championship final, then spent the years from 1997 to 2004 away from regular rated competition. His return produced another major result: victory in the 2007 World Cup. Five United States championships also belong to his record. The two international successes are separated by more than a decade, with the interruption between them making the World Cup win part of a second competitive phase after the earlier run to a championship final.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Gata_Kamsky&oldid=1390452453",
             "https://uscf1-nyc1.aodhosting.com/CL-AND-CR-ALL/CL-ALL/2012/2012_09.pdf"
@@ -7851,7 +7851,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Jakovenko became a grandmaster and world under-eighteen champion in 2001. He added the European individual title in 2012 and won the Poikovsky tournament on three occasions. In his own interview, he identified endings as his strongest phase and discussed a proposed collection of his best endgames.",
+          "text": "Jakovenko became a grandmaster and world under-eighteen champion in 2001. The European individual championship followed in 2012, eleven years after that junior success; he also won Poikovsky on three occasions. Endings occupied a particular place in his view of his own chess. In interview he called them his strongest phase and discussed a proposed collection of his best endgames, turning attention from the tournament table to the final stages of the games themselves.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Dmitry_Jakovenko&oldid=1363391472",
             "https://ruchess.ru/en/news/report/dmitry_jakovenko_treating_every_opponent_with_utter_respect/"
@@ -7940,7 +7940,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Ponomariov won the FIDE world championship knockout in 2002 at eighteen, during the period when the world title was divided. He later reached the World Cup final in 2005 and 2009 and won the 2011 Ukrainian championship. In an interview, he endorsed an assessment of his resourcefulness, technical versatility and resistance in difficult positions.",
+          "text": "Ponomariov won the 2002 FIDE world championship knockout at eighteen, during the division of the world title. Later World Cup finals in 2005 and 2009 kept knockout competition prominent in his career. He won the Ukrainian championship in 2011. In interview, he endorsed an assessment that joined resourcefulness with technical versatility and resistance in difficult positions, describing the ability to keep finding practical answers when the game had become uncomfortable.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Ruslan_Ponomariov&oldid=1378518975",
             "https://www.crestbook.com/en/node/1429"
@@ -8071,7 +8071,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Smirin won the final New York Open in 2000 and the Biel grandmaster tournament in 2002. Born in Vitebsk, he moved to Israel in 1992 after beginning his career in the Soviet Union. In discussing his play, he described an enduring attachment to attacking combinations and the games of Tal and Stein.",
+          "text": "Smirin began his career in the Soviet Union, having been born in Vitebsk, and moved to Israel in 1992. The last New York Open in 2000 and the Biel grandmaster tournament in 2002 brought international victories after that move. Attacking combinations remained central to his enjoyment of chess. In discussing his play he described an enduring attachment to the games of Tal and Stein, naming the examples that had helped shape his preferences at the board.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Ilya_Smirin&oldid=1389980055",
             "https://ruchess.ru/en/persons_of_day/ilia_smirin/"
@@ -8224,7 +8224,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Tiviakov won the world under-eighteen championship in 1990 and became a grandmaster the following year. He added the European individual title in 2008 and won several Dutch championships. In his own assessment, he described positional play and good technique as strengths, while noting that he could also handle sharp positions when required.",
+          "text": "The world under-eighteen championship in 1990 was followed by Tiviakov's grandmaster title in 1991. Several Dutch championships and the European individual title in 2008 carried his successes into a later period of senior competition. Tiviakov described positional play and good technique as strengths in his own chess, while adding that he could handle sharp positions when needed. His preferred approach therefore left room for the different demands that an individual game might make.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Sergei_Tiviakov&oldid=1377841931",
             "https://en.chessbase.com/post/you-have-to-work-hard-on-chess-an-interview-with-sergey-tiviakov"
@@ -8334,7 +8334,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Harikrishna became a grandmaster in 2001 and won the world junior championship in 2004. He later added the 2011 Asian individual title and the 2012 Tata Steel B group. In an interview, he explained varying his first moves according to how he felt.",
+          "text": "Harikrishna became a grandmaster in 2001 and world junior champion in 2004. The Asian individual title followed in 2011, then the Tata Steel B group in 2012, extending his successes from junior competition into later international tournaments. In interview he explained that his choice of first move could vary according to how he felt. That willingness to begin in different ways accompanied a career whose major titles arrived over more than a decade.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Pentala_Harikrishna&oldid=1381362575",
             "https://en.chessbase.com/post/isle-of-man-winner-harikrishna-in-interview"
@@ -8444,7 +8444,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Wang Yue became a grandmaster in 2004 and was the first Chinese player to pass 2700 on the published FIDE list, in 2007. He later became China's first world top-ten player. Career commentary describes measured positional play and strong endings, alongside his own identification with Vladimir Kramnik's approach to the game.",
+          "text": "When Wang Yue passed 2700 on the published FIDE list in 2007, he was the first Chinese player to do so. He had become a grandmaster in 2004; in 2010 he became China's first player in the world top ten as well. His rise thus brought two national rating milestones within three years. Commentators described measured positional play and strong endings, while Wang himself identified with Vladimir Kramnik's approach, giving a personal reference point for those methods.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Wang_Yue_%28chess_player%29&oldid=1381127850",
             "https://www.ruchess.ru/en/persons_of_day/wang_yue/"
@@ -8561,7 +8561,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Bu Xiangzhi became the world's youngest grandmaster in 1999, a record later broken by Karjakin. He won the Chinese championship in 2004 and was part of China's winning team at the 2018 Olympiad. The Biel organiser's 2007 booklet described pragmatic, active positional play and an opponent who was difficult to beat.",
+          "text": "Bu Xiangzhi became the world's youngest grandmaster in 1999, a record later broken by Karjakin. The Chinese championship followed in 2004. By 2007 the Biel organiser's booklet was describing pragmatic, active positional play and a player difficult to beat, a contemporary view of that stage of his career. In 2018 he helped China win Olympiad team gold, adding a national team achievement nineteen years after the age record that had marked his early arrival.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Bu_Xiangzhi&oldid=1390642077",
             "https://www.bielchessfestival.ch/dam/jcr:8b4c0277-6fa6-4993-820c-1435614cd8df/2007b_gmt_bio_en.pdf"
@@ -8678,7 +8678,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Van Wely won eight Dutch championships, including six consecutive titles from 2000 to 2005. He also helped the Netherlands win European team titles in 2001 and 2005. The Biel organiser's player booklet described dynamic aggression supported by deep opening knowledge. His long tournament career included repeated appearances in the main Wijk aan Zee event.",
+          "text": "Six consecutive Dutch championships from 2000 to 2005 formed the central run within Van Wely's total of eight titles. In the same period he helped the Netherlands win European team championships in 2001 and 2005. Repeated appearances in the main Wijk aan Zee tournament sustained his place in international competition. The Biel organiser's player booklet described dynamic aggression backed by deep opening knowledge, with preparation supporting the active play of a long tournament career.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Loek_van_Wely&oldid=1385912701",
             "https://www.bielchessfestival.ch/dam/jcr:8b4c0277-6fa6-4993-820c-1435614cd8df/2007b_gmt_bio_en.pdf"
@@ -8844,7 +8844,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Shankland became a grandmaster in 2011 and won the United States championship in 2018. His Olympiad record includes individual gold on the reserve board in 2014 and team gold in 2016. In career interviews, he and his coaches described a preference for the initiative and development towards a more universal approach.",
+          "text": "Shankland became a grandmaster in 2011, then won individual gold on the reserve board at the 2014 Olympiad. Team gold followed in 2016, before he took the United States championship in 2018. Interviews with Shankland and his coaches also describe changes within his game during its development. A preference for the initiative remained part of the portrait, but it was joined by movement towards a more universal approach as his range of play broadened.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Sam_Shankland&oldid=1378250871",
             "https://new.uschess.org/news/sam-shankland-humble-belated-beginnings-us-champion"
@@ -8926,7 +8926,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Negi became a grandmaster in 2006 at thirteen, then the second-youngest player to earn the title. He later won the Politiken Cup in 2009 and played first board for India's bronze-medal team at the 2014 Olympiad. In an interview, he described broadening his game beyond a predominantly attacking style over several years.",
+          "text": "At thirteen, Negi became a grandmaster in 2006, then the second-youngest player to earn the title. The Politiken Cup in 2009 brought a later tournament victory. In 2014 he played first board for India as the team won Olympiad bronze, carrying responsibility in a national side eight years after his early title. His own account also describes a gradual broadening of his game beyond a predominantly attacking style, a change developed over several years.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Parimarjan_Negi&oldid=1387736398",
             "https://sports.ndtv.com/chess/im-no-more-a-one-dimensional-chess-player-parimarjan-negi-1533766"
@@ -9001,7 +9001,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Andreikin won the world junior championship in 2010 and the Russian championship in 2012 and 2018. He reached the 2013 World Cup final and won the Tashkent Grand Prix event in the following cycle. A published interview reports his preference for provocative counterattacking play.",
+          "text": "Provocative counterattacking play was Andreikin's preference in a published interview. His competitive rise brought the world junior championship in 2010, followed by the Russian title in 2012 and the World Cup final in 2013. He then won the Tashkent Grand Prix in the following cycle. A second Russian championship came in 2018, six years after the first, extending his national successes beyond the earlier sequence of junior and international results.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Dmitry_Andreikin&oldid=1374963509",
             "https://www.vachess.org/news/2022/Va%20Chess%202022-2.pdf"
@@ -9060,7 +9060,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Onischuk won the Ukrainian championship in 2000 and the United States championship in 2006 after moving to America in 2001. He became a grandmaster in 1994 and represented Ukraine at three Olympiads during the 1990s. The Biel organiser's 2007 dossier characterised his established toughness and resistance to defeat in tournament play.",
+          "text": "Onischuk's first international team career was with Ukraine: after becoming a grandmaster in 1994, he represented the country at three Olympiads during the 1990s. He won the Ukrainian championship in 2000 and moved to America in 2001. The United States championship followed in 2006. Writing about him in its 2007 dossier, the Biel organiser emphasised established toughness and resistance to defeat, a view formed after he had won national titles in both countries.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Alexander_Onischuk&oldid=1380976614",
             "https://www.bielchessfestival.ch/dam/jcr:8b4c0277-6fa6-4993-820c-1435614cd8df/2007b_gmt_bio_en.pdf"
@@ -9184,7 +9184,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Motylev won the Russian championship in 2001 and contributed to the national team's silver medal at that year's World Team championship. His later tournament successes included the Corsican Open in 2003. The Biel organiser's 2007 player booklet highlighted recurring direct attacks against the king.",
+          "text": "Motylev's 2001 season brought the Russian championship and a contribution to the national team's silver medal at the World Team championship. His individual tournament successes continued with the Corsican Open in 2003, two years after the domestic title. Direct attacks against the king recur in the Biel organiser's 2007 account of his play. That contemporary assessment shows the attacking emphasis of the games during a period of success in both national and international competition.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Alexander_Motylev&oldid=1380629485",
             "https://www.bielchessfestival.ch/dam/jcr:8b4c0277-6fa6-4993-820c-1435614cd8df/2007b_gmt_bio_en.pdf"
@@ -9252,7 +9252,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Avrukh won the world under-twelve championship in 1990 and won or shared the Israeli championship in 2000 and 2008. He earned individual Olympiad medals and team silver with Israel. The Biel organiser's 2007 booklet described an aggressive approach centred on the initiative. His published work also includes books on opening theory.",
+          "text": "Avrukh's world under-twelve championship in 1990 preceded Israeli titles, outright or shared, in 2000 and 2008. His Olympiad career brought individual medals and team silver with Israel, adding collective success to the national results. The Biel organiser's 2007 booklet described aggression centred on the initiative. Opening theory also became a subject of his published books, extending his work on the game from practical tournament decisions to preparation that other players could study.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Boris_Avrukh&oldid=1389823803",
             "https://www.bielchessfestival.ch/dam/jcr:8b4c0277-6fa6-4993-820c-1435614cd8df/2007b_gmt_bio_en.pdf"
@@ -9362,7 +9362,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Pelletier completed his final grandmaster norm at the 2000 Olympiad and received the title in 2001. He won six Swiss championships between 1995 and 2017 and also competed in successful European club teams. The Biel organiser's career booklet described quiet play and clean technical conversion.",
+          "text": "Pelletier's first Swiss championship came in 1995; by 2017 he had won six. During that span he completed his final grandmaster norm at the 2000 Olympiad and received the title in 2001. Successful European club teams provided another setting for his competitive work. The Biel organiser's booklet described quiet play and clean technical conversion, with the careful handling of an advantage a recurring feature of a career sustained across more than two decades of national championships.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Yannick_Pelletier&oldid=1363389166",
             "https://www.bielchessfestival.ch/dam/jcr:8b4c0277-6fa6-4993-820c-1435614cd8df/2007b_gmt_bio_en.pdf"
@@ -9521,7 +9521,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Vitiugov won the Gibraltar Masters in 2013, the Grenke Open in 2017 and the Russian championship in 2021. He later transferred to England's federation in 2023. In his own interview, he described a varied repertoire and comfort with both solid and sharp openings.",
+          "text": "Vitiugov described a varied repertoire in his own interview, with both solid and sharp openings among the positions he was comfortable playing. He won the Gibraltar Masters in 2013 and the Grenke Open in 2017, then the Russian championship in 2021. The three victories came four years apart. In 2023 he transferred to England's federation, changing his national affiliation after the tournament successes and the domestic title achieved during his Russian career.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Nikita_Vitiugov&oldid=1387852332",
             "https://www.chessdom.com/interview-with-nikita-vitiugov-in-reggio-emilia/"
@@ -9610,7 +9610,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Keres shared first at the 1938 AVRO tournament and won on tiebreak. A proposed world championship match with Alekhine did not take place before war intervened. He subsequently finished runner-up in four consecutive Candidates tournaments from 1953 to 1962. Published career analysis describes classical foundations combined with attacks and an ability to handle complications.",
+          "text": "Keres shared first at AVRO in 1938 and won on tiebreak. A proposed world championship match with Alekhine did not take place before war intervened. After the war, he finished runner-up in four consecutive Candidates tournaments from 1953 to 1962, repeatedly approaching another chance at the title. His classical foundations did not exclude fierce attacks or complicated play, as Mihail Marin's analysis stresses. The games preserve that range alongside the chronology of title opportunities that never became matches.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Paul_Keres&oldid=1379399715",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/82115.pdf"
@@ -9738,7 +9738,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Bronstein drew the 1951 world championship match with Mikhail Botvinnik, who retained the title. Awarded the grandmaster title in 1950, he also became an influential chess writer through his book on Zurich 1953. Published career commentary emphasises improvisation and inspiration.",
+          "text": "Bronstein became a grandmaster in 1950 and drew his 1951 world championship match with Mikhail Botvinnik, who retained the title. His subsequent book on Zurich 1953 made him an influential chess writer as well as a challenger. Mihail Marin describes a player guided by improvisation and inspiration, responding to each game without a rigid single style. That freedom in play accompanied the analytical work through which Bronstein brought a major tournament to later generations of readers.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=David_Bronstein&oldid=1363391322",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/82115.pdf"
@@ -9833,7 +9833,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Stein won the Soviet championship in 1963, 1965 and 1966. His international successes included Moscow in 1967 and a share of first with Karpov at the 1971 Alekhine Memorial. Grandmaster Mihail Marin's career analysis describes attacking play supported by positional preparation. He remained among the leading players until his death in 1973.",
+          "text": "Stein won three Soviet championships in four years, taking the titles of 1963, 1965 and 1966. Moscow in 1967 and a share of first with Karpov at the 1971 Alekhine Memorial extended that success internationally. He remained among the leading players until his death in 1973. In Mihail Marin's analysis, positional preparation has an important place beneath the attacks, showing the build-up through which Stein created chances before carrying out the combinations.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Leonid_Stein&oldid=1390633196",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/82115.pdf"
@@ -9914,7 +9914,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Portisch won or shared nine Hungarian championships and qualified for the Candidates cycle eight times. His international career extended from the 1950s through decades of elite individual and team competition. Published career analysis highlights classical strategic play supported by concrete tactical strength. His record included twelve consecutive Interzonal appearances between 1962 and 1993.",
+          "text": "Portisch's career stretched from the 1950s through decades of leading individual and team competition. Nine Hungarian titles, outright or shared, accompanied eight qualifications for the Candidates cycle. He appeared in twelve consecutive Interzonals between 1962 and 1993, sustaining his place in the qualifying system for more than thirty years. Mihail Marin's analysis joins classical strategic play to concrete tactical strength, finding a readiness for complications within the games of a player often associated with positional methods.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Lajos_Portisch&oldid=1375641859",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/82115.pdf"
@@ -10115,7 +10115,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Polugaevsky became a grandmaster in 1962 and won or shared the Soviet championship three times. His tournament victories included Mar del Plata in 1962 and 1971. He combined an engineering career with chess until 1973. Deep opening analysis was central to his work, although he rejected being characterised simply as a tactician.",
+          "text": "Until 1973 Polugaevsky combined engineering with chess. He had become a grandmaster in 1962, the year of his first Mar del Plata victory; he won there again in 1971 and won or shared three Soviet championships. Deep opening analysis formed a central part of his work, requiring sustained effort between tournaments. Yet he rejected the description of himself simply as a tactician. His own qualification leaves the theoretical labour within a broader approach to playing the game.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Lev_Polugaevsky&oldid=1363399477",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/82115.pdf"
@@ -10231,7 +10231,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Seirawan won the world junior championship in 1979 and became a four-time United States champion. He qualified for two Candidates cycles and also worked as a chess author and commentator. Longtime collaborator Nikolay Minev described positional thinking across twenty years of work together, with similar assessments from Susan Polgar and Larry Christiansen.",
+          "text": "Positional thinking runs through Nikolay Minev's assessment of Seirawan, formed during twenty years of collaboration and corroborated by Susan Polgar and Larry Christiansen. Seirawan's playing career brought the world junior title in 1979, four United States championships and qualification for two Candidates cycles. Authorship and commentary later made the explanation of chess another part of his work, continuing his involvement beyond the results of his own games at the board.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Yasser_Seirawan&oldid=1389881252",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/7598.pdf"
@@ -10362,7 +10362,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Andersson became a grandmaster in 1972 and reached fourth place on the FIDE rating list. His tournament record included first or shared first at Dortmund, Hastings and Wijk aan Zee. Published career commentary describes exchanges into favourable endings and prolonged technical play. He also played first board in the 1984 USSR–Rest of the World match.",
+          "text": "For Andersson, exchanging pieces could lead into the sustained work of a favourable ending. Career commentary describes his prolonged technical play in those positions, a method that accompanied first or shared first at Dortmund, Hastings and Wijk aan Zee. He became a grandmaster in 1972 and reached fourth on the FIDE list. After first or shared first at Wijk aan Zee in 1983, he played first board in the 1984 USSR–Rest of the World match.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Ulf_Andersson&oldid=1381105679",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/9243.pdf"
@@ -10535,7 +10535,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Geller won Soviet championships in 1955 and 1979 and qualified for six Candidates events. He later won the 1992 World Senior championship. His work included coaching Spassky and Karpov and writing about chess. Published analysis identifies lasting innovations in Sicilian and King's Indian plans, linking his practical record with contributions to opening theory.",
+          "text": "Twenty-four years separated Geller's Soviet championships of 1955 and 1979. He qualified for six Candidates events and later won the 1992 World Senior championship, extending his competitive success into another stage of life. Coaching Spassky and Karpov and writing about chess also occupied him. His lasting innovations in Sicilian and King's Indian plans, examined in published analysis, carried ideas from his own practice into opening theory that could be used by subsequent players.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Efim_Geller&oldid=1381133111",
             "https://chessgamesemporium.com/wp-content/uploads/2023/06/TheNemesis-excerpt.pdf"
@@ -10651,7 +10651,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Yusupov won the world junior championship in 1977 and became a grandmaster in 1980. He reached three Candidates semifinals and later settled in Germany. In a retrospective interview, he described developing the ability to attack, sacrifice or enter endings according to the position's needs.",
+          "text": "Yusupov won the world junior championship in 1977 and became a grandmaster in 1980. His later career included three Candidates semifinals and a move to Germany. Looking back in interview, he described developing the ability to attack, sacrifice or enter an ending according to the position's needs. Versatility in that account was learned through experience, as the young world junior champion became a repeated contender for a place in the world title match.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Artur_Yusupov_%28chess_player%29&oldid=1380148152",
             "https://en.chessbase.com/post/we-are-at-a-dangerous-point-an-interwiew-with-artur-jussupow"
@@ -10782,7 +10782,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Timman won nine Dutch championships and reached the 1993 FIDE world championship match, losing to Anatoly Karpov. His major tournament victories included Wijk aan Zee and the Rotterdam World Cup event. Commentary on his own game collection describes strategic foundations combined with initiative and sacrificial attacks.",
+          "text": "Timman's nine Dutch championships were accompanied by international victories at Wijk aan Zee and the Rotterdam World Cup event. In 1993 he reached the FIDE world championship match, losing to Anatoly Karpov. His own game collection preserves a broader view of the play behind that career. Daniel King's commentary describes strategic foundations combined with initiative and sacrificial attacks, with a willingness to turn a position built on strategic considerations into direct action against the opponent.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Jan_Timman&oldid=1388911881",
             "https://www.newinchess.com/my-best-games"
@@ -10940,7 +10940,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Speelman won the British championship in 1978, 1985 and 1986 and became a regular member of England's Olympiad team. He studied mathematics at Oxford and worked as a chess author. Grandmaster Keith Arkell's published assessment recalls his repeated use of subtle endings to outplay strong opponents.",
+          "text": "Speelman studied mathematics at Oxford and became a chess author as well as a competitor. British championships in 1978, 1985 and 1986 accompanied regular appearances for England at the Olympiad. He won a televised speed tournament in 1989 after beating Kasparov. In longer games, Keith Arkell recalled repeatedly seeing him outplay leading grandmasters through subtle endings, an aspect of his chess requiring patience and fine judgement beyond the immediate demands of a speed contest.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Jon_Speelman&oldid=1382727374",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/8369.pdf"
@@ -11099,7 +11099,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Reshevsky won seven United States championships and remained a world championship contender across several decades. He shared third in the 1948 championship tournament and second in the 1953 Candidates. A childhood exhibition career preceded those results. Grandmaster Larry Evans recommended his collected games for their repeated extraction of small advantages from quiet positions.",
+          "text": "Reshevsky's childhood exhibition career led into decades of adult world championship contention. He won seven United States titles, shared third in the 1948 world championship tournament and shared second in the 1953 Candidates. In recommending his collected games, Larry Evans drew attention to the small advantages he repeatedly extracted from quiet positions. Those games let readers follow the mature player's methods, long after the exhibitions that had first introduced him to audiences as a child.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Samuel_Reshevsky&oldid=1389018187",
             "https://www.uschess.org/index.php/October/Ask-GM-Larry-Evans.html"
@@ -11216,7 +11216,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Najdorf represented Poland before settling in Argentina after the outbreak of war in 1939. His early results included the Warsaw championship in 1934 and a match victory over Tartakower in 1935. His imaginative attacking games received contemporary attention. The Sicilian variation bearing his name also became an enduring part of international opening practice.",
+          "text": "Najdorf won the Warsaw championship in 1934 and a match against Tartakower in 1935. He represented Poland before settling in Argentina after the outbreak of war in 1939, which changed the national setting of his later career. His imaginative attacks received contemporary attention. The Sicilian variation that took his name became an enduring part of international opening practice, keeping the name familiar to players beyond those who studied his individual tournament games.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Miguel_Najdorf&oldid=1381139835",
             "https://www.chess.com/players/miguel-najdorf"
@@ -11372,7 +11372,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Boleslavsky shared first place in the 1950 Candidates tournament before losing the playoff to David Bronstein. He had won Ukrainian championships in 1938 and 1939. His career included extensive opening research across the Sicilian and King's Indian defences, and he later assisted Bronstein during the 1951 world championship match.",
+          "text": "Boleslavsky won Ukrainian championships in 1938 and 1939. A share of first in the 1950 Candidates brought him to a playoff with David Bronstein, which he lost. The following year he assisted Bronstein in the world championship match, supporting the player who had defeated him for qualification. Extensive research across the Sicilian and King's Indian defences also occupied his career, placing opening work alongside the attempt to reach a title match of his own.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Isaac_Boleslavsky&oldid=1363388853",
             "https://www.ruchess.ru/en/persons_of_day/isaac_boleslavsky/"
@@ -11446,7 +11446,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Kotov shared the Soviet championship with David Bronstein in 1948 and won Venice in 1950 ahead of Smyslov. He competed in two Candidates tournaments and became a prolific chess author. The Russian federation's career account describes imaginative attacking play and repeated prizes for beautiful games, alongside his work in chess administration.",
+          "text": "Kotov shared the Soviet championship with David Bronstein in 1948, then won Venice in 1950 ahead of Smyslov. Two Candidates tournaments took him into the world championship qualifying field. His working life also encompassed prolific chess writing and administration. The Russian federation's career account recalls imaginative attacks and repeated prizes for beautiful games, preserving the practical player's pursuit of combinations beside the books and organisational work for which he also became known.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Alexander_Kotov&oldid=1390215297",
             "https://ruchess.ru/en/persons_of_day/alexander_kotov/"
@@ -11527,7 +11527,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Vaganian won the Soviet championship in 1989 after an international career that included victory at the 1985 Biel Interzonal. He became a grandmaster in 1971 following first place at Vrnjačka Banja. Genna Sosonko's career assessment emphasises originality and unconventional judgements.",
+          "text": "Vaganian won Vrnjačka Banja in 1971 and became a grandmaster following that result. Genna Sosonko's career assessment emphasises originality and unconventional judgements, a recurring independence in the play of the young tournament winner and the later contender. The years after Vrnjačka Banja brought further major successes: he won the Biel Interzonal in 1985, then the Soviet championship in 1989, eighteen years after the victory that had brought his grandmaster title.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Rafael_Vaganian&oldid=1363401654",
             "https://ruchess.ru/en/persons_of_day/rafael_vaganian/"
@@ -11651,7 +11651,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Howell became a grandmaster at sixteen and won the British championship in 2009, 2013 and 2014. His junior career had included an official blitz victory over John Nunn at eight. Grandmaster Keith Arkell's published assessment describes a grinding approach and repeated conversion of very long endings against strong opponents.",
+          "text": "At eight, Howell beat John Nunn in an official blitz game. He became a grandmaster at sixteen and won the British championship in 2009, 2013 and 2014. The later games also demanded patience: Keith Arkell described a grinding approach and repeated conversion of very long endings against strong opponents. That assessment places the adult tournament player at the board for hours, well beyond the short game that had become an early landmark of his junior career.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=David_Howell_%28chess_player%29&oldid=1389748877",
             "https://www.newinchess.com/media/wysiwyg/product_pdf/8369.pdf"
@@ -11768,7 +11768,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Adams reached the 2004 FIDE world championship final, losing to Rustam Kasimdzhanov in the tiebreaks. His earlier championship campaigns included several semifinal appearances, and he reached fourth in the world rankings. The Max Euwe Centre's career account quotes Boris Gelfand on his highly developed positional understanding.",
+          "text": "Several championship semifinals preceded Adams's 2004 FIDE world championship final against Rustam Kasimdzhanov. The match went to tiebreaks, where Kasimdzhanov won, leaving Adams a finalist after earlier campaigns had stopped one round sooner. He also reached fourth in the world rankings. The Max Euwe Centre quotes Boris Gelfand on his highly developed positional understanding, an assessment of the play behind a career that repeatedly brought him close to the title.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Michael_Adams_%28chess_player%29&oldid=1386361769",
             "https://maxeuwe.nl/en/michael-mickey-adams-2/"
@@ -11955,7 +11955,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Short qualified for the 1993 classical world championship match against Garry Kasparov, becoming the first English player to contest that title. He became a grandmaster at nineteen and reached third in the world rankings. The English Chess Federation's career profile describes universal strength with a preference for attacking positions.",
+          "text": "Short's qualification for the 1993 classical world championship match against Garry Kasparov made him the first English player to contest that title. He had become a grandmaster at nineteen and reached third in the world rankings, milestones on the way to the match. The English Chess Federation's profile describes universal strength with a preference for attacking positions. The preference gives direction to the play, while the wider range of skills belongs to the same career.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Nigel_Short&oldid=1379550372",
             "https://www.englishchess.org.uk/wp-content/uploads/2025/06/Yearbook-2025-complete-compressed.pdf"
@@ -12135,7 +12135,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Nunn won the British championship in 1980 and the Wijk aan Zee tournament in 1982, 1990 and 1991. A mathematician and chess author, he also won three world titles in chess problem solving. His own career collection is described by its publisher as documenting a direct, aggressive approach to practical play.",
+          "text": "Nunn won the British championship in 1980 and Wijk aan Zee in 1982. He returned to win the latter tournament in 1990 and 1991, showing success there across nearly a decade. Mathematics and chess authorship occupied him too, while three world chess-solving titles brought rewards in a different branch of the game. The publisher's description of his own career collection records a direct, aggressive approach in practical play beside that analytical and problem-solving work.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=John_Nunn&oldid=1382727357",
             "https://mitpressbookstore.mit.edu/book/9781904600343"
@@ -12266,7 +12266,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "biography": {
-          "text": "Sadler won the British championship in 1995 and shared the title in 1997. He earned individual gold on board four at the 1996 Olympiad before choosing an IT career in the Netherlands. In his own writing, he describes sustained enjoyment of preparation and the development of fresh opening ideas through engine matches.",
+          "text": "Sadler's British championship in 1995 was followed by individual gold on board four at the 1996 Olympiad and a shared British title in 1997. He later chose an IT career in the Netherlands, taking his working life in another direction. Preparation nevertheless remained a sustained pleasure, as he explained in his own writing. He developed fresh opening ideas through engine matches, continuing to explore positions and maintain his chess strength after the earlier championship successes.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Matthew_Sadler&oldid=1389414915",
             "https://www.chessdom.com/matthew-sadler-explains-how-to-maintain-your-chess-strength/"
