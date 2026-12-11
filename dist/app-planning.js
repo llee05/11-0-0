@@ -1,17 +1,16 @@
 import { playerName } from './player-biography.js';
 // Match preparation, forecasts, board order and reserve controls.
 import { copy } from './content.js';
+import { $, modal } from './app-ui.js';
 import {
   esc,
   sourceValue,
   traitBadge,
   profileMarkup,
   signed,
-  $,
-  modal,
   icons,
   fatigueMarkup,
-} from './app-ui.js';
+} from './app-markup.js';
 import { ui } from './app-state.js';
 import {
   previewRound,

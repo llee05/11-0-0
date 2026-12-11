@@ -1,9 +1,11 @@
+// Catalogue loading, snapshot sources, archive and national field reference.
+export {ratingGuide,traitsGuide,teamProfiles,rules} from './app-guides.js';
+export {playerExplorer,renderPeople,playerHistory} from './app-player-explorer.js';
 import { playerName } from './player-biography.js';
-// Catalogue loading, player/source reference dialogs and game guides.
 import { copy } from './content.js';
+import { ui } from './app-state.js';
+import { $, modal } from './app-ui.js';
 import {
-  $,
-  modal,
   esc,
   playerOrigin,
   signed,
@@ -13,13 +15,9 @@ import {
   profileMarkup,
   fatigueMarkup,
   eraLine,
-  count,
-  rating,
-  revealed,
-} from './app-ui.js';
+} from './app-markup.js';
 import {
   configureCatalogue,
-  PLAYERS,
   NATIONS,
   nationById,
   CATALOGUE,
@@ -27,11 +25,7 @@ import {
   OPPONENTS,
   previewTeams,
 } from './engine.js';
-import { ERA_DISCLAIMER, ERA_ADJUSTMENT_CAP } from './rating-rules.js';
-import { indexPeople, searchPeople } from './player-explorer.js';
-import { ui } from './app-state.js';
-import { CAREER_PROFILES, TRAIT_BONUS_CAP, TRAITS, traitLabel } from './traits.js';
-import { FATIGUE_ELO, FORM_ELO, SWINGS, STYLES } from './player-profile.js';
+import { ERA_DISCLAIMER } from './rating-rules.js';
 export async function loadCatalogue() {
   $('#main').innerHTML =
     `<div class="content-wrap catalogue-loading" role="status">${copy.catalogue.loading}</div>`;
@@ -47,171 +41,6 @@ export async function loadCatalogue() {
       '</div>';
     throw error;
   }
-}
-export function ratingGuide() {
-  modal(
-    `<h2 id="dialog-title">${copy.catalogue.ratings}</h2><p class="dialog-lead">${
-        esc(ERA_DISCLAIMER)
-      }</p><div class="rules-note"><strong>Source → Game → Effective</strong>` +
-      `<p>The source rating is the original FIDE rating or labelled Chessmetrics estimate. The game rating ` +
-      `maps an edition’s standing in its source list to the same rank in the fixed January 2026 list. Equal ` +
-      `source ratings share the average reference value at their tied ranks. Changes are capped at ±${
-        ERA_ADJUSTMENT_CAP
-      } points and rounded to whole points.</p>` +
-      `<p>Between observed ratings, the mapping interpolates. Beyond the observed range, it preserves the ` +
-      `rating gap from the nearest endpoint. Short early lists use their published ranks only; missing ` +
-      `lower-ranked players are not invented.</p>` +
-      `<p>For example, Paul Morphy’s June 1859 source estimate is 2743. His era adjustment is +97, giving a ` +
-      `game base of 2840. Match traits, style, form, daily performance and fatigue then produce his ` +
-      `effective rating.</p><p>The same game bases govern drafting, board order, reserve planning, ` +
-      `tournament seeding and the national opponent field for both sides. Country top fives follow source ` +
-      `ratings. A country-year is playable only if at least one source rating is ${CATALOGUE.minimumTopRating} or higher. Classic and ` +
-      `Expert still control draft rating visibility.</p></div>` +
-      `<button class="primary-button" data-action="close">Back to the game →</button>`,
-  );
-}
-let peopleIndex = null;
-function people() {
-  return (peopleIndex ??= indexPeople(PLAYERS, NATIONS));
-}
-export function playerExplorer() {
-  const federations = [
-    ...new Map(NATIONS.filter((n) => n.kind === 'country').map((n) => [n.code, n.name])).entries(),
-  ].sort((a, b) => a[1].localeCompare(b[1]));
-  modal(
-    `<h2 id="dialog-title">${copy.catalogue.players}</h2>` +
-      `<p class="dialog-lead">${copy.catalogue.playerHelp}</p>
-    <div class="explorer-filters"><div>` +
-      `<label class="input-label" for="player-search">PLAYER, COUNTRY OR YEAR</label>` +
-      `<input type="search" id="player-search" value="${
-        esc(ui.explorerFilters.query)
-      }" placeholder="${copy.catalogue.searchExample}" autocomplete="off"></div>
-    <div>` +
-      `<label class="input-label" for="player-country">FEDERATION</label><select id="player-country">` +
-      `<option value="">All federations</option>${
-        federations
-          .map(
-            ([code, name]) =>
-              `<option value="${esc(code)}" ${ui.explorerFilters.country === code ? 'selected' : ''}>${
-                esc(name)
-              } (${esc(code)})</option>`,
-          )
-          .join('')
-      }</select></div>
-    <div><label class="input-label" for="player-era">SOURCE ERA</label>` +
-      `<select id="player-era">${
-        [
-          ['', 'All source eras'],
-          ['legends', 'Legends · before 1927'],
-          ['historical', 'Country estimates · 1927–1970'],
-          ['fide', 'FIDE · 1972–2026'],
-        ]
-          .map(
-            ([value, name]) =>
-              `<option value="${value}" ${ui.explorerFilters.era === value ? 'selected' : ''}>${
-                name
-              }</option>`,
-          )
-          .join('')
-      }</select></div></div>
-    <p id="explorer-count" role="status" aria-live="polite"></p>` +
-      `<div id="explorer-results" class="explorer-results"></div>` +
-      `<button class="primary-button" data-action="close">Back to the game →</button>`,
-    'planning',
-  );
-  renderPeople();
-  $('#player-search').focus({
-    preventScroll: true,
-  });
-}
-export function renderPeople() {
-  const matches = searchPeople(people(), ui.explorerFilters);
-  $('#explorer-count').textContent =
-    `${matches.length} ${matches.length === 1 ? 'person' : 'people'} · showing ${
-      Math.min(ui.explorerLimit, matches.length)
-    }`;
-  $('#explorer-results').innerHTML = matches.length
-    ? `${
-      matches
-        .slice(0, ui.explorerLimit)
-        .map(
-          (p) =>
-            `<div class="explorer-person"><strong>${
-              playerName(p.editions[0], true)
-            }</strong><span>${Math.min(...p.editions.map((e) => e.year))}–${
-              Math.max(...p.editions.map((e) => e.year))
-            } · ${p.editions.length} sampled ${
-              p.editions.length === 1 ? 'edition' : 'editions'
-            } · ${
-              [...new Set(p.editions.map((e) => playerOrigin(e)))].map(esc).join(', ')
-            }</span><button class="text-button" data-action="player-history" data-id="${esc(p.id)}">${copy.biography.editions} ↗<span class="sr-only">: ${esc(p.name)}</span></button></div>`,
-        )
-        .join('')
-    }${
-      matches.length > ui.explorerLimit
-        ? '<button class="secondary-button" data-action="explorer-more">Show 60 more players</button>'
-        : ''
-    }`
-    : '<p class="explorer-empty">No sampled editions match. Try a different name, federation or source era.</p>';
-}
-export function playerHistory(personId) {
-  const person = people().find((p) => p.id === personId);
-  if (!person) return;
-  const editions = [...person.editions].sort(
-    (a, b) => a.source.date.localeCompare(b.source.date) || a.id.localeCompare(b.id),
-  );
-  const best = [...editions].sort(
-    (a, b) => b.rating - a.rating || b.year - a.year || a.id.localeCompare(b.id),
-  )[0];
-  modal(
-    `<button class="text-button" data-action="explorer">← Player explorer</button>` +
-      `<span class="section-number">${
-        editions.length
-      } SAMPLED EDITIONS</span><h2 id="dialog-title">${
-        esc(person.name)
-      }</h2><p>${playerName(best, true)}</p><p class="dialog-lead">${
-        person.names.length > 1
-          ? `Source name variants: ${person.names.map(esc).join(' · ')}. `
-          : ''
-      }Best sampled game edition: ${esc(playerOrigin(best))} ${best.year} · ${
-        best.rating
-      } game Elo (${best.rawRating} source, ${signed(best.eraAdjustment)} era).</p>
-    ${
-        catalogueTrait(best)
-      }<div class="report-table-wrap" tabindex="0" role="region" aria-label="Sampled player editions">` +
-      `<table class="edition-table"><caption>Source ratings and game editions</caption><thead><tr>` +
-      `<th scope="col">Source date</th><th scope="col">Period federation</th><th scope="col">Source</th>` +
-      `<th scope="col">Era adjustment</th><th scope="col">Game</th><th scope="col">Evidence</th></tr>` +
-      `</thead><tbody>${
-        editions
-          .map(
-            (p) =>
-              `<tr><th scope="row">${esc(p.source.date)}<br>${playerName(p)}</th><td>${
-                p.offerKind === 'legends'
-                  ? 'Legends · no affiliation inferred'
-                  : `${esc(nationById(p.nation).name)} (${esc(p.federation)})`
-              }</td><td>${p.rawRating}<small>${
-                p.estimated ? 'estimate' : 'FIDE'
-              }</small></td><td>${signed(p.eraAdjustment)}</td><td><strong>${
-                p.rating
-              }</strong></td><td><a href="${
-                esc(p.source.url)
-              }" target="_blank" rel="noopener">Source ↗</a>` +
-              `<button class="text-button" data-action="archive-country" data-id="${
-                esc(p.nation)
-              }">Full top five ↗</button></td></tr>`,
-          )
-          .join('')
-      }</tbody></table></div>
-    <p class="planning-note">These are selected source observations, not an ` +
-      `exhaustive career history or a claim about a player's career peak. Federation follows each period's ` +
-      `audited source; historical affiliations retain their temporal qualifications in the source notes. ` +
-      `Legends infer no national affiliation. ${
-        esc(ERA_DISCLAIMER)
-      } Fixed profiles are game presets; unprofiled players roll only when offered in a draft.</p>` +
-      `<button class="primary-button" data-action="explorer">Explore more players →</button>`,
-    'planning',
-  );
 }
 export function archive() {
   const years = CATALOGUE.requestedYears || CATALOGUE.years;
@@ -395,131 +224,5 @@ export function allTimeTeam(id) {
       }</div><button class="primary-button" data-action="field">All ${
         OPPONENTS.length
       } national teams →</button>`,
-  );
-}
-export function traitsGuide() {
-  modal(
-    `<h2 id="dialog-title">${copy.catalogue.traits}</h2>` +
-      `<p class="dialog-lead">${copy.catalogue.traitHelp}</p><div class="rules-note"><strong>${copy.catalogue.traitRolls}</strong><p>${
-        CAREER_PROFILES.length
-      } curated players keep one sourced, career-inspired trait across all their year editions. Everyone ` +
-      `else rolls a trait when drawn: 25% no trait, otherwise an equal chance of each ability. Rolled ` +
-      `traits describe this game only. Your pick keeps its roll through reloads; a new offer can roll ` +
-      `differently. Opponents roll once from the tournament seed and keep their abilities too.</p>` +
-      `<p>Preview the next round before rotating. A lower-rated specialist can overtake a stronger player ` +
-      `in favorable conditions. Both sides use the same effects and fatigue. Individual trait bonuses are ` +
-      `capped at ${
-        TRAIT_BONUS_CAP
-      } per side. Style, form and daily performance appear separately. Draw changes are percentage points, ` +
-      `bounded to keep probabilities valid; they change variance while preserving Elo expected score. No ` +
-      `actual chess moves are simulated.</p></div><h3 class="career-heading">Stamina and readiness</h3>` +
-      `<div class="profile-guide"><p>` +
-      `<strong>Stamina 1–5:</strong> each game adds 14 − stamina fatigue load, capped at 100. Sitting out ` +
-      `removes 30. Load above 24 costs ${
-        FATIGUE_ELO
-      } effective Elo per point; grinders lose half as much. Both sides use these rules. Rest only occurs ` +
-      `when a round is played.</p><p><strong>Form:</strong> Cold to Hot (−2 to +2), worth ${
-        FORM_ELO
-      } Elo per level. Exceed the expected board score by more than 0.15 to gain a level; underperform it ` +
-      `by more than 0.15 to lose one. Rest moves form toward neutral.</p><p>` +
-      `<strong>Consistency 1–5:</strong> daily swing limits are ${
-        SWINGS.slice(1)
-          .map(
-            (s) =>
-              `±${s}`,
-          )
-          .join(', ')
-      } Elo respectively. The preview shows the current round’s fixed performance. Opening previews or ` +
-      `moving boards cannot reroll it.</p>` +
-      `<p>Famous players have fixed game presets derived from their career archetype. Other players roll ` +
-      `their profile with each offer. Everyone rolls starting form. Numerical stamina and consistency ` +
-      `values are fictional balance choices, not measured personal qualities.</p></div>` +
-      `<div class="style-guide">${
-        STYLES.map(
-          (style) =>
-            `<article><h3>${esc(style.name)} style</h3><p>${esc(style.description)}</p></article>`,
-        ).join('')
-      }</div><h3 class="career-heading">Individual abilities</h3><div class="trait-guide">${
-        TRAITS.map(
-          (t) =>
-            `<article><h3>${esc(t.name)}</h3><p>${esc(t.description)}</p></article>`,
-        ).join('')
-      }</div><h3 class="career-heading">Career-inspired traits</h3>` +
-      `<p class="dialog-lead">One recurring aspect of each player's style, supported by a career profile, ` +
-      `interview or analysis of multiple games. A career trait is a game interpretation of that ` +
-      `evidence.</p><div class="career-list">${
-        CAREER_PROFILES.map(
-          (p) =>
-            `<article><strong>${playerName({...PLAYERS.find(e => e.personId === p.personId) || p, name: p.name})} <span>${esc(traitLabel(p.trait))}</span></strong><p>${
-              esc(p.reason)
-            }</p><a href="${
-              esc(p.source)
-            }" target="_blank" rel="noopener">Read the source ↗</a></article>`,
-        ).join('')
-      }</div><button class="primary-button" data-action="close">Back to the game →</button>`,
-  );
-}
-export function teamProfiles() {
-  if (!count()) return;
-  const t = ui.state.tournament,
-    ids = t?.squad || ui.state.squad,
-    own = t?.teams.find((team) => team.id === 'YOU');
-  modal(
-    `<h2 id="dialog-title">${copy.catalogue.profiles}</h2>` +
-      `<div class="team-profiles">${
-        ids
-          .filter(Boolean)
-          .map((id) => {
-            const p = playerById(id),
-              profile = ui.state.profiles[id];
-            return `<article><strong>${playerName(p)}</strong><small>${
-              ids[4] === id ? 'Reserve' : 'Active board'
-            } · ${rating(p)} GAME ELO${
-              revealed()
-                ? ` · ${eraLine(p)}`
-                : ''
-            }</small>${traitBadge(p, ui.state.traits[id])}${
-              profileMarkup(profile, own ? own.forms[id] : profile.form)
-            }${own ? fatigueMarkup(own, id, ids[4] === id) : ''}</article>`;
-          })
-          .join('')
-      }</div><button class="primary-button" data-action="close">Back to the game →</button>`,
-  );
-}
-export function rules() {
-  modal(
-    `<h2 id="dialog-title">${copy.catalogue.rules}</h2>` +
-      `<p class="dialog-lead">${copy.catalogue.rulesHelp}</p><ol class="rules-list"><li><span>01</span><div><strong>${copy.catalogue.draftStep}</strong>` +
-      `<p>${copy.catalogue.draftRules}</p></div></li>` +
-      `<li><span>02</span><div><strong>${copy.catalogue.lineupStep}</strong>` +
-      `<p>Select an empty board before drafting. Click two filled slots to swap players. Active boards ` +
-      `start in game-rating order. During the tournament, use Arrange boards to swap starters into any ` +
-      `board. A substitute takes the exact board being rested.</p></div></li><li><span>03</span><div>` +
-      `<strong>${copy.catalogue.tournamentStep}</strong><p>Play eleven rounds against the ${
-        OPPONENTS.length
-      } strongest all-time national A/B lineups in the catalogue. Your team completes the ${
-        OPPONENTS.length + 1
-      }-team field. A board win is 1 point, a draw ½. Win the four-board match for 2 match points, or draw ` +
-      `it for 1. Similar scores are paired with no rematches.</p></div></li><li><span>04</span><div>` +
-      `<strong>${copy.catalogue.reserveStep}</strong>` +
-      `<p>Each game adds 9–13 fatigue load according to stamina. Load is capped at 100; every point above ` +
-      `24 costs ${
-        FATIGUE_ELO
-      } ${copy.catalogue.reserveRules}</p></div></li></ol><div class="rules-note">` +
-      `<strong>${copy.catalogue.traitRules}</strong>` +
-      `<p>Famous players have sourced career-inspired traits. Other players roll an ability or no trait ` +
-      `each time they appear in an offer; picks keep that roll for the game. Preview the next match to see ` +
-      `abstract conditions and both sides’ effects before choosing your reserve. Trait numbers and ` +
-      `tradeoffs are fictional balance rules.</p>` +
-      `<button class="text-button" data-action="traits">Explore all player traits ↗</button></div>` +
-      `<div class="rules-note"><strong>${copy.catalogue.simulation}</strong><p>${
-        esc(ERA_DISCLAIMER)
-      } Country-year rolls require at least one player with a source rating of ${CATALOGUE.minimumTopRating} or higher. Top-five selection ` +
-      `uses source ratings and federation, independent of Olympiad participation. A ${
-        OPPONENTS.length + 1
-      }${copy.catalogue.simulationHelp}</p>` +
-      `<a href="https://handbook.fide.com/files/handbook/Olympiad2024.pdf" target="_blank" ` +
-      `rel="noopener">The real Olympiad format ↗</a></div>` +
-      `<button class="primary-button" data-action="close">${copy.catalogue.closeRules} <span>→</span></button>`,
   );
 }

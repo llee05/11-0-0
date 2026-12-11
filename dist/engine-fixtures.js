@@ -1,0 +1,100 @@
+// Standings, Swiss pairs, historical colour allocation and fixture conditions.
+import { TEAM_COUNT } from './tournament-rules.js';
+import { ROUND_COUNT } from './engine-rules.js';
+import { random } from './engine-random.js';
+import { planLineup } from './engine-planning.js';
+import { matchContext } from './traits.js';
+import { performanceSeed } from './player-profile.js';
+export function standings(t) {
+  const sb = team => team.history.reduce(
+    (s, h) => s + (t.teams.find(o => o.id === h.opponent)?.mp || 0) * h.points, 0);
+  return t.teams.map(team => ({...team, sb: sb(team)}))
+    .sort(
+      (a, b) => b.mp - a.mp || b.sb - a.sb || b.bp - a.bp || b.seedingRating - a.seedingRating ||
+        a.id.localeCompare(b.id));
+}
+// A small score-group Swiss matcher. Backtracking guarantees no repeated opponents.
+export function pairTeams(t) {
+  const ordered = standings(t);
+  if (!t.round) {
+    const ranked = [...ordered].sort((a, b) => b.seedingRating - a.seedingRating);
+    return ranked.slice(0, TEAM_COUNT / 2)
+      .map((team, i) => [team.id, ranked[i + TEAM_COUNT / 2].id]);
+  }
+  function match(remaining) {
+    if (!remaining.length) return [];
+    const [a, ...rest] = remaining;
+    const candidates = rest.filter(b => !a.history.some(h => h.opponent === b.id))
+                         .sort(
+                           (b, c) => Math.abs(a.mp - b.mp) - Math.abs(a.mp - c.mp) ||
+                             Math.abs(a.bp - b.bp) - Math.abs(a.bp - c.bp));
+    for (const b of candidates) {
+      const result = match(rest.filter(c => c.id !== b.id));
+      if (result) return [[a.id, b.id], ...result];
+    }
+    return null;
+  }
+  const pairs = match(ordered);
+  if (!pairs) throw new Error('No valid pairing found.');
+  return pairs;
+}
+function colourHistory(t, team) {
+  const players = new Map(team.players.map(id => [id, {balance: 0, last: null, run: 0}]));
+  const first = {balance: 0, last: null, run: 0};
+  const record = (entry, white) => {
+    entry.balance += white ? 1 : -1;
+    entry.run = entry.last === white ? entry.run + 1 : 1;
+    entry.last = white;
+  };
+  for (const matches of t.rounds) {
+    const match = matches.find(m => m.a === team.id || m.b === team.id),
+          side = match.a === team.id ? 'a' : 'b';
+    record(first, side === 'a' ? match.boards[0].white : !match.boards[0].white);
+    match.boards.forEach(
+      board => record(players.get(board[side].id), side === 'a' ? board.white : !board.white));
+  }
+  // Predict the next four from readiness, independently of manual proposals.
+  // This also anticipates board shifts when a reserve is likely to rotate in.
+  const reference = planLineup(team, 1).slice(0, 4);
+  return {players, first, reference};
+}
+function colourCost(history, firstWhite, reference = history.reference) {
+  const penalty = (entry, white) => {
+    const imbalance = Math.abs(entry.balance + (white ? 1 : -1));
+    return 2 * imbalance ** 2 + 16 * Math.max(0, imbalance - 2) ** 2 +
+      (entry.last === white && entry.run >= 2 ? 25 * (entry.run - 1) ** 2 : 0);
+  };
+  let cost = 0.5 * penalty(history.first, firstWhite);
+  reference.forEach(
+    (id, i) => cost += penalty(history.players.get(id), i % 2 === 0 ? firstWhite : !firstWhite));
+  return cost;
+}
+// Pairings, colours and abstract conditions depend on played history, never on
+// a proposed substitution. Each fixture/board has its own random stream.
+export function matchSetup(t, aid, bid) {
+  const a = t.teams.find(team => team.id === aid), b = t.teams.find(team => team.id === bid);
+  const ah = colourHistory(t, a), bh = colourHistory(t, b);
+  const key = [aid, bid].sort().join('|');
+  const contexts = Array.from(
+    {length: 4},
+    (_, i) => matchContext(random(performanceSeed(t.seed, t.round, key, `context:${i}`))));
+  const projectedA = {...a, lineup: planLineup(a, 1)},
+        projectedB = {...b, lineup: planLineup(b, 1)};
+  const cost = firstWhite => {
+    const boards =
+      contexts.map((context, i) => ({context, white: i % 2 === 0 ? firstWhite : !firstWhite}));
+    const al = planLineup(a, ROUND_COUNT - t.round, {opponent: projectedB, boards, side: 'a'});
+    const bl = planLineup(b, ROUND_COUNT - t.round, {opponent: projectedA, boards, side: 'b'});
+    return colourCost(ah, firstWhite, al.slice(0, 4)) + colourCost(bh, !firstWhite, bl.slice(0, 4));
+  };
+  const whiteCost = cost(true), blackCost = cost(false);
+  const firstWhite = whiteCost === blackCost ?
+    random(performanceSeed(t.seed, t.round, key, 'colour'))() < 0.5 :
+    whiteCost < blackCost;
+  return Array.from({length: 4}, (_, i) => ({
+                                   white: i % 2 === 0 ? firstWhite : !firstWhite,
+                                   context: contexts[i],
+                                 }));
+}
+export const roundFixtures = t =>
+  pairTeams(t).map(([a, b]) => ({a, b, boards: matchSetup(t, a, b)}));

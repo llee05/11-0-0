@@ -10,7 +10,8 @@ import {
 import { ui } from './app-state.js';
 import { initialState, restoreSave } from './engine.js';
 import { createSaveStore } from './browser-saves.js';
-import { $, toast, render, modal, esc } from './app-ui.js';
+import { $, toast, render, modal } from './app-ui.js';
+import { esc } from './app-markup.js';
 import { serializeBackup, MAX_BACKUP_SIZE, parseBackup } from './portable-save.js';
 import { offlineControls } from './app-offline.js';
 const SAVE_KEY = '11-0-0:save:v4';

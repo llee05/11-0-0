@@ -1,8 +1,8 @@
 import { DatabaseSync } from 'node:sqlite';
 import { mkdirSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, resolve } from 'node:path';
-import { createHash } from 'node:crypto';
-import { buildSeed, seedStatements, CATALOGUE_FORMAT, LEGENDS_DATA } from './catalog.mjs';
+import { seedStatements } from './catalog.mjs';
+import { loadCatalogueSource } from './catalog-source.mjs';
 
 const root=new URL('../',import.meta.url);
 export function openDatabase(filename=process.env.DATABASE_PATH||resolve('.data/catalogue.sqlite')){
@@ -17,13 +17,10 @@ export function openDatabase(filename=process.env.DATABASE_PATH||resolve('.data/
     try{sqlite.exec(readFileSync(new URL(name,migrationDir),'utf8'));sqlite.prepare('INSERT INTO _local_migrations VALUES (?)').run(name);sqlite.exec('COMMIT');}
     catch(error){sqlite.exec('ROLLBACK');sqlite.close();throw error;}
   }
-  const dataset=readFileSync(new URL('data/fide-snapshots.json',root),'utf8');
-  const federations=readFileSync(new URL('data/federations.json',root),'utf8');
-  let historical='null';try{historical=readFileSync(new URL('data/historical-snapshots.json',root),'utf8');}catch{}
-  const release=createHash('sha256').update(CATALOGUE_FORMAT+dataset+federations+historical).digest('hex');
+  const {release,createSeed}=loadCatalogueSource();
   const current=sqlite.prepare("SELECT value FROM catalogue_metadata WHERE key='catalogue'").get();
   if(!current||JSON.parse(current.value).release!==release){
-    const seed=buildSeed(JSON.parse(dataset),JSON.parse(federations),JSON.parse(historical),LEGENDS_DATA);
+    const seed=createSeed();
     sqlite.exec('BEGIN');
     try{for(const {sql,params} of seedStatements(seed,release))sqlite.prepare(sql).run(...params);sqlite.exec('COMMIT');}
     catch(error){sqlite.exec('ROLLBACK');sqlite.close();throw error;}

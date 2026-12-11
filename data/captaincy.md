@@ -14,10 +14,10 @@ FIDE's general captain rules assign fixed board order, round selection, technica
 
 The user acts as captain: draft five players, choose four starters, rotate the reserve and manage fatigue and form. Opponents use the same reserve planner offered to the user through lineup recommendations and Auto-rotate & finish.
 
-There is no captaincy attribute, chosen playing captain, separate staff slot or leadership bonus on either side. Team profiles is a read-only view of style, stamina, consistency, form and current fatigue. Match probabilities depend on source rating, color, individual traits, styles, form, daily performance and fatigue.
+There is no captaincy attribute, chosen playing captain, separate staff slot or leadership bonus on either side. Team profiles is a read-only view of style, stamina, consistency, form and current fatigue. Match probabilities follow the [shared rating model](../README.md#comparing-eras).
 
 This replaces both the former playing-captain bonus and the proposed separate staff model. The user explicitly chose to remove captaincy rather than add staff. Do not reintroduce either system without a new request.
 
-Profile rules advance to `squad-profiles-3`. Earlier saves contain captain attributes and historical captain bonuses; preserve them in the existing backup key before a fresh draft. Current save validation rejects obsolete captain assignments and bonus fields.
+See [save compatibility](../README.md#career-inspired-traits) for current profile rules and the backup flow for earlier saves. Save validation rejects obsolete captain assignments and bonus fields.
 
-The simulation sorts active boards by source rating after substitutions. Real fixed board-order rules remain a separate format decision.
+See [the play guide](../README.md#play) for lineup ordering and reserve substitutions. Real fixed board-order rules remain a separate format decision.

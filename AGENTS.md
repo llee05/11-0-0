@@ -14,8 +14,8 @@ Follow [WRITING_STYLE.md](WRITING_STYLE.md) for all player-facing text.
 | --- | --- |
 | `dist/index.html` | Page shell, metadata, navigation, main rendering target, shared dialog and toast container; loads `app.js` as an ES module. |
 | `dist/app.js`, `dist/app-*.js` | Thin entry point plus focused UI modules: shared state/theme/markup, draft and tournament views, catalogue dialogs, match planning, browser storage/offline controls, actions and events. |
-| `dist/engine.js` | Configurable catalogue indexes, person-uniqueness rules, complete top-five offers, all-time opponent field, seeded simulation, pairings, scoring, fatigue and save validation. Independent of DOM, storage and SQL APIs. |
-| `dist/traits.js`, `data/traits.md` | Sourced career-inspired profiles, random trait rolls and pure matchup effects. Numerical modifiers are fictional game rules, separate from source ratings. |
+| `dist/engine.js`, `dist/engine-*.js` | Stable public API and Quick Sim orchestration over focused catalogue, rules, random, draft, board arithmetic, planning, fixture, tournament and save-validation modules. Independent of DOM, storage and SQL APIs. |
+| `dist/trait-data.js`, `dist/traits.js`, `data/traits.md` | Sourced trait definitions and career records, with random trait rolls and pure matchup effects in `traits.js`. Numerical modifiers are fictional game rules, separate from source ratings. |
 | `dist/tournament-rules.js` | Shared 50-team field size used by catalogue selection and simulation. |
 | `dist/rating-rules.js` | Shared era-balanced rank mapping, ±150 cap, rules identity and disclaimer. Source observations stay immutable. |
 | `dist/player-profile.js` | Pure style, stamina, form and consistency rules and game presets shared by all teams. |
@@ -28,7 +28,7 @@ Follow [WRITING_STYLE.md](WRITING_STYLE.md) for all player-facing text.
 | `dist/styles.css` | Scorebook paper/ink identity, plain numerical reports and graph-paper standings, responsive presentation, interaction states and reduced-motion behavior. |
 | `dist/*.svg`, `dist/fonts/` | Local artwork and fonts, including font licenses. |
 | `scripts/serve.mjs`, `server/sqlite.mjs` | Local static server and read-only `/api/catalog` backed by persistent SQLite, schema migrations and source imports. Bound to `127.0.0.1:4173`; configure `PORT` and `DATABASE_PATH`. |
-| `server/catalog.mjs`, `server/all-time.mjs`, `server/legends.mjs`, `data/` | Shared SQLite/D1 catalogue queries and atomic imports, source-rating selection, source observations, checksums, identity crosswalks, federation metadata and all-time A/B roster selection. |
+| `server/catalog.mjs`, `server/catalog-seed.mjs`, `server/catalog-source.mjs`, `server/all-time.mjs`, `server/legends.mjs`, `data/` | Shared SQLite/D1 catalogue queries and atomic imports; pure seed assembly and identity resolution; Node-only source loading/release hashing; source observations, checksums, federation metadata and all-time A/B roster selection. |
 | `backend/` | Isolated Sites Vinext/D1 API adapter and maintained Sites build integration; dependencies installed here. |
 | `backend/db/schema.ts`, `drizzle/` | Drizzle schema, generated schema-only SQL migrations, snapshots and journal. |
 | `scripts/ratings/`, `scripts/import-ratings.mjs` | Reproducible, checksum-verified source extraction. |
@@ -79,7 +79,7 @@ Follow [WRITING_STYLE.md](WRITING_STYLE.md) for all player-facing text.
 
 ## Implementation guidance
 
-- Keep orchestration in `engine.js`, pure trait definitions/effects in `traits.js`, browser APIs in the `app-*.js` UI modules, and database access in `server/` or the hosted API adapter.
+- Keep Quick Sim orchestration in `engine.js`, tournament orchestration in `engine-tournament.js`, trait definitions in `trait-data.js` and pure effects in `traits.js`, browser APIs in the `app-*.js` UI modules, and database access in `server/` or the hosted API adapter.
 - SQLite and D1 share the generated schema and atomic seed logic. Keep migrations schema-only, immutable after application, and separate from data imports. Do not create migration-owned tables in request handlers.
 - Keep local and hosted catalogue shapes consistent. Source updates must replace stale rankings atomically and advance the catalogue release. Identity crosswalks are source-name-qualified, preserve namesakes/reused IDs, and are included in the release fingerprint. Bump the selection-policy marker when changing field-generation rules.
 - After schema changes, run `npm run db:generate` and commit the SQL, Drizzle snapshot and journal together.

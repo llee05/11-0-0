@@ -12,9 +12,10 @@ import {
   standings,
   playerById,
 } from './engine.js';
-import { $, render, toast, count, modal, esc } from './app-ui.js';
+import { $, render, toast, modal } from './app-ui.js';
+import { count, esc } from './app-markup.js';
 import { canMutate } from './app-storage.js';
-import { ordinal } from './app-tournament.js';
+import { ordinal } from './app-reports.js';
 export function newDraft() {
   ui.state = initialState();
   ui.selectedSlot = 0;

@@ -5,8 +5,8 @@ const portraits=[...new Set(Object.values(PLAYER_BIOS.players).flatMap(locales=>
 export const BROWSER_ASSETS=[
   'app.js','content.js','player-biography.js','player-bios-data.js',
   'app-state.js','app-theme.js','app-storage.js','app-offline.js','app-ui.js','app-draft.js',
-  'app-tournament.js','app-catalogue.js','app-planning.js','app-actions.js','app-events.js',
-  'engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js',
+  'app-markup.js','app-player-explorer.js','app-guides.js','app-reports.js','app-run-history.js','app-tournament.js','app-catalogue.js','app-planning.js','app-actions.js','app-events.js',
+  'engine.js','engine-rules.js','engine-random.js','engine-catalogue.js','engine-match.js','engine-draft.js','engine-planning.js','engine-fixtures.js','engine-tournament.js','engine-save.js','tournament-rules.js','rating-rules.js','traits.js','trait-data.js','player-profile.js',
   'run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js',
   'styles.css','favicon.svg','king.svg','knight.svg',
   ...portraits,
