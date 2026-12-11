@@ -1,5 +1,6 @@
+import {formatById,roundRobinPairs} from './tournament-formats.js';
+import {validChallenge} from './daily-challenge.js';
 // Active-save compatibility and temporal report validation. No browser storage.
-import { TEAM_COUNT } from './tournament-rules.js';
 import { ROUND_COUNT, SAVE_VERSION, RULES_VERSION } from './engine-rules.js';
 import {
   CATALOGUE,
@@ -41,7 +42,7 @@ export function restoreSave(saved) {
 }
 function validateSave(s) {
   if (
-    !s || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
+    !s || !formatById(s.format) || (s.challenge !== undefined && (!validChallenge(s.challenge) || s.format !== undefined && s.format !== 'swiss')) || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
     s.rulesVersion !== RULES_VERSION || s.catalogueRelease !== CATALOGUE.release ||
     !['draft', 'tournament', 'results'].includes(s.phase) ||
     !['classic', 'expert'].includes(s.mode) || !Array.isArray(s.squad) || s.squad.length !== 5 ||
@@ -66,14 +67,15 @@ function validateDraft(s) {
        s.offer.players.some(id => canDraft(playerById(id), s.squad)));
 }
 function validateTournament(s) {
-  const t = s.tournament;
+  const t = s.tournament, format = formatById(s.format), teamCount = format.teams;
   if (
-    s.offer || s.squad.some(id => !id) || !t || !Number.isInteger(t.seed) ||
+    s.offer || s.squad.some(id => !id) || !t || !Number.isInteger(t.seed) || !formatById(t.format) || formatById(t.format).id !== format.id ||
+    (s.challenge && t.seed !== s.challenge.seed) ||
     !Number.isInteger(t.round) || t.round < 0 || t.round > ROUND_COUNT ||
     (s.phase === 'results' ? t.round !== ROUND_COUNT : t.round >= ROUND_COUNT) ||
-    !Array.isArray(t.teams) || t.teams.length !== TEAM_COUNT ||
-    new Set(t.teams.map(x => x?.id)).size !== TEAM_COUNT || !t.teams.some(x => x.id === 'YOU') ||
-    OPPONENTS.some(o => !t.teams.some(x => x.id === o.id)))
+    !Array.isArray(t.teams) || t.teams.length !== teamCount ||
+    new Set(t.teams.map(x => x?.id)).size !== teamCount || !t.teams.some(x => x.id === 'YOU') ||
+    OPPONENTS.slice(0, teamCount - 1).some(o => !t.teams.some(x => x.id === o.id)))
     return false;
   const same = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
   const streaks = (ids, values) => values && Object.keys(values).length === 5 &&
@@ -147,8 +149,10 @@ function validateRounds(t, same) {
                   loads: Object.fromEntries(team.players.map(id => [id, 0]))
                 }]));
   const roundsValid = t.rounds.every(
-    (matches, round) => Array.isArray(matches) && matches.length === TEAM_COUNT / 2 &&
-      new Set(matches.flatMap(m => [m?.a, m?.b])).size === TEAM_COUNT && matches.every(m => {
+    (matches, round) => Array.isArray(matches) && matches.length === t.teams.length / 2 &&
+      new Set(matches.flatMap(m => [m?.a, m?.b])).size === t.teams.length && matches.every(m => {
+        if (t.format === 'round-robin' && !roundRobinPairs(t.teams.map(team => team.id), round)
+          .some(([a,b]) => a === m?.a && b === m?.b)) return false;
         const a = t.teams.find(x => x.id === m?.a), b = t.teams.find(x => x.id === m?.b);
         if (
           !a || !b || a === b || !Array.isArray(m.boards) || m.boards.length !== 4 ||
@@ -169,6 +173,7 @@ function validateRounds(t, same) {
           if (team.id !== 'YOU' && !same(lineups[side], sortBoards(lineups[side]))) return false;
         const setup = matchSetup(
           {
+            format: t.format,
             seed: t.seed,
             round,
             rounds: t.rounds.slice(0, round),

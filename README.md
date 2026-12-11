@@ -149,6 +149,10 @@ The game moves through `draft` → `tournament` → `results`. UI actions update
 
 Personal records use a separate `11-0-0:best-runs:v1` local-storage key and retain at most three completed reports. They copy player editions, source links, profiles, final standings, all team scores and the user's 44 board reports; other teams' individual boards are omitted to keep storage small. Archived reports retain their catalogue/rules versions and remain readable independently of the current catalogue and active-save compatibility. They are reports, not resumable games. Reloading the same result does not duplicate it or change its recorded date. Unreadable history is backed up under `11-0-0:best-runs:v1:backup` before new records replace it; storage failures leave records available for the current tab and show a notice.
 
+The engine also supports an explicit `round-robin` format: twelve teams play all eleven opponents using the same board rules, match scoring and tiebreaks. The field is the user plus the eleven strongest all-time opponents. It adapts [London 1927’s 16-team round robin](https://www.olimpbase.org/1927/1927in.html) to eleven rounds, rather than recreating its field or historical board-point scoring. `dist/tournament-formats.js` holds each format’s source. Missing format fields retain the existing 50-team Swiss without changing old saves or their rules fingerprint.
+
+`dailyState` and `drawOffer` expose offline UTC-date challenges. A versioned date hash seeds numbered offer streams, traits, profiles and the tournament; matching choices and catalogue releases reproduce matching results. Daily metadata is optional in version-four saves. Ordinary random drafting and Quick Sim retain their existing seeded results.
+
 ## Checks
 
 ```bash

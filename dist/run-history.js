@@ -1,3 +1,5 @@
+import {formatById} from './tournament-formats.js';
+import {validDailyDate,dailySeed} from './daily-challenge.js';
 import {ROUND_COUNT,standings,playerById,nationById} from './engine.js';
 import {careerProfile,traitLabel,traitById} from './traits.js';
 import {FORM_ELO} from './player-profile.js';
@@ -15,6 +17,8 @@ export function snapshotRun(game,completedAt=new Date().toISOString()){
   if(game.phase!=='results'||t?.round!==ROUND_COUNT||t.rounds.length!==ROUND_COUNT)throw new Error('Only completed tournaments enter the records.');
   const rows=standings(t),own=rows.find(team=>team.id==='YOU');
   const run={version:HISTORY_VERSION,completedAt,teamName:game.teamName,mode:game.mode,seed:t.seed,
+    ...(t.format ? {format:t.format} : {}),
+    ...(game.challenge ? {daily:{date:game.challenge.date,seed:game.challenge.seed}} : {}),
     catalogueRelease:game.catalogueRelease,rulesVersion:game.rulesVersion,ratingRules:RATING_RULESET,formElo:FORM_ELO,rank:rows.indexOf(own)+1,
     summary:Object.fromEntries(['w','d','l','mp','bp','sb'].map(key=>[key,own[key]])),
     squad:t.squad.map(id=>{
@@ -58,7 +62,9 @@ function boardPlayer(p){
 export function validRun(run){
   try{
     const teamCount=run?.standings?.length;
-    if(![32,50].includes(teamCount))return false;
+    if(![32,50].includes(teamCount) && !(run.format === 'round-robin' && teamCount === 12))return false;
+    if(!formatById(run.format) || (run.format === 'round-robin' && teamCount !== 12) ||
+      (run.daily !== undefined && (!validDailyDate(run.daily?.date) || run.daily.seed !== dailySeed(run.daily.date) || run.seed !== run.daily.seed || run.format !== undefined && run.format !== 'swiss')))return false;
     if(!run||run.version!==HISTORY_VERSION||!text(run.id)||!text(run.teamName)||!['classic','expert'].includes(run.mode)||
       !text(run.completedAt)||!Number.isFinite(Date.parse(run.completedAt))||!integer(run.seed,0,4294967295)||
       !text(run.catalogueRelease)||!text(run.rulesVersion)||(run.ratingRules!==undefined&&!text(run.ratingRules))||!number(run.formElo,0,1000)||!integer(run.rank,1,teamCount)||!record(run.summary))return false;

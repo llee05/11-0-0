@@ -1,7 +1,7 @@
 {
   "sourceCommit": "6aa3935",
   "observations": {
-    "engine public exports": "bfae59503ec768a07f217c28cc5f10b8fa6abaf136d21e1bd698d16db972a572",
+    "engine public exports": "93870acfc4f65b93b61f3598a7b301ac429ec1dc6c58712c012ba83cff129523",
     "catalogue API including release and source details": "0dc7d89302dcd99ec2e0b4c1387838ce408a4503e6faed9bb9cf20b81c792270",
     "catalogue seed rows and metadata": "24e6b64a7c7ff4e76b707b4fbc29f907a621084ede2ee4879a46a4f39a1c18d8",
     "atomic SQL statements and parameters": "00c02c2e3ee730194ad18a71732e189fa9981b64c76acdc03f4ef9ee5065d561",

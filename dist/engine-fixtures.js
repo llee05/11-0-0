@@ -1,3 +1,4 @@
+import {formatById,roundRobinPairs} from './tournament-formats.js';
 // Standings, Swiss pairs, historical colour allocation and fixture conditions.
 import { TEAM_COUNT } from './tournament-rules.js';
 import { ROUND_COUNT } from './engine-rules.js';
@@ -15,6 +16,7 @@ export function standings(t) {
 }
 // A small score-group Swiss matcher. Backtracking guarantees no repeated opponents.
 export function pairTeams(t) {
+  if (formatById(t.format)?.pairing === 'round-robin') return roundRobinPairs(t.teams.map(team => team.id), t.round);
   const ordered = standings(t);
   if (!t.round) {
     const ranked = [...ordered].sort((a, b) => b.seedingRating - a.seedingRating);

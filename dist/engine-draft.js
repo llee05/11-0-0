@@ -1,3 +1,5 @@
+import {random} from './engine-random.js';
+import {DAILY_VERSION,dailyDate,dailySeed,dailyOfferSeed} from './daily-challenge.js';
 // Draft eligibility, complete offers and shared candidate estimates.
 import { NATIONS, CATALOGUE, playerById, nationById, sortBoards } from './engine-catalogue.js';
 import { ROUND_COUNT, SAVE_VERSION, RULES_VERSION } from './engine-rules.js';
@@ -37,6 +39,17 @@ export function createOffer(squad, rng = Math.random) {
     traits: rollTraits(nation.players.map(playerById), rng),
     profiles: rollProfiles(nation.players.map(playerById), rng)
   };
+}
+// Daily offers have independent numbered streams, so reload and Quick Draft agree.
+export function drawOffer(state, rng = Math.random) {
+  if (state.phase !== 'draft' || state.challenge?.roll >= 7) return state;
+  // Draw daily lists independently of picks: everyone sees the same full top five.
+  // With at most four picks, at least one of those five people remains eligible.
+  const offer = createOffer(state.challenge ? [] : state.squad, state.challenge ? random(dailyOfferSeed(state.challenge)) : rng);
+  return {...state, offer, ...(state.challenge ? {challenge: {...state.challenge, roll: state.challenge.roll + 1}} : {})};
+}
+export function dailyState(date = dailyDate()) {
+  return {...initialState(), challenge: {version: DAILY_VERSION, date, seed: dailySeed(date), roll: 0}};
 }
 // Every eligible snapshot remains rollable. Stronger available leaders receive
 // extra weight for strength and depth, matching the all-time field better.
@@ -119,7 +132,8 @@ export function completeDraft(state, rng = Math.random) {
   let s = state;
   for (let slot = 0; slot < 5; slot++) {
     if (s.squad[slot]) continue;
-    const offer = s.offer || createOffer(s.squad, rng);
+    s = s.offer ? s : drawOffer(s, rng);
+    const offer = s.offer;
     if (!offer) throw new Error('No eligible country-year offer.');
     const candidates = rankedCandidates(offer, s.squad);
     if (!candidates.length) throw new Error('No eligible player in this offer.');
