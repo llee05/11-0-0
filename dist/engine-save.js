@@ -1,79 +1,251 @@
 // Active-save compatibility and temporal report validation. No browser storage.
-import {TEAM_COUNT} from './tournament-rules.js';
-import {ROUND_COUNT,SAVE_VERSION,RULES_VERSION} from './engine-rules.js';
-import {CATALOGUE,OPPONENTS,playerById,nationById,opponentIndex,sortBoards,average,rosterRating} from './engine-catalogue.js';
-import {canDraft} from './engine-draft.js';
-import {random} from './engine-random.js';
-import {boardProbabilities} from './engine-match.js';
-import {matchSetup} from './engine-fixtures.js';
-import {validTraits,validContext,matchupEffects} from './traits.js';
-import {validProfiles,validForm,validFatigue,profileFatigue,styleEffect,performanceSwing,performanceSeed,FORM_ELO,nextForm,nextFatigue,restedForm} from './player-profile.js';
+import { TEAM_COUNT } from './tournament-rules.js';
+import { ROUND_COUNT, SAVE_VERSION, RULES_VERSION } from './engine-rules.js';
+import {
+  CATALOGUE,
+  OPPONENTS,
+  playerById,
+  nationById,
+  opponentIndex,
+  sortBoards,
+  average,
+  rosterRating,
+} from './engine-catalogue.js';
+import { canDraft } from './engine-draft.js';
+import { random } from './engine-random.js';
+import { boardProbabilities } from './engine-match.js';
+import { matchSetup } from './engine-fixtures.js';
+import { validTraits, validContext, matchupEffects } from './traits.js';
+import {
+  validProfiles,
+  validForm,
+  validFatigue,
+  profileFatigue,
+  styleEffect,
+  performanceSwing,
+  performanceSeed,
+  FORM_ELO,
+  nextForm,
+  nextFatigue,
+  restedForm,
+} from './player-profile.js';
 export function validSave(s) {
-  try { return validateSave(s); } catch { return false; }
+  try {
+    return validateSave(s);
+  } catch {
+    return false;
+  }
 }
-export function restoreSave(saved){
-  return validSave(saved)?saved:null;
+export function restoreSave(saved) {
+  return validSave(saved) ? saved : null;
 }
 function validateSave(s) {
-  if(!s||Object.hasOwn(s,'captain')||s.version!==SAVE_VERSION||s.rulesVersion!==RULES_VERSION||s.catalogueRelease!==CATALOGUE.release||!['draft','tournament','results'].includes(s.phase)||!['classic','expert'].includes(s.mode)||!Array.isArray(s.squad)||s.squad.length!==5||s.squad.some(id=>id!==null&&!playerById(id))||new Set(s.squad.filter(Boolean).map(id=>playerById(id).personId)).size!==s.squad.filter(Boolean).length||!validTraits(s.squad.filter(Boolean),s.traits,playerById)||!validProfiles(s.squad.filter(Boolean),s.profiles,playerById)||!Number.isInteger(s.rerolls)||s.rerolls<0||s.rerolls>2||typeof s.teamName!=='string'||s.teamName.length>30)return false;
-  if(s.phase==='draft') {
-    const nation=nationById(s.offer?.nation);
-    return !s.tournament&&(!s.offer||!!nation&&Array.isArray(s.offer.players)&&s.offer.players.length===5&&s.offer.players.every((id,i)=>id===nation.players[i])&&validTraits(s.offer.players,s.offer.traits,playerById)&&validProfiles(s.offer.players,s.offer.profiles,playerById)&&s.offer.players.some(id=>canDraft(playerById(id),s.squad)));
-  }
-  const t=s.tournament;
-  if(s.offer||s.squad.some(id=>!id)||!t||!Number.isInteger(t.seed)||!Number.isInteger(t.round)||t.round<0||t.round>ROUND_COUNT||(s.phase==='results'?t.round!==ROUND_COUNT:t.round>=ROUND_COUNT)||!Array.isArray(t.teams)||t.teams.length!==TEAM_COUNT||new Set(t.teams.map(x=>x?.id)).size!==TEAM_COUNT||!t.teams.some(x=>x.id==='YOU')||OPPONENTS.some(o=>!t.teams.some(x=>x.id===o.id)))return false;
-  const same=(a,b)=>a.length===b.length&&a.every((id,i)=>id===b[i]);
-  const streaks=(ids,values)=>values&&Object.keys(values).length===5&&ids.every(id=>Number.isInteger(values[id])&&values[id]>=0&&values[id]<=t.round);
-  const loads=(ids,values)=>values&&Object.keys(values).length===5&&ids.every(id=>validFatigue(values[id]));
-  if(!Array.isArray(t.squad)||!same([...t.squad].sort(),[...s.squad].sort())||!streaks(t.squad,t.streaks)||!loads(t.squad,t.loads))return false;
-  for(const team of t.teams){
-    const source=opponentIndex.get(team.id),own=team.id==='YOU';
-    const canonical=own?sortBoards(s.squad):source?.players;
-    if(!canonical||typeof team.name!=='string'||typeof team.flag!=='string'||(own?team.name!==s.teamName||team.flag!=='✦':team.name!==source.name||team.flag!==source.flag)||!Array.isArray(team.players)||!same(team.players,canonical)||!Array.isArray(team.lineup)||!same([...team.lineup].sort(),[...canonical].sort())||(!own&&!same(team.lineup,sortBoards(team.lineup)))||team.rating!==average(team.lineup.slice(0,4))||team.seedingRating!==rosterRating(team.players)||!validTraits(team.players,team.traits,playerById)||!validProfiles(team.players,team.profiles,playerById)||Object.hasOwn(team,'captain')||!team.forms||Object.keys(team.forms).length!==5||team.players.some(id=>!validForm(team.forms[id]))||!streaks(team.players,team.streaks)||!loads(team.players,team.loads)||!Array.isArray(team.history)||team.history.length!==t.round)return false;
-    if(own&&(!same(team.lineup,t.squad)||team.players.some(id=>team.traits[id]!==s.traits[id]||team.streaks[id]!==t.streaks[id]||team.loads[id]!==t.loads[id]||Object.keys(s.profiles[id]).some(k=>s.profiles[id][k]!==team.profiles[id][k]))))return false;
-    const opponents=new Set();let mp=0,bp=0,w=0,d=0,l=0;
-    for(const h of team.history){
-      if(!h||h.opponent===team.id||opponents.has(h.opponent)||!t.teams.some(o=>o.id===h.opponent)||![0,0.5,1,1.5,2,2.5,3,3.5,4].includes(h.points))return false;
-      opponents.add(h.opponent);bp+=h.points;mp+=h.points>2?2:h.points===2?1:0;
-      if(h.points>2)w++;else if(h.points===2)d++;else l++;
+  if (
+    !s || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
+    s.rulesVersion !== RULES_VERSION || s.catalogueRelease !== CATALOGUE.release ||
+    !['draft', 'tournament', 'results'].includes(s.phase) ||
+    !['classic', 'expert'].includes(s.mode) || !Array.isArray(s.squad) || s.squad.length !== 5 ||
+    s.squad.some(id => id !== null && !playerById(id)) ||
+    new Set(s.squad.filter(Boolean).map(id => playerById(id).personId)).size !==
+      s.squad.filter(Boolean).length ||
+    !validTraits(s.squad.filter(Boolean), s.traits, playerById) ||
+    !validProfiles(s.squad.filter(Boolean), s.profiles, playerById) ||
+    !Number.isInteger(s.rerolls) || s.rerolls < 0 || s.rerolls > 2 ||
+    typeof s.teamName !== 'string' || s.teamName.length > 30)
+    return false;
+  return s.phase === 'draft' ? validateDraft(s) : validateTournament(s);
+}
+function validateDraft(s) {
+  const nation = nationById(s.offer?.nation);
+  return !s.tournament &&
+    (!s.offer ||
+     !!nation && Array.isArray(s.offer.players) && s.offer.players.length === 5 &&
+       s.offer.players.every((id, i) => id === nation.players[i]) &&
+       validTraits(s.offer.players, s.offer.traits, playerById) &&
+       validProfiles(s.offer.players, s.offer.profiles, playerById) &&
+       s.offer.players.some(id => canDraft(playerById(id), s.squad)));
+}
+function validateTournament(s) {
+  const t = s.tournament;
+  if (
+    s.offer || s.squad.some(id => !id) || !t || !Number.isInteger(t.seed) ||
+    !Number.isInteger(t.round) || t.round < 0 || t.round > ROUND_COUNT ||
+    (s.phase === 'results' ? t.round !== ROUND_COUNT : t.round >= ROUND_COUNT) ||
+    !Array.isArray(t.teams) || t.teams.length !== TEAM_COUNT ||
+    new Set(t.teams.map(x => x?.id)).size !== TEAM_COUNT || !t.teams.some(x => x.id === 'YOU') ||
+    OPPONENTS.some(o => !t.teams.some(x => x.id === o.id)))
+    return false;
+  const same = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
+  const streaks = (ids, values) => values && Object.keys(values).length === 5 &&
+    ids.every(id => Number.isInteger(values[id]) && values[id] >= 0 && values[id] <= t.round);
+  const loads = (ids, values) =>
+    values && Object.keys(values).length === 5 && ids.every(id => validFatigue(values[id]));
+  if (
+    !Array.isArray(t.squad) || !same([...t.squad].sort(), [...s.squad].sort()) ||
+    !streaks(t.squad, t.streaks) || !loads(t.squad, t.loads))
+    return false;
+  if (!validateTeams(s, t, same, streaks, loads)) return false;
+  return validateRounds(t, same);
+}
+function validateTeams(s, t, same, streaks, loads) {
+  for (const team of t.teams) {
+    const source = opponentIndex.get(team.id), own = team.id === 'YOU';
+    const canonical = own ? sortBoards(s.squad) : source?.players;
+    if (
+      !canonical || typeof team.name !== 'string' || typeof team.flag !== 'string' ||
+      (own ? team.name !== s.teamName || team.flag !== '✦' :
+             team.name !== source.name || team.flag !== source.flag) ||
+      !Array.isArray(team.players) || !same(team.players, canonical) ||
+      !Array.isArray(team.lineup) || !same([...team.lineup].sort(), [...canonical].sort()) ||
+      (!own && !same(team.lineup, sortBoards(team.lineup))) ||
+      team.rating !== average(team.lineup.slice(0, 4)) ||
+      team.seedingRating !== rosterRating(team.players) ||
+      !validTraits(team.players, team.traits, playerById) ||
+      !validProfiles(team.players, team.profiles, playerById) || Object.hasOwn(team, 'captain') ||
+      !team.forms || Object.keys(team.forms).length !== 5 ||
+      team.players.some(id => !validForm(team.forms[id])) || !streaks(team.players, team.streaks) ||
+      !loads(team.players, team.loads) || !Array.isArray(team.history) ||
+      team.history.length !== t.round)
+      return false;
+    if (
+      own &&
+      (!same(team.lineup, t.squad) ||
+       team.players.some(
+         id => team.traits[id] !== s.traits[id] || team.streaks[id] !== t.streaks[id] ||
+           team.loads[id] !== t.loads[id] ||
+           Object.keys(s.profiles[id]).some(k => s.profiles[id][k] !== team.profiles[id][k]))))
+      return false;
+    const opponents = new Set();
+    let mp = 0, bp = 0, w = 0, d = 0, l = 0;
+    for (const h of team.history) {
+      if (
+        !h || h.opponent === team.id || opponents.has(h.opponent) ||
+        !t.teams.some(o => o.id === h.opponent) ||
+        ![0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4].includes(h.points))
+        return false;
+      opponents.add(h.opponent);
+      bp += h.points;
+      mp += h.points > 2 ? 2 : h.points === 2 ? 1 : 0;
+      if (h.points > 2)
+        w++;
+      else if (h.points === 2)
+        d++;
+      else
+        l++;
     }
-    if(team.mp!==mp||team.bp!==bp||team.w!==w||team.d!==d||team.l!==l)return false;
+    if (team.mp !== mp || team.bp !== bp || team.w !== w || team.d !== d || team.l !== l)
+      return false;
   }
-  if(!Array.isArray(t.rounds)||t.rounds.length!==t.round)return false;
-  const tracked=new Map(t.teams.map(team=>[team.id,{forms:Object.fromEntries(team.players.map(id=>[id,team.profiles[id].form])),streaks:Object.fromEntries(team.players.map(id=>[id,0])),loads:Object.fromEntries(team.players.map(id=>[id,0]))}]));
-  const roundsValid=t.rounds.every((matches,round)=>Array.isArray(matches)&&matches.length===TEAM_COUNT/2&&new Set(matches.flatMap(m=>[m?.a,m?.b])).size===TEAM_COUNT&&matches.every(m=>{
-    const a=t.teams.find(x=>x.id===m?.a),b=t.teams.find(x=>x.id===m?.b);
-    if(!a||!b||a===b||!Array.isArray(m.boards)||m.boards.length!==4||m.points!==m.boards.reduce((sum,board)=>sum+board.score,0)||a.history[round].opponent!==b.id||b.history[round].opponent!==a.id||a.history[round].points!==m.points||b.history[round].points!==4-m.points)return false;
-    if(new Set(m.boards.map(board=>board.a?.id)).size!==4||new Set(m.boards.map(board=>board.b?.id)).size!==4)return false;
-    const lineup=side=>{const ids=m.boards.map(board=>board[side].id),team=side==='a'?a:b;return [...ids,...team.players.filter(id=>!ids.includes(id))];};
-    const lineups={a:lineup('a'),b:lineup('b')};
-    for(const [side,team] of [['a',a],['b',b]])if(team.id!=='YOU'&&!same(lineups[side],sortBoards(lineups[side])))return false;
-    const setup=matchSetup({seed:t.seed,round,rounds:t.rounds.slice(0,round),teams:[{...a,...tracked.get(a.id)},{...b,...tracked.get(b.id)}]},a.id,b.id);
-    const valid=m.boards.every((board,i)=>{
-      if(!validContext(board.context)||Object.keys(setup[i].context).some(key=>board.context[key]!==setup[i].context[key])||board.white!==setup[i].white||![0,0.5,1].includes(board.score))return false;
-      const before={};
-      for(const [p,team,side,other] of [[board.a,a,'a',board.b],[board.b,b,'b',board.a]]){
-        const source=playerById(p?.id),profile=team.profiles[p?.id],track=tracked.get(team.id);
-        if(!source||!team.players.includes(p.id)||p.name!==source.name||p.year!==source.year||p.baseRating!==source.rating||p.rawRating!==source.rawRating||p.eraAdjustment!==source.eraAdjustment||p.source?.id!==source.source.id||p.trait!==team.traits[p.id]||['captainId','captainBonus','captaincy'].some(key=>Object.hasOwn(p,key))||!['style','stamina','consistency'].every(k=>p[k]===profile[k])||p.form!==track.forms[p.id]||p.streak!==track.streaks[p.id]||p.fatigueLoad!==track.loads[p.id]||p.fatigue!==profileFatigue(p.trait,p.fatigueLoad))return false;
-        const style=styleEffect(p.style,other.style,board.context),performance=performanceSwing(p.consistency,random(performanceSeed(t.seed,round,team.id,p.id)));
-        if(p.styleBonus!==style.bonus||p.performance!==performance||p.formBonus!==p.form*FORM_ELO)return false;
-        before[side]=p.baseRating-p.fatigue+p.formBonus+p.performance+p.styleBonus;
-      }
-      const effects=matchupEffects(board.a.trait,board.b.trait,board.context,before.a,before.b);
-      for(const [p,e,side,other] of [[board.a,effects.a,'a',board.b],[board.b,effects.b,'b',board.a]])if(p.traitBonus!==e.bonus||p.drawShift!==e.draw+styleEffect(p.style,other.style,board.context).draw||p.rating!==before[side]+e.bonus)return false;
-      const probabilities=boardProbabilities(board.a.rating,board.b.rating,board.white,board.a.drawShift+board.b.drawShift);
-      if(!['win','draw','loss'].every(k=>board.probabilities?.[k]===probabilities[k]))return false;
-      for(const [p,team,score,expected] of [[board.a,a,board.score,probabilities.win+probabilities.draw/2],[board.b,b,1-board.score,probabilities.loss+probabilities.draw/2]]){
-        if(p.afterForm!==nextForm(p.form,score,expected)||p.afterFatigue!==nextFatigue(p.fatigueLoad,true,team.profiles[p.id]))return false;
-        const track=tracked.get(team.id);track.forms[p.id]=p.afterForm;track.streaks[p.id]++;track.loads[p.id]=p.afterFatigue;
-      }
-      return true;
-    });
-    for(const [team,side] of [[a,'a'],[b,'b']]){
-      const reserve=lineups[side][4],track=tracked.get(team.id);
-      track.forms[reserve]=restedForm(track.forms[reserve]);track.streaks[reserve]=0;track.loads[reserve]=nextFatigue(track.loads[reserve],false,team.profiles[reserve]);
-    }
-    return valid;
-  }));
-  return roundsValid&&t.teams.every(team=>team.players.every(id=>team.forms[id]===tracked.get(team.id).forms[id]&&team.streaks[id]===tracked.get(team.id).streaks[id]&&team.loads[id]===tracked.get(team.id).loads[id]));
+  return true;
+}
+function validateRounds(t, same) {
+  if (!Array.isArray(t.rounds) || t.rounds.length !== t.round) return false;
+  const tracked = new Map(
+    t.teams.map(team => [team.id, {
+                  forms: Object.fromEntries(team.players.map(id => [id, team.profiles[id].form])),
+                  streaks: Object.fromEntries(team.players.map(id => [id, 0])),
+                  loads: Object.fromEntries(team.players.map(id => [id, 0]))
+                }]));
+  const roundsValid = t.rounds.every(
+    (matches, round) => Array.isArray(matches) && matches.length === TEAM_COUNT / 2 &&
+      new Set(matches.flatMap(m => [m?.a, m?.b])).size === TEAM_COUNT && matches.every(m => {
+        const a = t.teams.find(x => x.id === m?.a), b = t.teams.find(x => x.id === m?.b);
+        if (
+          !a || !b || a === b || !Array.isArray(m.boards) || m.boards.length !== 4 ||
+          m.points !== m.boards.reduce((sum, board) => sum + board.score, 0) ||
+          a.history[round].opponent !== b.id || b.history[round].opponent !== a.id ||
+          a.history[round].points !== m.points || b.history[round].points !== 4 - m.points)
+          return false;
+        if (
+          new Set(m.boards.map(board => board.a?.id)).size !== 4 ||
+          new Set(m.boards.map(board => board.b?.id)).size !== 4)
+          return false;
+        const lineup = side => {
+          const ids = m.boards.map(board => board[side].id), team = side === 'a' ? a : b;
+          return [...ids, ...team.players.filter(id => !ids.includes(id))];
+        };
+        const lineups = {a: lineup('a'), b: lineup('b')};
+        for (const [side, team] of [['a', a], ['b', b]])
+          if (team.id !== 'YOU' && !same(lineups[side], sortBoards(lineups[side]))) return false;
+        const setup = matchSetup(
+          {
+            seed: t.seed,
+            round,
+            rounds: t.rounds.slice(0, round),
+            teams: [{...a, ...tracked.get(a.id)}, {...b, ...tracked.get(b.id)}]
+          },
+          a.id, b.id);
+        const valid = m.boards.every((board, i) => {
+          if (
+            !validContext(board.context) ||
+            Object.keys(setup[i].context)
+              .some(key => board.context[key] !== setup[i].context[key]) ||
+            board.white !== setup[i].white || ![0, 0.5, 1].includes(board.score))
+            return false;
+          const before = {};
+          for (const [p, team, side, other] of [
+                 [board.a, a, 'a', board.b], [board.b, b, 'b', board.a]]) {
+            const source = playerById(p?.id), profile = team.profiles[p?.id],
+                  track = tracked.get(team.id);
+            if (
+              !source || !team.players.includes(p.id) || p.name !== source.name ||
+              p.year !== source.year || p.baseRating !== source.rating ||
+              p.rawRating !== source.rawRating || p.eraAdjustment !== source.eraAdjustment ||
+              p.source?.id !== source.source.id || p.trait !== team.traits[p.id] ||
+              ['captainId', 'captainBonus', 'captaincy'].some(key => Object.hasOwn(p, key)) ||
+              !['style', 'stamina', 'consistency'].every(k => p[k] === profile[k]) ||
+              p.form !== track.forms[p.id] || p.streak !== track.streaks[p.id] ||
+              p.fatigueLoad !== track.loads[p.id] ||
+              p.fatigue !== profileFatigue(p.trait, p.fatigueLoad))
+              return false;
+            const style = styleEffect(p.style, other.style, board.context),
+                  performance = performanceSwing(
+                    p.consistency, random(performanceSeed(t.seed, round, team.id, p.id)));
+            if (
+              p.styleBonus !== style.bonus || p.performance !== performance ||
+              p.formBonus !== p.form * FORM_ELO)
+              return false;
+            before[side] = p.baseRating - p.fatigue + p.formBonus + p.performance + p.styleBonus;
+          }
+          const effects =
+            matchupEffects(board.a.trait, board.b.trait, board.context, before.a, before.b);
+          for (const [p, e, side, other] of [
+                 [board.a, effects.a, 'a', board.b], [board.b, effects.b, 'b', board.a]])
+            if (
+              p.traitBonus !== e.bonus ||
+              p.drawShift !== e.draw + styleEffect(p.style, other.style, board.context).draw ||
+              p.rating !== before[side] + e.bonus)
+              return false;
+          const probabilities = boardProbabilities(
+            board.a.rating, board.b.rating, board.white, board.a.drawShift + board.b.drawShift);
+          if (!['win', 'draw', 'loss'].every(k => board.probabilities?.[k] === probabilities[k]))
+            return false;
+          for (const [p, team, score, expected] of [
+                 [board.a, a, board.score, probabilities.win + probabilities.draw / 2],
+                 [board.b, b, 1 - board.score, probabilities.loss + probabilities.draw / 2]]) {
+            if (
+              p.afterForm !== nextForm(p.form, score, expected) ||
+              p.afterFatigue !== nextFatigue(p.fatigueLoad, true, team.profiles[p.id]))
+              return false;
+            const track = tracked.get(team.id);
+            track.forms[p.id] = p.afterForm;
+            track.streaks[p.id]++;
+            track.loads[p.id] = p.afterFatigue;
+          }
+          return true;
+        });
+        for (const [team, side] of [[a, 'a'], [b, 'b']]) {
+          const reserve = lineups[side][4], track = tracked.get(team.id);
+          track.forms[reserve] = restedForm(track.forms[reserve]);
+          track.streaks[reserve] = 0;
+          track.loads[reserve] = nextFatigue(track.loads[reserve], false, team.profiles[reserve]);
+        }
+        return valid;
+      }));
+  return roundsValid &&
+    t.teams.every(
+      team => team.players.every(
+        id => team.forms[id] === tracked.get(team.id).forms[id] &&
+          team.streaks[id] === tracked.get(team.id).streaks[id] &&
+          team.loads[id] === tracked.get(team.id).loads[id]));
 }

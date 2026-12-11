@@ -1,110 +1,211 @@
 // Team registration, round preparation, simulation and user lineup actions.
-import {ROUND_COUNT} from './engine-rules.js';
-import {random} from './engine-random.js';
-import {OPPONENTS,playerById,average,sortBoards,rosterRating} from './engine-catalogue.js';
-import {rollTraits,validTraits} from './traits.js';
-import {rollProfiles,validProfiles,profileFatigue,performanceSwing,performanceSeed,FORM_ELO,nextForm,nextFatigue,restedForm} from './player-profile.js';
-import {roundFixtures} from './engine-fixtures.js';
-import {resolveBoard} from './engine-match.js';
-import {planLineup} from './engine-planning.js';
-export function startTournament(squad,teamName,seed=Date.now()>>>0,traits=null,profiles=null) {
-  if(squad.length!==5||squad.some(id=>!playerById(id))||new Set(squad.map(id=>playerById(id).personId)).size!==5) throw new Error('Complete a valid five-player squad first.');
-  const rng=random(seed^0x54524149),lineup=sortBoards(squad);
-  const ownTraits=traits===null?rollTraits(lineup.map(playerById),rng):traits;
-  if(!validTraits(lineup,ownTraits,playerById))throw new Error('Invalid player traits.');
-  const ownProfiles=profiles===null?rollProfiles(lineup.map(playerById),random(seed^0x50524F46)):profiles;
-  if(!validProfiles(lineup,ownProfiles,playerById))throw new Error('Invalid player profiles.');
-  const make=(id,name,flag,players,assigned,attributes)=>({id,name,flag,rating:average(players.slice(0,4)),seedingRating:rosterRating(players),players:[...players],lineup:[...players],traits:{...assigned},profiles:structuredClone(attributes),forms:Object.fromEntries(players.map(id=>[id,attributes[id].form])),streaks:Object.fromEntries(players.map(id=>[id,0])),loads:Object.fromEntries(players.map(id=>[id,0])),mp:0,bp:0,w:0,d:0,l:0,history:[]});
+import { ROUND_COUNT } from './engine-rules.js';
+import { random } from './engine-random.js';
+import { OPPONENTS, playerById, average, sortBoards, rosterRating } from './engine-catalogue.js';
+import { rollTraits, validTraits } from './traits.js';
+import {
+  rollProfiles,
+  validProfiles,
+  profileFatigue,
+  performanceSwing,
+  performanceSeed,
+  FORM_ELO,
+  nextForm,
+  nextFatigue,
+  restedForm,
+} from './player-profile.js';
+import { roundFixtures } from './engine-fixtures.js';
+import { resolveBoard } from './engine-match.js';
+import { planLineup } from './engine-planning.js';
+export function startTournament(
+  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null) {
+  if (
+    squad.length !== 5 || squad.some(id => !playerById(id)) ||
+    new Set(squad.map(id => playerById(id).personId)).size !== 5)
+    throw new Error('Complete a valid five-player squad first.');
+  const rng = random(seed ^ 0x54524149), lineup = sortBoards(squad);
+  const ownTraits = traits === null ? rollTraits(lineup.map(playerById), rng) : traits;
+  if (!validTraits(lineup, ownTraits, playerById)) throw new Error('Invalid player traits.');
+  const ownProfiles =
+    profiles === null ? rollProfiles(lineup.map(playerById), random(seed ^ 0x50524F46)) : profiles;
+  if (!validProfiles(lineup, ownProfiles, playerById)) throw new Error('Invalid player profiles.');
+  const make = (id, name, flag, players, assigned, attributes) => ({
+    id,
+    name,
+    flag,
+    rating: average(players.slice(0, 4)),
+    seedingRating: rosterRating(players),
+    players: [...players],
+    lineup: [...players],
+    traits: {...assigned},
+    profiles: structuredClone(attributes),
+    forms: Object.fromEntries(players.map(id => [id, attributes[id].form])),
+    streaks: Object.fromEntries(players.map(id => [id, 0])),
+    loads: Object.fromEntries(players.map(id => [id, 0])),
+    mp: 0,
+    bp: 0,
+    w: 0,
+    d: 0,
+    l: 0,
+    history: []
+  });
   // Use a separate stream for opponents so their rolls never depend on how the
   // caller supplied the user's traits or on later reserve decisions.
-  const opponentRng=random(seed^0x41495452),profileRng=random(seed^0x41495052);
-  return {seed,round:0,squad:lineup,streaks:Object.fromEntries(squad.map(id=>[id,0])),loads:Object.fromEntries(squad.map(id=>[id,0])),teams:[make('YOU',teamName,'✦',lineup,ownTraits,ownProfiles),...OPPONENTS.map(o=>make(o.id,o.name,o.flag,o.players,rollTraits(o.players.map(playerById),opponentRng),rollProfiles(o.players.map(playerById),profileRng)))],rounds:[]};
+  const opponentRng = random(seed ^ 0x41495452), profileRng = random(seed ^ 0x41495052);
+  return {
+    seed,
+    round: 0,
+    squad: lineup,
+    streaks: Object.fromEntries(squad.map(id => [id, 0])),
+    loads: Object.fromEntries(squad.map(id => [id, 0])),
+    teams: [
+      make('YOU', teamName, '✦', lineup, ownTraits, ownProfiles),
+      ...OPPONENTS.map(
+        o => make(
+          o.id, o.name, o.flag, o.players, rollTraits(o.players.map(playerById), opponentRng),
+          rollProfiles(o.players.map(playerById), profileRng)))
+    ],
+    rounds: []
+  };
 }
-function projectedLineups(t){
-  return new Map(t.teams.map(team=>[team.id,planLineup(team,1)]));
+function projectedLineups(t) {
+  return new Map(t.teams.map(team => [team.id, planLineup(team, 1)]));
 }
 function prepareRound(tournament) {
-  const t=structuredClone(tournament),projections=projectedLineups(t),fixtures=roundFixtures(t);
-  for(const team of t.teams){
-    if(team.id==='YOU'){team.lineup=[...t.squad];team.streaks={...t.streaks};team.loads={...t.loads};}
-    else {
-      const fixture=fixtures.find(m=>m.a===team.id||m.b===team.id),side=fixture.a===team.id?'a':'b';
-      const other=t.teams.find(other=>other.id===(side==='a'?fixture.b:fixture.a));
-      team.lineup=planLineup(team,ROUND_COUNT-t.round,{opponent:{...other,lineup:projections.get(other.id)},boards:fixture.boards,side});
+  const t = structuredClone(tournament), projections = projectedLineups(t),
+        fixtures = roundFixtures(t);
+  for (const team of t.teams) {
+    if (team.id === 'YOU') {
+      team.lineup = [...t.squad];
+      team.streaks = {...t.streaks};
+      team.loads = {...t.loads};
+    } else {
+      const fixture = fixtures.find(m => m.a === team.id || m.b === team.id),
+            side = fixture.a === team.id ? 'a' : 'b';
+      const other = t.teams.find(other => other.id === (side === 'a' ? fixture.b : fixture.a));
+      team.lineup = planLineup(
+        team, ROUND_COUNT - t.round,
+        {opponent: {...other, lineup: projections.get(other.id)}, boards: fixture.boards, side});
     }
-    team.rating=average(team.lineup.slice(0,4));
+    team.rating = average(team.lineup.slice(0, 4));
   }
   return t;
 }
-export const previewTeams = tournament=>tournament.round>=ROUND_COUNT?structuredClone(tournament.teams):prepareRound(tournament).teams;
-export function recommendedLineup(tournament){
-  const own=tournament.teams.find(team=>team.id==='YOU');
-  if(tournament.round>=ROUND_COUNT)return [...tournament.squad];
-  const prepared=prepareRound(tournament),fixture=roundFixtures(tournament).find(m=>m.a==='YOU'||m.b==='YOU'),side=fixture.a==='YOU'?'a':'b';
-  const opponent=prepared.teams.find(team=>team.id===(side==='a'?fixture.b:fixture.a));
-  return planLineup(own,ROUND_COUNT-tournament.round,{opponent,boards:fixture.boards,side},tournament.squad);
+export const previewTeams = tournament => tournament.round >= ROUND_COUNT ?
+  structuredClone(tournament.teams) :
+  prepareRound(tournament).teams;
+export function recommendedLineup(tournament) {
+  const own = tournament.teams.find(team => team.id === 'YOU');
+  if (tournament.round >= ROUND_COUNT) return [...tournament.squad];
+  const prepared = prepareRound(tournament),
+        fixture = roundFixtures(tournament).find(m => m.a === 'YOU' || m.b === 'YOU'),
+        side = fixture.a === 'YOU' ? 'a' : 'b';
+  const opponent = prepared.teams.find(team => team.id === (side === 'a' ? fixture.b : fixture.a));
+  return planLineup(
+    own, ROUND_COUNT - tournament.round, {opponent, boards: fixture.boards, side},
+    tournament.squad);
 }
 export function applyRecommendedLineup(tournament) {
-  if(tournament.round>=ROUND_COUNT)return tournament;
-  return withUserLineup(tournament,recommendedLineup(tournament));
+  if (tournament.round >= ROUND_COUNT) return tournament;
+  return withUserLineup(tournament, recommendedLineup(tournament));
 }
 function upcomingMatches(t) {
-  return roundFixtures(t).map(({a:aid,b:bid,boards:setup})=>{
-    const a=t.teams.find(x=>x.id===aid),b=t.teams.find(x=>x.id===bid);
-    const boards=Array.from({length:4},(_,i)=>{
-      const {context,white}=setup[i];
-      const player=(team)=>{
-        const p=playerById(team.lineup[i]),trait=team.traits[p.id],profile=team.profiles[p.id],form=team.forms[p.id],streak=team.streaks[p.id],fatigueLoad=team.loads[p.id];
-        const fatigue=profileFatigue(trait,fatigueLoad),performance=performanceSwing(profile.consistency,random(performanceSeed(t.seed,t.round,team.id,p.id)));
-        return {...p,...profile,form,streak,fatigueLoad,baseRating:p.rating,trait,fatigue,performance,formBonus:form*FORM_ELO,rating:p.rating-fatigue+form*FORM_ELO+performance};
+  return roundFixtures(t).map(({a: aid, b: bid, boards: setup}) => {
+    const a = t.teams.find(x => x.id === aid), b = t.teams.find(x => x.id === bid);
+    const boards = Array.from({length: 4}, (_, i) => {
+      const {context, white} = setup[i];
+      const player = (team) => {
+        const p = playerById(team.lineup[i]), trait = team.traits[p.id],
+              profile = team.profiles[p.id], form = team.forms[p.id], streak = team.streaks[p.id],
+              fatigueLoad = team.loads[p.id];
+        const fatigue = profileFatigue(trait, fatigueLoad),
+              performance = performanceSwing(
+                profile.consistency, random(performanceSeed(t.seed, t.round, team.id, p.id)));
+        return {
+          ...p,
+          ...profile,
+          form,
+          streak,
+          fatigueLoad,
+          baseRating: p.rating,
+          trait,
+          fatigue,
+          performance,
+          formBonus: form * FORM_ELO,
+          rating: p.rating - fatigue + form * FORM_ELO + performance
+        };
       };
-      return resolveBoard(player(a),player(b),context,white);
+      return resolveBoard(player(a), player(b), context, white);
     });
-    return {a:aid,b:bid,boards};
+    return {a: aid, b: bid, boards};
   });
 }
 // Pure forecast: repeated previews and reloads cannot reroll abilities or games.
 export function previewRound(tournament) {
-  if(tournament.round>=ROUND_COUNT)return null;
-  return upcomingMatches(prepareRound(tournament)).find(m=>m.a==='YOU'||m.b==='YOU');
+  if (tournament.round >= ROUND_COUNT) return null;
+  return upcomingMatches(prepareRound(tournament)).find(m => m.a === 'YOU' || m.b === 'YOU');
 }
 export function simulateRound(tournament) {
-  if(tournament.round>=ROUND_COUNT) return tournament;
-  const t=prepareRound(tournament),matches=[];
-  for(const match of upcomingMatches(t)) {
-    const {a:aid,b:bid,boards}=match,a=t.teams.find(x=>x.id===aid),b=t.teams.find(x=>x.id===bid);
-    for(const [i,board] of boards.entries()){
-      const p=board.probabilities,roll=random(performanceSeed(t.seed,t.round,[aid,bid].sort().join('|'),`result:${i}`))();board.score=roll<p.win?1:roll<p.win+p.draw?0.5:0;
-      board.a.afterForm=nextForm(board.a.form,board.score,p.win+p.draw/2);
-      board.b.afterForm=nextForm(board.b.form,1-board.score,p.loss+p.draw/2);
-      for(const player of [board.a,board.b])player.afterFatigue=nextFatigue(player.fatigueLoad,true,player);
-      a.forms[board.a.id]=board.a.afterForm;b.forms[board.b.id]=board.b.afterForm;
+  if (tournament.round >= ROUND_COUNT) return tournament;
+  const t = prepareRound(tournament), matches = [];
+  for (const match of upcomingMatches(t)) {
+    const {a: aid, b: bid, boards} = match, a = t.teams.find(x => x.id === aid),
+                           b = t.teams.find(x => x.id === bid);
+    for (const [i, board] of boards.entries()) {
+      const p = board.probabilities,
+            roll = random(
+              performanceSeed(t.seed, t.round, [aid, bid].sort().join('|'), `result:${i}`))();
+      board.score = roll < p.win ? 1 : roll < p.win + p.draw ? 0.5 : 0;
+      board.a.afterForm = nextForm(board.a.form, board.score, p.win + p.draw / 2);
+      board.b.afterForm = nextForm(board.b.form, 1 - board.score, p.loss + p.draw / 2);
+      for (const player of [board.a, board.b])
+        player.afterFatigue = nextFatigue(player.fatigueLoad, true, player);
+      a.forms[board.a.id] = board.a.afterForm;
+      b.forms[board.b.id] = board.b.afterForm;
     }
-    const points=boards.reduce((n,board)=>n+board.score,0);
-    const apply=(team,other,pts)=>{team.bp+=pts;team.mp+=pts>2?2:pts===2?1:0;team[pts>2?'w':pts===2?'d':'l']++;team.history.push({opponent:other.id,points:pts});};
-    apply(a,b,points);apply(b,a,4-points);matches.push({a:aid,b:bid,points,boards});
+    const points = boards.reduce((n, board) => n + board.score, 0);
+    const apply = (team, other, pts) => {
+      team.bp += pts;
+      team.mp += pts > 2 ? 2 : pts === 2 ? 1 : 0;
+      team[pts > 2 ? 'w' : pts === 2 ? 'd' : 'l']++;
+      team.history.push({opponent: other.id, points: pts});
+    };
+    apply(a, b, points);
+    apply(b, a, 4 - points);
+    matches.push({a: aid, b: bid, points, boards});
   }
-  for(const team of t.teams)for(const id of team.players){
-    const playing=team.lineup.slice(0,4).includes(id);
-    team.streaks[id]=playing?team.streaks[id]+1:0;
-    team.loads[id]=nextFatigue(team.loads[id],playing,team.profiles[id]);
-    if(!playing)team.forms[id]=restedForm(team.forms[id]);
-  }
-  t.streaks={...t.teams.find(team=>team.id==='YOU').streaks};
-  t.loads={...t.teams.find(team=>team.id==='YOU').loads};
-  t.round++; t.rounds.push(matches);return t;
+  for (const team of t.teams)
+    for (const id of team.players) {
+      const playing = team.lineup.slice(0, 4).includes(id);
+      team.streaks[id] = playing ? team.streaks[id] + 1 : 0;
+      team.loads[id] = nextFatigue(team.loads[id], playing, team.profiles[id]);
+      if (!playing) team.forms[id] = restedForm(team.forms[id]);
+    }
+  t.streaks = {...t.teams.find(team => team.id === 'YOU').streaks};
+  t.loads = {...t.teams.find(team => team.id === 'YOU').loads};
+  t.round++;
+  t.rounds.push(matches);
+  return t;
 }
-function withUserLineup(tournament,lineup){
-  const t=structuredClone(tournament),own=t.teams.find(team=>team.id==='YOU');
-  t.squad=[...lineup];own.lineup=[...lineup];own.rating=average(lineup.slice(0,4));return t;
+function withUserLineup(tournament, lineup) {
+  const t = structuredClone(tournament), own = t.teams.find(team => team.id === 'YOU');
+  t.squad = [...lineup];
+  own.lineup = [...lineup];
+  own.rating = average(lineup.slice(0, 4));
+  return t;
 }
-export function setBoardOrder(tournament,order){
-  if(tournament.round>=ROUND_COUNT||!Array.isArray(order)||order.length!==4||new Set(order).size!==4||order.some(id=>!tournament.squad.slice(0,4).includes(id))||order.every((id,i)=>id===tournament.squad[i]))return tournament;
-  return withUserLineup(tournament,[...order,tournament.squad[4]]);
+export function setBoardOrder(tournament, order) {
+  if (
+    tournament.round >= ROUND_COUNT || !Array.isArray(order) || order.length !== 4 ||
+    new Set(order).size !== 4 || order.some(id => !tournament.squad.slice(0, 4).includes(id)) ||
+    order.every((id, i) => id === tournament.squad[i]))
+    return tournament;
+  return withUserLineup(tournament, [...order, tournament.squad[4]]);
 }
-export function rotateReserve(tournament,boardIndex) {
-  if(!Number.isInteger(boardIndex)||boardIndex<0||boardIndex>3||tournament.round>=11) return tournament;
-  const lineup=[...tournament.squad];
-  [lineup[boardIndex],lineup[4]]=[lineup[4],lineup[boardIndex]];
-  return withUserLineup(tournament,lineup);
+export function rotateReserve(tournament, boardIndex) {
+  if (!Number.isInteger(boardIndex) || boardIndex < 0 || boardIndex > 3 || tournament.round >= 11)
+    return tournament;
+  const lineup = [...tournament.squad];
+  [lineup[boardIndex], lineup[4]] = [lineup[4], lineup[boardIndex]];
+  return withUserLineup(tournament, lineup);
 }
