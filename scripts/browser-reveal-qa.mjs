@@ -121,7 +121,7 @@ try {
   assert.equal(await page.locator('.board-result').count(), 4);
   assert.equal(await page.evaluate(() => localStorage.getItem('11-0-0:save:v4')), secondSaved);
   // Match preparation offers the same choice. Reloading mid-reveal opens its report.
-  await page.getByRole('button', {name: 'Match sheet', exact: true}).click();
+  await page.getByRole('button', {name: 'Match sheet'}).click();
   await page.locator('[data-action="plan-reveal"]').click();
   await page.locator('.match-reveal').waitFor();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament.round === 3);
