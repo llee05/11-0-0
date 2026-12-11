@@ -32,7 +32,12 @@ function markupReceiver() {
 
 export async function captureCharacterization() {
   const observed = {};
-  const record = (name, value) => {observed[name] = digest(value);};
+  // Math powers can differ in their last bits across supported V8 versions.
+  // Normalize only characterization observations, never simulation arithmetic
+  // or the exact digests used by the balance-audit contract.
+  const normalize = value => JSON.parse(JSON.stringify(value, (_key, item) =>
+    typeof item === 'number' && !Number.isInteger(item) ? Number(item.toPrecision(12)) : item));
+  const record = (name, value) => {observed[name] = digest(normalize(value));};
   const db = openDatabase(':memory:');
   let catalogue;
   try {catalogue = await readCatalogue(db);} finally {db.close();}
@@ -148,7 +153,8 @@ export async function captureCharacterization() {
     ui.state = save();
     ui.view = 'matches';
     record('results markup', renderTournament());
-    const run = snapshotRun(ui.state, '2026-10-30T00:00:00.000Z');
+    // Report IDs hash probabilities too; stabilize this markup fixture's input.
+    const run = snapshotRun(normalize(ui.state), '2026-10-30T00:00:00.000Z');
     ui.bestRuns = [run];
     for (const view of ['matches', 'story', 'standings', 'squad']) {
       ui.runView = view;
