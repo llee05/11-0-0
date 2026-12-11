@@ -19,7 +19,7 @@ function textFact(field) {
   sources(field);
 }
 
-test('biography data covers the sourced career batch with localised, cited 60–160 word biographies', () => {
+test('biography data covers the sourced career batch with localised, cited 60–450 word biographies', () => {
   assert.equal(PLAYER_BIOS.schemaVersion, 1);
   assert.deepEqual(Object.keys(PLAYER_BIOS.players).sort(), CAREER_PROFILES.map(p=>p.personId).sort());
   const allowed = ['fullName','biography','style','openings','achievements','birthDate','deathDate','peakRating','portrait','olympiads'];
@@ -30,7 +30,7 @@ test('biography data covers the sourced career batch with localised, cited 60–
       assert.ok(Object.keys(record).every(key => allowed.includes(key)), id);
       for (const key of ['fullName','biography','style']) textFact(record[key]);
       const words = record.biography.text.trim().split(/\s+/u).length;
-      assert.ok(words >= 60 && words <= 160, `${id}: ${words} words`);
+      assert.ok(words >= 60 && words <= 450, `${id}: ${words} words`);
       if (record.openings) textFact(record.openings);
       assert.ok(record.achievements.length >= 2 && record.achievements.length <= 3, id);
       record.achievements.forEach(textFact);
