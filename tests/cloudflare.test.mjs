@@ -10,7 +10,7 @@ import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
 
 const root=new URL('../',import.meta.url),output=new URL('release/cloudflare/',root);
-const assets=['app.js','content.js','player-biography.js','player-bios-data.js',
+const assets=['app.js','content.js','match-reveal.js','app-reveal.js','player-biography.js','player-bios-data.js',
   ...Object.values(PLAYER_BIOS.players).flatMap(p=>p.en.portrait ? [p.en.portrait.path] : []),
   'app-state.js','app-theme.js','app-storage.js','app-offline.js','app-ui.js','app-draft.js',
   'app-markup.js','app-player-explorer.js','app-guides.js','app-reports.js','app-run-history.js','app-tournament.js','app-catalogue.js','app-planning.js','app-actions.js','app-events.js',

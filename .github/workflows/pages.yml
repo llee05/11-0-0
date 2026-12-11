@@ -57,12 +57,14 @@ jobs:
           timeout 30 bash -c 'until curl -s http://127.0.0.1:4173/api/catalog >/dev/null; do sleep 0.2; done'
           node scripts/browser-qa.mjs
           node scripts/browser-improvements-qa.mjs
+          node scripts/browser-reveal-qa.mjs
           node scripts/browser-offline-qa.mjs
           kill $SERVER_PID
           PORT=4174 PAGES_BASE_PATH=/11-0-0/ node scripts/preview-pages.mjs &
           PREVIEW_PID=$!
           timeout 30 bash -c 'until curl -s http://127.0.0.1:4174/11-0-0/ >/dev/null; do sleep 0.2; done'
           QA_URL=http://localhost:4174/11-0-0/ node scripts/browser-pages-qa.mjs
+          QA_URL=http://localhost:4174/11-0-0/ QA_REVEAL_OFFLINE=1 node scripts/browser-reveal-qa.mjs
           kill $PREVIEW_PID
 
   hosted-build:

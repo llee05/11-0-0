@@ -111,7 +111,7 @@ export function matchPreparation(focusBoard = null, message = '') {
       } ${copy.planning.change}</small></div>` +
       `<button class="primary-button" data-action="plan-play">Play round ${
         t.round + 1
-      } →</button></div>
+      } →</button><button class="secondary-button" data-action="plan-reveal">${copy.reveal.choice}</button></div>
     <div class="preparation-reserve">` +
       `<label class="input-label" for="rest-player">REST THIS ROUND</label><select id="rest-player">${
         own.players

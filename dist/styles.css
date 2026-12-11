@@ -441,6 +441,27 @@ dialog.history-dialog{width:min(900px,calc(100% - 32px))}.run-detail>.text-butto
   .tournament-stats>div{padding-inline:14px}.tournament-stats strong{font-size:28px}.tournament-stats>div>small{font-size:6px}.round-tabs{gap:3px;padding-inline:8px}.round-tabs button{font-size:9px}.match-score>div>strong{font-size:16px}.match-score>strong{font-size:29px}.board-result{padding-inline:11px;column-gap:7px;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.board-result .trait-badge,.board-result .style-chip,.board-result .form-chip,.board-result .profile-levels{font-size:8px}.board-result small{font-size:8px}.board-score{font-size:11px}.board-breakdown summary{font-size:9px}.standings-row.full,.standings-table:has(.full) .table-head{gap:5px;padding-inline:11px;grid-template-columns:16px minmax(0,1fr) 20px 25px 30px}.standings-row>strong{font-size:10px}
   .archive-grid,.forecast-pair{grid-template-columns:1fr}.source-roster>div{flex-direction:column;gap:8px}.source-roster strong small{display:inline;text-align:left}.source-roster strong{font-size:17px}
 }
+.reveal-wrap{padding-block:32px;max-width:1000px}
+.match-reveal h1{font:500 28px/1.2 var(--serif);margin:0}
+.reveal-matchup{display:flex;justify-content:center;align-items:center;gap:16px;padding:24px 20px 0;text-align:center;overflow-wrap:anywhere}
+.reveal-matchup strong{min-width:0;font:500 24px/1.3 var(--serif)}
+.reveal-score{font:700 42px/1.2 var(--display);text-align:center;margin:18px 0 8px;font-variant-numeric:tabular-nums}
+.reveal-progress{text-align:center;color:var(--muted);margin:0}
+.reveal-commentary{min-height:4.5em;padding:16px 24px;margin:12px 0 0;border-block:1px solid var(--line);line-height:1.5;background:var(--surface-inset)}
+.reveal-controls{display:flex;gap:10px;flex-wrap:wrap;padding:20px 24px 8px}
+.reveal-controls button{width:auto;margin:0;min-height:44px;flex:1 1 160px}
+.match-reveal>.planning-note{padding:0 24px}
+.reveal-boards{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--ink)}
+.reveal-boards li{display:grid;grid-template-columns:65px minmax(0,1fr) 80px minmax(0,1fr);gap:14px;align-items:center;padding:22px;border-bottom:1px solid var(--line)}
+.reveal-boards li>div{min-width:0;overflow-wrap:anywhere}.reveal-boards strong{font:500 23px/1.3 var(--serif)}
+.reveal-boards small{display:block;color:var(--muted);margin-top:6px}.reveal-board-number{color:var(--muted)}
+.reveal-boards .board-score{font-size:17px;text-align:center;white-space:nowrap}.reveal-boards li.revealed{background:var(--surface-inset)}
+@media(max-width:600px){
+  .reveal-wrap{padding-block:16px}.reveal-controls{padding:16px 12px 8px}.reveal-controls button{flex-basis:40%;font-size:14px;padding:12px 8px}
+  .reveal-commentary{padding:14px;min-height:7.5em}.reveal-matchup{gap:10px;padding-inline:12px}.reveal-matchup strong{font-size:22px}
+  .reveal-boards li{grid-template-columns:minmax(0,1fr) auto;padding:16px 14px;gap:12px}.reveal-boards li>div{grid-column:1/-1}
+  .reveal-boards .board-score{grid-column:2;grid-row:1}.reveal-boards strong{font-size:24px}.match-reveal>.planning-note{padding-inline:14px}
+}
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:600px){
   .header-inner nav{gap:12px}.header-inner{gap:12px}.header-inner .brand-mark{display:none}
@@ -668,6 +689,8 @@ dialog .match-score>div>strong{font-size:24px}
 
 /* Keep the registration controls close to the offer and every focus target in view. */
 .preparation-summary{position:static}
+.preparation-summary>.secondary-button{width:auto;min-height:44px;margin:0}
+@media(max-width:650px){.preparation-summary{flex-wrap:wrap}.preparation-summary>div{flex-basis:100%}.preparation-summary>.primary-button,.preparation-summary>.secondary-button{flex:1;max-width:none;font-size:15px}}
 .hero-copy{padding-top:8px;padding-bottom:18px}
 .game-toolbar{margin-top:16px;margin-bottom:20px}
 .draft-layout+.rating-notice{margin-top:24px}

@@ -26,7 +26,11 @@ try{
   await page.getByRole('button',{name:'Enter the Olympiad'}).click();await page.getByRole('button',{name:'Match sheet'}).click();
   assert.equal(await page.locator('.match-forecast article').count(),4);
   await page.getByLabel('Board 1',{exact:true}).selectOption(await page.getByLabel('Board 2',{exact:true}).inputValue());
-  await page.locator('#dialog [data-action="plan-play"]').click();
+  await page.locator('#dialog [data-action="plan-reveal"]').click();
+  await page.locator('.match-reveal').waitFor();
+  await page.getByRole('button',{name:'Skip to end'}).click();
+  assert.equal(await page.locator('.reveal-boards .revealed').count(),4);
+  await page.getByRole('button',{name:'View match report'}).click();
   await page.getByRole('button',{name:'Play round 2'}).waitFor();await page.getByRole('button',{name:'Auto-rotate & finish'}).click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();assert.equal(await page.locator('.player-scoreboard tbody tr').count(),5);
   await page.getByRole('button',{name:'Full standings',exact:true}).click();assert.equal(await page.locator('.crosstable tbody tr').count(),50);
