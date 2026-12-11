@@ -108,7 +108,7 @@ These are **best observed editions**, not complete career peaks: two-year sampli
 
 `data/identity-links.json` documents verified ID changes and name-qualified exceptions. It prevents duplicate transferred players without merging namesakes, including the two Andrei Sokolovs, or reused historical IDs (Oll/Ladva and Braga/Codenotti). The original source IDs remain in the observation files. Identity-link changes advance the catalogue release automatically; bump the policy marker in `CATALOGUE_FORMAT` after changing selection rules. Existing incompatible browser saves are backed up before a new draft starts.
 
-`server/catalog.mjs` builds an atomic catalogue release from the source files. SQLite and D1 use the same six-table schema: sources, periods, country snapshots, people, player editions and metadata. Imports are separate from schema-only migrations. A changed release replaces stale rosters atomically; browser saves carry the release ID to reject incompatible data safely.
+`server/catalog-seed.mjs` assembles catalogue rows from the source files; `server/catalog.mjs` supplies atomic SQL replacement and catalogue queries. SQLite and D1 use the same six-table schema: sources, periods, country snapshots, people, player editions and metadata. Imports are separate from schema-only migrations. A changed release replaces stale rosters atomically; browser saves carry the release ID to reject incompatible data safely.
 
 ## Architecture
 
@@ -133,7 +133,7 @@ The interface is a player's scorebook: warm paper, blue-black ink, a cloth bindi
 | `dist/browser-saves.js`, `dist/portable-save.js` | Serialized save coordination and validated portable game/report backups. |
 | `dist/sw.js`, `scripts/browser-assets.mjs`, `scripts/offline-worker.mjs` | Opt-in, hash-verified offline release cohorts shared by every hosting target. |
 | `dist/run-history.js` | Independent completed-run reports, top-three ranking, deduplication and history validation; no browser storage access. |
-| `server/catalog.mjs`, `server/all-time.mjs` | Shared source selection, identity crosswalks, atomic import/query logic and ranked all-time A/B rosters for SQLite/D1. |
+| `server/catalog-seed.mjs`, `server/catalog.mjs`, `server/all-time.mjs` | Pure source selection and identity crosswalks, shared atomic SQL import/query logic, and ranked all-time A/B rosters. `catalog.mjs` preserves the shared SQLite/D1 API. Node-only `catalog-source.mjs` shares source loading and release hashing between SQLite and the hosted seed build. |
 | `server/sqlite.mjs`, `scripts/serve.mjs` | Local persistent database, migrations, seeding, read-only catalogue API and static assets. |
 | `data/`, `scripts/ratings/` | Checked-in observations, source checksums, federation metadata and reproducible importers. |
 | `backend/` | Isolated Sites Vinext/D1 adapter using the supplied Sites build integration. Existing browser modules stay framework independent. |

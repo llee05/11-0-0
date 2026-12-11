@@ -28,7 +28,7 @@ Follow [WRITING_STYLE.md](WRITING_STYLE.md) for all player-facing text.
 | `dist/styles.css` | Scorebook paper/ink identity, plain numerical reports and graph-paper standings, responsive presentation, interaction states and reduced-motion behavior. |
 | `dist/*.svg`, `dist/fonts/` | Local artwork and fonts, including font licenses. |
 | `scripts/serve.mjs`, `server/sqlite.mjs` | Local static server and read-only `/api/catalog` backed by persistent SQLite, schema migrations and source imports. Bound to `127.0.0.1:4173`; configure `PORT` and `DATABASE_PATH`. |
-| `server/catalog.mjs`, `server/all-time.mjs`, `server/legends.mjs`, `data/` | Shared SQLite/D1 catalogue queries and atomic imports, source-rating selection, source observations, checksums, identity crosswalks, federation metadata and all-time A/B roster selection. |
+| `server/catalog.mjs`, `server/catalog-seed.mjs`, `server/catalog-source.mjs`, `server/all-time.mjs`, `server/legends.mjs`, `data/` | Shared SQLite/D1 catalogue queries and atomic imports; pure seed assembly and identity resolution; Node-only source loading/release hashing; source observations, checksums, federation metadata and all-time A/B roster selection. |
 | `backend/` | Isolated Sites Vinext/D1 API adapter and maintained Sites build integration; dependencies installed here. |
 | `backend/db/schema.ts`, `drizzle/` | Drizzle schema, generated schema-only SQL migrations, snapshots and journal. |
 | `scripts/ratings/`, `scripts/import-ratings.mjs` | Reproducible, checksum-verified source extraction. |
