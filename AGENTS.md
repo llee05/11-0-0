@@ -15,7 +15,7 @@ Follow [WRITING_STYLE.md](WRITING_STYLE.md) for all player-facing text.
 | `dist/index.html` | Page shell, metadata, navigation, main rendering target, shared dialog and toast container; loads `app.js` as an ES module. |
 | `dist/app.js`, `dist/app-*.js` | Thin entry point plus focused UI modules: shared state/theme/markup, draft and tournament views, catalogue dialogs, match planning, browser storage/offline controls, actions and events. |
 | `dist/engine.js`, `dist/engine-*.js` | Stable public API and Quick Sim orchestration over focused catalogue, rules, random, draft, board arithmetic, planning, fixture, tournament and save-validation modules. Independent of DOM, storage and SQL APIs. |
-| `dist/traits.js`, `data/traits.md` | Sourced career-inspired profiles, random trait rolls and pure matchup effects. Numerical modifiers are fictional game rules, separate from source ratings. |
+| `dist/trait-data.js`, `dist/traits.js`, `data/traits.md` | Sourced trait definitions and career records, with random trait rolls and pure matchup effects in `traits.js`. Numerical modifiers are fictional game rules, separate from source ratings. |
 | `dist/tournament-rules.js` | Shared 50-team field size used by catalogue selection and simulation. |
 | `dist/rating-rules.js` | Shared era-balanced rank mapping, ±150 cap, rules identity and disclaimer. Source observations stay immutable. |
 | `dist/player-profile.js` | Pure style, stamina, form and consistency rules and game presets shared by all teams. |
@@ -79,7 +79,7 @@ Follow [WRITING_STYLE.md](WRITING_STYLE.md) for all player-facing text.
 
 ## Implementation guidance
 
-- Keep Quick Sim orchestration in `engine.js`, tournament orchestration in `engine-tournament.js`, pure trait definitions/effects in `traits.js`, browser APIs in the `app-*.js` UI modules, and database access in `server/` or the hosted API adapter.
+- Keep Quick Sim orchestration in `engine.js`, tournament orchestration in `engine-tournament.js`, trait definitions in `trait-data.js` and pure effects in `traits.js`, browser APIs in the `app-*.js` UI modules, and database access in `server/` or the hosted API adapter.
 - SQLite and D1 share the generated schema and atomic seed logic. Keep migrations schema-only, immutable after application, and separate from data imports. Do not create migration-owned tables in request handlers.
 - Keep local and hosted catalogue shapes consistent. Source updates must replace stale rankings atomically and advance the catalogue release. Identity crosswalks are source-name-qualified, preserve namesakes/reused IDs, and are included in the release fingerprint. Bump the selection-policy marker when changing field-generation rules.
 - After schema changes, run `npm run db:generate` and commit the SQL, Drizzle snapshot and journal together.

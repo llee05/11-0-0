@@ -124,7 +124,7 @@ The interface is a player's scorebook: warm paper, blue-black ink, a cloth bindi
 | `dist/app-storage.js`, `dist/app-offline.js` | Browser saves, best-run persistence, portable backup controls and opt-in offline preparation. |
 | `dist/app-actions.js`, `dist/app-events.js` | Draft/tournament actions, clipboard sharing and delegated browser events. |
 | `dist/engine.js` | Stable public game API and Quick Sim orchestration. Internal `engine-*.js` modules separate catalogue indexes, rules identity, random streams, drafting, board arithmetic, reserve planning, fixtures, tournament actions and save validation; independent of DOM and database APIs. |
-| `dist/traits.js`, `data/traits.md` | Career-inspired career profiles, source citations, random trait assignment and pure matchup effects; numerical effects are fictional game rules. |
+| `dist/trait-data.js`, `dist/traits.js`, `data/traits.md` | Sourced trait definitions and career records are separate from random assignment, context validation and pure matchup effects. `traits.js` retains the public exports; numerical effects are fictional game rules. |
 | `dist/player-profile.js` | Style presets, stamina, form and consistency rules; pure game mechanics shared by user and opponent teams. |
 | `dist/tournament-rules.js` | Shared 50-team field size used by catalogue selection and simulation. |
 | `dist/rating-rules.js` | Shared pure rank mapping, cap, rating rules version and disclaimer. |
