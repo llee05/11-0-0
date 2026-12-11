@@ -120,7 +120,7 @@ The interface is a player's scorebook: warm paper, blue-black ink, a cloth bindi
 | `dist/app.js` | Thin entry point: connects theme controls, loads the catalogue, restores browser state, registers events and renders. |
 | `dist/app-state.js`, `dist/app-theme.js`, `dist/app-ui.js` | Shared UI state, independent appearance preference, common markup, dialogs, notifications and the main render boundary. |
 | `dist/app-draft.js`, `dist/app-tournament.js`, `dist/app-planning.js` | Draft and squad views, tournament and archived reports, and match preparation with full forecasts. |
-| `dist/app-catalogue.js` | Consumes the HTML head's catalogue request (fetching the declared URL as a fallback); player, source, archive and guide dialogs. |
+| `dist/app-catalogue.js` | Consumes the HTML head's catalogue request (fetching the declared URL as a fallback); player edition histories, source, archive and guide dialogs. For the separate biography dialog, see [the data guide](data/README.md#player-biographies). |
 | `dist/app-storage.js`, `dist/app-offline.js` | Browser saves, best-run persistence, portable backup controls and opt-in offline preparation. |
 | `dist/app-actions.js`, `dist/app-events.js` | Draft/tournament actions, clipboard sharing and delegated browser events. |
 | `dist/engine.js` | Configurable catalogue indexes, unique-player rules, full-five offers, seeded simulation, pairings, scoring, fatigue and save validation; independent of DOM and database APIs. |
