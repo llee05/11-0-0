@@ -1,6 +1,5 @@
 // Read-only, paired experiments against complete tournaments.
 import {execFile} from 'node:child_process';
-import {createHash} from 'node:crypto';
 import {mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {availableParallelism,tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
@@ -9,12 +8,12 @@ import {parseArgs,promisify} from 'node:util';
 import {isMainThread,parentPort,Worker,workerData} from 'node:worker_threads';
 import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
+import {snapshotModules,changeScale,eloScale} from './audit-modules.mjs';
 
 const root=fileURLToPath(new URL('../',import.meta.url));
 const git=promisify(execFile);
 const mean=xs=>xs.reduce((a,b)=>a+b,0)/xs.length;
 const rounded=x=>Math.round(x*1e6)/1e6;
-const hash=text=>createHash('sha256').update(text).digest('hex');
 const quantile=(xs,p)=>[...xs].sort((a,b)=>a-b)[Math.floor((xs.length-1)*p)];
 function interval(xs){
   const average=mean(xs),variance=xs.length>1?xs.reduce((sum,x)=>sum+(x-average)**2,0)/(xs.length-1):0;
@@ -93,40 +92,20 @@ function diagnose(game,tournament,seed,cohort){
     modifierGaps:Object.fromEntries(Object.entries({era:eraGap,fatigue:fatigueGap,form:formGap,performance:performanceGap,trait:traitGap,style:styleGap}).map(([k,v])=>[k,rounded(v/count)])),
     sourceFavourites,sourceFavouriteOverturned,favouriteLosses,...(own.mp<=10&&Number(cohort)>=2800?{rounds}:{})},boards,matches};
 }
-function changeScale(source,scale){
-  if(/export const ELO_SCALE = \d+;/.test(source))return source.replace(/export const ELO_SCALE = \d+;/,`export const ELO_SCALE = ${scale};`);
-  const original='const expected=1/(1+10**(-difference/400));';
-  if(!source.includes(original))throw new Error('Cannot locate the Elo scale for this experiment.');
-  return source.replace(original,`const expected=1/(1+10**(-difference/${scale}));`);
-}
 async function buildVariants(temp,ref,names){
   const baseline=(await git('git',['rev-parse','--verify',`${ref}^{commit}`],{cwd:root})).stdout.trim();
-  const files=['engine.js','player-profile.js','traits.js'];
-  const originals=Object.fromEntries(await Promise.all(files.map(async file=>[file,(await git('git',['show',`${baseline}:dist/${file}`],{cwd:root})).stdout])));
-  const baselineRatings=originals['engine.js'].includes('./rating-rules.js')?(await git('git',['show',`${baseline}:dist/rating-rules.js`],{cwd:root})).stdout:null;
-  const baselineTournamentRules=originals['engine.js'].includes('./tournament-rules.js')?(await git('git',['show',`${baseline}:dist/tournament-rules.js`],{cwd:root})).stdout:null;
-  return names.map(name=>{
+  const readBaseline=async file=>(await git('git',['show',`${baseline}:dist/${file}`],{cwd:root})).stdout;
+  const readWorking=file=>readFileSync(join(root,'dist',file),'utf8');
+  const variants=[];
+  for(const name of names){
     const directory=join(temp,name);mkdirSync(directory);writeFileSync(join(directory,'package.json'),' {"type":"module"}\n');
-    const hashes={};
-    for(const file of files){
-      let source=name==='baseline'?originals[file]:readFileSync(join(root,'dist',file),'utf8');
-      if(file==='engine.js'&&name!=='baseline')source=changeScale(source,name==='steeper'?320:400);
-      hashes[file]=hash(source);writeFileSync(join(directory,file),source);
-    }
-    const ratingModule='./rating-rules.js';
-    if(readFileSync(join(directory,'engine.js'),'utf8').includes(ratingModule)){
-      const source=name==='baseline'?baselineRatings:readFileSync(join(root,'dist','rating-rules.js'),'utf8');
-      hashes['rating-rules.js']=hash(source);writeFileSync(join(directory,'rating-rules.js'),source);
-    }
-    const engineSource=readFileSync(join(directory,'engine.js'),'utf8');
-    if(engineSource.includes('./tournament-rules.js')){
-      const source=name==='baseline'?baselineTournamentRules:readFileSync(join(root,'dist','tournament-rules.js'),'utf8');
-      hashes['tournament-rules.js']=hash(source);writeFileSync(join(directory,'tournament-rules.js'),source);
-    }
-    const scale=engineSource.match(/export const ELO_SCALE = (\d+);/)||engineSource.match(/10\*\*\(-difference\/(\d+)\)/);
-    if(!scale)throw new Error('Cannot identify the audited Elo scale.');
-    return {name,url:pathToFileURL(join(directory,'engine.js')).href,sourceRef:name==='baseline'?baseline:'working tree',hashes,eloScale:Number(scale[1])};
-  });
+    const readSource=name==='baseline'?readBaseline:readWorking;
+    const scaleFile=readWorking('engine.js').includes('./engine-rules.js')?'engine-rules.js':'engine.js';
+    const {sources,hashes}=await snapshotModules(readSource,(file,source)=>file===scaleFile&&name!=='baseline'?changeScale(source,name==='steeper'?320:400):source);
+    for(const [file,source] of sources){mkdirSync(dirname(join(directory,file)),{recursive:true});writeFileSync(join(directory,file),source);}
+    variants.push({name,url:pathToFileURL(join(directory,'engine.js')).href,sourceRef:name==='baseline'?baseline:'working tree',hashes,eloScale:eloScale(sources)});
+  }
+  return variants;
 }
 function fixedCohorts(players,targets){
   const seen=new Set(),best=[...players].sort((a,b)=>b.rating-a.rating||b.year-a.year||a.id.localeCompare(b.id)).filter(p=>{if(seen.has(p.personId))return false;seen.add(p.personId);return true;});
