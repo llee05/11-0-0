@@ -12,6 +12,10 @@ export const copy = {
     olympiads: "Recorded earlier Olympiads", achievements: "Career achievements", source: "Source",
     legends: "Legends · no affiliation inferred", photo: "Photo:", original: "Original",
     birthSource: "Date of birth:", nameSource: "Full name:",
+    navigation: "Player record sections", sources: "Sources", keySources: "Key sources",
+    moreSources: "Additional references", careerScope: "Full career",
+    editionScope: "Source edition", editionRecord: "Edition record",
+    olympiadTab: "Olympiads", achievementsTab: "Achievements",
   },
   draft: {
     heading: "Draft your team",

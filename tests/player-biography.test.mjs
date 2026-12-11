@@ -178,3 +178,73 @@ test('dialog padding does not close it, and a removed opener is not refocused', 
   f.emit('click',{target:f.dialog,clientX:30,clientY:30}); assert.equal(f.dialog.open,true);
   f.trigger.isConnected=false;f.dialog.close();assert.deepEqual(f.focus,['close']);
 });
+
+test('record navigation connects tabs and panels and keeps the career and edition scopes explicit', () => {
+  const html = biographyMarkup(carlsen, [carlsen]);
+  const tabs = [...html.matchAll(/role="tab" id="bio-tab-([^"]+)"[^>]+aria-controls="([^"]+)"[^>]+aria-selected="(true|false)" tabindex="(-?\d+)"/g)];
+  assert.deepEqual(tabs.map(t => t[1]), ['overview', 'style', 'olympiads', 'achievements', 'sources']);
+  assert.match(html, /role="tablist" aria-label="Player record sections"/);
+  for (const [, id, panel, selected, tabIndex] of tabs) {
+    assert.equal(panel, `bio-panel-${id}`);
+    assert.equal(selected, String(id === 'overview'));
+    assert.equal(tabIndex, id === 'overview' ? '0' : '-1');
+    assert.ok(html.includes(`id="${panel}" aria-labelledby="bio-tab-${id}" tabindex="0"${id === 'overview' ? '' : ' hidden'}`));
+  }
+  assert.match(html, /Full career/);
+  assert.match(html, /Source edition · 2026-01-01/);
+  assert.match(html, /<details class="bio-more-sources">/);
+  assert.match(html, /<details class="bio-citations"><summary>Sources<\/summary>/);
+  const statsOnly = biographyMarkup({...carlsen, personId: 'unknown'}, [carlsen]);
+  assert.equal([...statsOnly.matchAll(/role="tab" /g)].length, 2);
+  assert.match(statsOnly, /Edition record/);
+  assert.doesNotMatch(statsOnly, /Full career/);
+});
+
+test('narratives preserve paragraph boundaries and escape each paragraph', () => {
+  const record = PLAYER_BIOS.players[carlsen.personId].en;
+  const original = record.biography.text;
+  try {
+    record.biography.text = 'First <paragraph>.\n\nSecond & final paragraph.';
+    const html = biographyMarkup(carlsen);
+    assert.match(html, /<p>First &lt;paragraph&gt;\.<\/p><p>Second &amp; final paragraph\.<\/p>/);
+  } finally { record.biography.text = original; }
+});
+
+function navigationFixture(horizontal = false) {
+  const handlers = new Map(), panels = new Map();
+  const list = {scrollWidth: 600, clientWidth: 300, offsetLeft: 0, scrollLeft: 0,
+    orientation: horizontal ? 'horizontal' : 'vertical', getAttribute() {return this.orientation;}};
+  const tabs = ['overview', 'style', 'sources'].map((id, i) => {
+    panels.set(`#bio-panel-${id}`, {hidden: i !== 0});
+    return {id, selected: i === 0, tabIndex: i === 0 ? 0 : -1, offsetLeft: i * 120, parentElement: list,
+      closest: selector => selector === '[data-bio-tab]' ? tabs[i] : null,
+      getAttribute: () => `bio-panel-${id}`, setAttribute(name, value) {this.selected = value === 'true';},
+      focus() {this.focused = true;}};
+  });
+  const content = {querySelectorAll: () => tabs, querySelector: id => panels.get(id)};
+  const dialog = {addEventListener: (name, fn) => handlers.set(name, fn)};
+  biographyDialog(dialog, content, () => null, () => '');
+  const key = (index, key) => {
+    let prevented = false;
+    handlers.get('keydown')({target: tabs[index], key, preventDefault() {prevented = true;}});
+    return prevented;
+  };
+  return {tabs, panels, list, key, click: index => handlers.get('click')({target: tabs[index]})};
+}
+
+for (const horizontal of [false, true]) test(`${horizontal ? 'horizontal' : 'vertical'} tabs support arrows, wrapping, Home, End and pointer selection`, () => {
+  const f = navigationFixture(horizontal), next = horizontal ? 'ArrowRight' : 'ArrowDown';
+  assert.equal(f.key(0, next), true);
+  assert.equal(f.tabs[1].selected, true);
+  assert.equal(f.tabs[1].tabIndex, 0);
+  assert.equal(f.tabs[1].focused, true);
+  assert.equal(f.panels.get('#bio-panel-style').hidden, false);
+  assert.equal(f.panels.get('#bio-panel-overview').hidden, true);
+  f.key(1, 'End'); assert.equal(f.tabs[2].selected, true);
+  f.key(2, next); assert.equal(f.tabs[0].selected, true);
+  f.key(2, 'Home'); assert.equal(f.tabs[0].selected, true);
+  assert.equal(f.key(0, 'Tab'), false);
+  f.click(2); assert.equal(f.tabs[2].selected, true);
+  assert.equal(f.list.scrollLeft, 232);
+  assert.equal(f.tabs.filter(t => t.tabIndex === 0).length, 1);
+});

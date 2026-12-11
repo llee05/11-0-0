@@ -702,39 +702,96 @@ dialog .explorer-filters input,dialog .explorer-filters select,dialog #backup-fi
 .slot-control{font:inherit;text-align:inherit;min-height:32px;cursor:pointer}
 .entered-candidate .entry-action{opacity:.65}
 .candidate .entry-action:disabled{cursor:not-allowed}
-#player-dialog-content{position:relative}
-dialog.player-dialog{width:min(600px,calc(100% - 24px));padding:28px;overscroll-behavior:contain}
-.player-dialog .dialog-close{top:-18px;right:-18px}
-.bio-heading{display:flex;align-items:center;gap:16px;padding-right:16px}
-.bio-heading>div{min-width:0}
-.bio-heading h2{font-size:30px;line-height:1.1;margin:8px 0;overflow-wrap:anywhere}
+#player-dialog-content{position:relative;min-height:0;display:flex;flex-direction:column;overflow:hidden}
+dialog.player-dialog{width:min(85vw,1320px);max-width:calc(100% - 24px);max-height:calc(100dvh - 40px);padding:0;overflow:hidden;overscroll-behavior:contain;background:var(--paper)}
+dialog.player-dialog[open]{display:flex;flex-direction:column}
+.player-dialog .dialog-close{position:absolute;top:8px;right:8px;width:44px;height:44px;z-index:3;background:var(--paper)}
+.bio-sheet{display:flex;flex-direction:column;min-height:0;padding:32px 32px 0;overflow:hidden}
+.bio-heading{display:grid;grid-template-columns:minmax(0,1.2fr) minmax(0,1fr);align-items:center;gap:28px;padding-right:28px;flex-shrink:0}
+.bio-identity{display:flex;align-items:center;gap:20px;min-width:0}
+.bio-identity>div{min-width:0}
+.bio-heading h2{font-size:34px;line-height:1.15;margin:8px 0;overflow-wrap:anywhere}
 .bio-heading p{margin:0}
-.bio-portrait{display:block;flex:0 0 88px;width:88px;height:110px;object-fit:cover;border:1px solid var(--line)}
-.bio-portrait.player-initials{display:grid;font-size:32px}
-.bio-stats{display:grid;grid-template-columns:1fr 1fr;gap:14px;border-block:1px solid var(--line);padding:16px 0;margin:20px 0 10px}
-.bio-stats dt{font-size:12px;color:var(--muted)}
-.bio-stats dd{margin:3px 0 0;font-size:18px;font-variant-numeric:tabular-nums}
-.bio-sheet section{margin-top:18px}
-.bio-sheet h3{font-size:16px;margin:0 0 6px}
-.bio-sheet section p{margin:0}
+.bio-portrait{display:block;flex:0 0 104px;width:104px;height:130px;object-fit:cover;border:1px solid var(--line)}
+.bio-portrait.player-initials{display:grid;font-size:36px}
+.bio-stats{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px 24px;border-left:1px solid var(--line);padding:4px 0 4px 28px;margin:0}
+.bio-stats>div{min-width:0;overflow-wrap:anywhere}
+.bio-stats dt{font-size:13px;color:var(--muted);line-height:1.35}
+.bio-stats dd{margin:4px 0 0;font-size:20px;line-height:1.35;font-variant-numeric:tabular-nums}
+.bio-edition-note{padding:14px 0 18px;border-bottom:1px solid var(--line);flex-shrink:0}
+dialog .bio-note{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere}
+.bio-edition-note>summary{display:none}
+.bio-edition-note>.bio-note{font-style:italic}
+.bio-rating-note{font-size:13px;color:var(--muted);margin-top:8px}
+.bio-rating-note summary,.bio-citations summary,.bio-more-sources summary{cursor:pointer;width:fit-content;min-height:32px;align-content:center}
+.bio-layout{display:grid;grid-template-columns:190px minmax(0,1fr);gap:28px;min-height:0;padding-top:24px;overflow:hidden}
+.bio-navigation{display:flex;flex-direction:column;gap:6px;border-right:1px solid var(--line);padding:0 20px 24px 0;overflow-y:auto}
+.bio-navigation button{flex-shrink:0;text-align:left;padding:12px;min-height:48px;font-size:16px;line-height:1.35;border-left:3px solid transparent;overflow-wrap:anywhere}
+.bio-navigation button[aria-selected="true"]{background:var(--surface-inset);border-color:var(--ink);font-weight:600}
+.bio-navigation button:hover{background:var(--surface-hover)}
+.bio-panels{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-gutter:stable;padding:0 12px 28px 0}
+.bio-panel{overflow-wrap:anywhere}
+.bio-panel[hidden]{display:none}
+.bio-scope{display:block;font-size:12px;color:var(--muted);margin-bottom:6px;letter-spacing:.6px;text-transform:uppercase}
+.bio-panel h3{font:600 24px/1.2 var(--serif);margin:0 0 14px;color:var(--ink)}
+.bio-panel section+section{margin-top:24px}
+.bio-panel p{max-width:72ch;margin:0 0 16px;color:var(--ink)}
+.bio-narrative{max-width:72ch}
 .bio-sheet ul{padding-left:20px;margin:0}
-.bio-sheet li{margin:6px 0;line-height:1.5}
-.bio-citations{font-size:11px;white-space:normal}
-.bio-citations a{display:inline-block}
-dialog .bio-note,dialog .bio-credit{font-size:12px;line-height:1.5;margin:8px 0;overflow-wrap:anywhere}
-.bio-credit{border-top:1px solid var(--line);padding-top:12px}
-@media(max-width:400px){
-  dialog.player-dialog{padding:24px 16px}
-  .bio-heading{gap:10px}.bio-heading h2{font-size:25px}
-  .bio-portrait{flex-basis:64px;width:64px;height:80px}
-  .bio-stats{gap:12px 8px}.bio-stats dd{font-size:16px}
-  .player-dialog .dialog-close{right:-8px;top:-16px}
+.player-dialog li{font-size:16px;margin:10px 0;line-height:1.6}
+.bio-citations{font-size:13px;color:var(--muted);margin:4px 0 12px}
+.bio-citations a,.bio-source-links a,.bio-more-sources a,.bio-source-group a{display:inline-block;padding-block:4px;min-height:32px}
+.bio-overview-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px;border-top:1px solid var(--line);margin-top:24px;padding-top:22px}
+.bio-overview-grid>section+section{margin:0;border-left:1px solid var(--line);padding-left:24px}
+.bio-overview-grid>section:only-child{grid-column:1/-1}
+.bio-overview-grid h3{font-size:21px}
+.bio-more-sources{font-size:14px;margin-top:8px}
+.bio-source-group h4{font-size:15px;font-weight:500;margin:0;color:var(--muted)}
+.bio-source-group{padding-bottom:12px;border-bottom:1px solid var(--line)}
+dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px;line-height:1.4;margin:0;padding:12px 0;overflow-wrap:anywhere}
+.player-dialog :is(button,summary,a,[role="tabpanel"]):focus-visible{outline:2px solid var(--emphasis);outline-offset:-2px}
+@media(max-width:1100px){
+  .bio-sheet{padding:28px 24px 0}
+  .bio-heading{gap:20px}
+  .bio-identity{gap:14px}
+  .bio-heading h2{font-size:28px}
+  .bio-portrait{flex-basis:80px;width:80px;height:100px}
+  .bio-stats{padding-left:20px;gap:14px}
+  .bio-stats dd{font-size:18px}
+  .bio-layout{grid-template-columns:160px minmax(0,1fr);gap:20px}
+  .bio-navigation{padding-right:14px}
+  .bio-overview-grid{grid-template-columns:1fr}
+  .bio-overview-grid>section+section{border-left:0;border-top:1px solid var(--line);padding:20px 0 0}
 }
-
-.bio-olympiads{margin-top:18px;border-block:1px solid var(--line);padding:10px 0}
-.bio-olympiads summary{cursor:pointer;font-size:16px;font-weight:600}
-.bio-olympiads[open] summary{margin-bottom:10px}
-.player-dialog ul{font-size:15px}
+@media(max-width:760px){
+  dialog.player-dialog{width:calc(100% - 16px);max-width:none;max-height:calc(100dvh - 16px);margin:auto}
+  .bio-sheet{padding:22px 18px 0}
+  .bio-heading{grid-template-columns:minmax(0,1fr);gap:16px;padding-right:0}
+  .bio-identity{padding-right:36px;gap:12px}
+  .bio-heading h2{font-size:26px}
+  .bio-portrait{flex-basis:64px;width:64px;height:80px}
+  .bio-portrait.player-initials{font-size:28px}
+  .bio-stats{border-left:0;border-top:1px solid var(--line);padding:14px 0 0;gap:12px 16px}
+  .bio-stats dt{font-size:12px}.bio-stats dd{font-size:17px}
+  .bio-edition-note{padding:4px 0}
+  .bio-edition-note>summary{display:list-item;cursor:pointer;min-height:44px;align-content:center;font-size:13px;color:var(--muted)}
+  .bio-edition-note[open]{padding-bottom:12px}
+  .bio-citations summary,.bio-more-sources summary{min-height:44px}
+  dialog .bio-note{font-size:13px}
+  .bio-layout{display:flex;flex-direction:column;gap:18px;padding-top:12px}
+  .bio-navigation{flex-direction:row;overflow-x:auto;overflow-y:hidden;max-width:100%;padding:0 0 8px;border-right:0;border-bottom:1px solid var(--line);gap:4px;min-height:57px;flex-shrink:0}
+  .bio-navigation button{white-space:nowrap;font-size:15px;border-left:0;border-bottom:3px solid transparent;padding:10px 12px}
+  .bio-panels{padding-right:4px;padding-bottom:20px}
+  .bio-panel h3{font-size:23px}
+  dialog .bio-credit{font-size:11px;padding:8px 0}
+}
+/* Short landscape viewports keep the close control fixed while the record scrolls. */
+@media(max-height:700px){
+  #player-dialog-content{overflow-y:auto;display:block}
+  .bio-sheet,.bio-layout,.bio-panels{overflow:visible}
+  .bio-navigation{align-self:start}
+  .player-dialog .dialog-close{position:sticky;top:4px;align-self:end;float:right;margin:4px 4px -48px 0}
+}
 
 .explorer-person{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;padding:16px;border:1px solid var(--line);background:var(--white)}
 .explorer-person>strong{grid-area:1/1;font-size:22px;min-width:0}
