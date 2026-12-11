@@ -226,7 +226,7 @@ test('starting a browser reveal respects reduced motion and a tab hidden during 
   }
 });
 
-test('updates retain the live region and move focus from a completed control to the report', () => {
+test('updates show scores and commentary and move focus from a completed control to the report', () => {
   const previous = {...ui}, oldDocument = globalThis.document;
   const nodes = new Map(), node = selector => {
     if (!nodes.has(selector)) nodes.set(selector, {textContent: '', disabled: false,
@@ -242,7 +242,6 @@ test('updates retain the live region and move focus from a completed control to 
     updateMatchReveal();
     assert.equal(node('#reveal-score').textContent, '0 – 0');
     ui.reveal.skip(); updateMatchReveal();
-    assert.equal(node('#reveal-commentary'), live);
     assert.match(live.textContent, /Two match points/);
     assert.match(live.textContent, /2½ to 1½/);
     assert.equal(node('[data-action="reveal-next"]').disabled, true);

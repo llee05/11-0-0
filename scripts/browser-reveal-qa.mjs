@@ -32,11 +32,15 @@ try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Reveal fits ${width}px`);
   }
   const next = page.getByRole('button', {name: 'Next board', exact: true});
+  const live = await page.locator('#reveal-commentary').elementHandle();
+  assert.ok(live);
   await next.focus(); await page.keyboard.press('Enter');
   assert.equal(await page.locator('.reveal-boards .revealed').count(), 1);
+  assert.equal(await live.evaluate(node => node.isConnected && node === document.querySelector('#reveal-commentary')), true);
   assert.equal(await next.evaluate(node => node === document.activeElement), true);
   await next.tap();
   assert.equal(await page.locator('.reveal-boards .revealed').count(), 2);
+  assert.equal(await live.evaluate(node => node.isConnected && node === document.querySelector('#reveal-commentary')), true);
   const report = expected.rounds[0].find(m => m.a === 'YOU' || m.b === 'YOU'), us = report.a === 'YOU';
   for (let i = 0; i < 2; i++) {
     const score = us ? report.boards[i].score : 1 - report.boards[i].score;
@@ -45,6 +49,8 @@ try {
   }
   await page.getByRole('button', {name: 'Skip to end'}).tap();
   assert.equal(await page.locator('.reveal-boards .revealed').count(), 4);
+  assert.equal(await live.evaluate(node => node.isConnected && node === document.querySelector('#reveal-commentary')), true);
+  await live.dispose();
   assert.equal(await page.getByRole('button', {name: 'View match report'}).evaluate(node => node === document.activeElement), true);
   await page.getByRole('button', {name: 'View match report'}).click();
   assert.equal(await page.locator('.board-result').count(), 4);
