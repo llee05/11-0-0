@@ -450,7 +450,7 @@ export function traitsGuide() {
       `evidence.</p><div class="career-list">${
         CAREER_PROFILES.map(
           (p) =>
-            `<article><strong>${playerName(PLAYERS.find(e => e.personId === p.personId) || p)} <span>${esc(traitLabel(p.trait))}</span></strong><p>${
+            `<article><strong>${playerName({...PLAYERS.find(e => e.personId === p.personId) || p, name: p.name})} <span>${esc(traitLabel(p.trait))}</span></strong><p>${
               esc(p.reason)
             }</p><a href="${
               esc(p.source)

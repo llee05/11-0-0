@@ -76,6 +76,10 @@ try {
   assert.ok(profileGuide.includes('6 Elo per level'));
   assert.ok(profileGuide.includes('±16, ±12, ±8, ±4, ±2 Elo'));
   assert.ok((await page.locator('.career-list').textContent()).includes('Bobby Fischer'));
+  await page.locator('.career-list').getByRole('button',{name:'Player details: Bobby Fischer',exact:true}).click();
+  assert.ok((await page.locator('#player-dialog').textContent()).includes('Robert James Fischer'));
+  await page.keyboard.press('Escape');
+  assert.equal(await page.locator('.career-list').isVisible(),true);
   for(const name of ['Ian Nepomniachtchi','Alireza Firouzja','Paul Keres','Yasser Seirawan'])assert.ok((await page.locator('.career-list').textContent()).includes(name));
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'COUNTRIES & YEARS'}).click();
