@@ -11,6 +11,7 @@ import {
   draftValue,
   CATALOGUE,
 } from './engine.js';
+import { modal } from './app-ui.js';
 import {
   count,
   esc,
@@ -21,12 +22,11 @@ import {
   rating,
   traitBadge,
   profileMarkup,
-  modal,
   eraLine,
   signed,
   revealed,
   eraNotice,
-} from './app-ui.js';
+} from './app-markup.js';
 import { traitById } from './traits.js';
 import { SWINGS, FORM_ELO } from './player-profile.js';
 function hero() {

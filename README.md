@@ -118,9 +118,9 @@ The interface is a player's scorebook: warm paper, blue-black ink, a cloth bindi
 | --- | --- |
 | `dist/index.html`, `dist/styles.css`, SVGs, `dist/fonts/` | Maintained browser shell, responsive presentation and local assets; retain font licenses. |
 | `dist/app.js` | Thin entry point: connects theme controls, loads the catalogue, restores browser state, registers events and renders. |
-| `dist/app-state.js`, `dist/app-theme.js`, `dist/app-ui.js` | Shared UI state, independent appearance preference, common markup, dialogs, notifications and the main render boundary. |
-| `dist/app-draft.js`, `dist/app-tournament.js`, `dist/app-planning.js` | Draft and squad views, tournament and archived reports, and match preparation with full forecasts. |
-| `dist/app-catalogue.js` | Consumes the HTML head's catalogue request (fetching the declared URL as a fallback); player edition histories, source, archive and guide dialogs. For the separate biography dialog, see [the data guide](data/README.md#player-biographies). |
+| `dist/app-state.js`, `dist/app-theme.js`, `dist/app-markup.js`, `dist/app-ui.js` | Shared UI state, independent appearance preference and presentation helpers, with browser dialogs, notifications and the main render boundary in `app-ui.js`. |
+| `dist/app-draft.js`, `dist/app-tournament.js`, `dist/app-planning.js` | Draft and squad views, live tournament/results views, and match preparation with full forecasts. Shared match, standings and story markup is in `app-reports.js`; independent report browsing is in `app-run-history.js`. |
+| `dist/app-catalogue.js`, `dist/app-player-explorer.js`, `dist/app-guides.js` | Catalogue loading and snapshot/field reference views, canonical-person search and edition histories, and game/profile guides. Existing `app-catalogue.js` exports remain available. For the separate biography dialog, see [the data guide](data/README.md#player-biographies). |
 | `dist/app-storage.js`, `dist/app-offline.js` | Browser saves, best-run persistence, portable backup controls and opt-in offline preparation. |
 | `dist/app-actions.js`, `dist/app-events.js` | Draft/tournament actions, clipboard sharing and delegated browser events. |
 | `dist/engine.js` | Stable public game API and Quick Sim orchestration. Internal `engine-*.js` modules separate catalogue indexes, rules identity, random streams, drafting, board arithmetic, reserve planning, fixtures, tournament actions and save validation; independent of DOM and database APIs. |

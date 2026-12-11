@@ -12,15 +12,10 @@ import {
   previewBackup,
 } from './app-storage.js';
 import { enableOffline, useOfflineUpdate } from './app-offline.js';
-import { runHistory, runDetails } from './app-tournament.js';
+import { runHistory, runDetails } from './app-run-history.js';
+import { rules, teamProfiles, traitsGuide, ratingGuide } from './app-guides.js';
+import { playerExplorer, playerHistory, renderPeople } from './app-player-explorer.js';
 import {
-  rules,
-  teamProfiles,
-  traitsGuide,
-  playerExplorer,
-  playerHistory,
-  renderPeople,
-  ratingGuide,
   archive,
   allTimeField,
   allTimeTeam,
@@ -29,7 +24,8 @@ import {
 } from './app-catalogue.js';
 import { matchPreview, arrangeBoards, rotate, matchPreparation } from './app-planning.js';
 import { compareDraft } from './app-draft.js';
-import { modal, $, count, render, toast, esc } from './app-ui.js';
+import { modal, $, render, toast } from './app-ui.js';
+import { count, esc } from './app-markup.js';
 import {
   spin,
   quick,

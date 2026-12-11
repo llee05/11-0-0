@@ -1,6 +1,7 @@
 // Opt-in offline preparation and service-worker updates.
 import { copy } from './content.js';
-import { esc, $, toast } from './app-ui.js';
+import { $, toast } from './app-ui.js';
+import { esc } from './app-markup.js';
 import { ui } from './app-state.js';
 import { canMutate } from './app-storage.js';
 let offlineRegistration = null,
