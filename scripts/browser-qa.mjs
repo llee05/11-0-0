@@ -593,6 +593,50 @@ try {
   assert.equal(await quotaPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).phase),'results');
   await quotaPage.getByRole('button',{name:'Best runs',exact:true}).click();assert.equal(await quotaPage.locator('.run-card').count(),1);
   await quotaContext.close();
+  // Observable layout contract: every source/game/effective value and label
+  // fits its forecast column. Seed 6 produces half-point effective ratings,
+  // rejecting a non-wrapping row that overflows even when integer rows fit.
+  const fractionalContext=await browser.newContext();
+  const fractionalPage=await fractionalContext.newPage();
+  fractionalPage.on('pageerror',error=>errors.push(error.message));
+  await fractionalPage.goto(url);
+  await fractionalPage.getByRole('button',{name:'Complete my team'}).waitFor();
+  await fractionalPage.evaluate(async()=>{
+    const e=await import('/engine.js'),rng=e.random(6);
+    let state=e.initialState();
+    for(let slot=0;slot<5;slot++){
+      state=e.drawOffer(state,rng);
+      const id=state.offer.players.find(id=>e.canDraft(e.playerById(id),state.squad));
+      state=e.selectPlayer(state,id,slot);
+    }
+    state={...state,phase:'tournament',tournament:e.startTournament(state.squad,state.teamName,6,state.traits,state.profiles)};
+    localStorage.setItem('11-0-0:save:v4',JSON.stringify(state));
+  });
+  await fractionalPage.reload();
+  await fractionalPage.getByRole('button',{name:'Play round 1'}).waitFor();
+  await fractionalPage.evaluate(()=>document.fonts.ready);
+  for(const action of ['preview','board-order']){
+    await fractionalPage.locator(`.round-actions [data-action="${action}"]`).click();
+    assert.ok(await fractionalPage.locator('.forecast-ratings>span:last-child').evaluateAll(values=>values.some(value=>Number(value.firstChild.textContent)%1!==0)));
+    for(const width of [320,390,768,1440]){
+      await fractionalPage.setViewportSize({width,height:844});
+      const assertRatingsFit=async()=>{
+        assert.ok(await fractionalPage.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`${action} dialog fits at ${width}px`);
+        assert.ok(await fractionalPage.locator('.forecast-ratings').evaluateAll(rows=>rows.every(row=>{
+          const bounds=row.getBoundingClientRect();
+          return [...row.children].every(child=>{
+            const box=child.getBoundingClientRect();
+            return box.left>=bounds.left&&box.right<=bounds.right&&child.scrollWidth<=child.clientWidth;
+          });
+        })),`Both teams' rating values and labels fit at ${width}px`);
+      };
+      await assertRatingsFit();
+      await fractionalPage.locator('[data-action="board-move"][data-slot="0"][data-direction="1"]').click();
+      await assertRatingsFit();
+    }
+    await fractionalPage.keyboard.press('Escape');
+  }
+  await fractionalContext.close();
   assert.deepEqual(errors,[]);
   console.log('Browser QA passed: manual board order, native keyboard controls and focus return, stable fixtures, reloads, exact-slot substitutions and era-rating disclaimers, incompatible-save backups and independent old-report preservation; system theme, keyboard theme toggle, preference persistence, cross-tab updates and responsive theme controls; top-three personal records, complete archived reports/standings/squads, reset and reload persistence, deduplication, old-catalogue independence, corrupt-history backup and storage failure recovery; stamina/style/form/consistency, profiles, traits, saves, previews, source catalogue, manual and quick drafts/simulation, expert mode, rotation, rounds, standings, sharing, reset, and 320/390/1440px layouts.');
   console.log(`Screenshots: ${artifacts}`);
