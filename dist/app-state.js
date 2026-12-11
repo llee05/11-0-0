@@ -15,6 +15,8 @@ export const ui = {
   swapSlot: null,
   busy: false,
   quickSimRunning: false,
+  reveal: null,
+  revealOpponent: '',
   selectedRound: null,
   view: 'matches',
   storageFailed: false,

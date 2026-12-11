@@ -8,6 +8,7 @@ import {
   snapshotRun,
 } from './run-history.js';
 import { ui } from './app-state.js';
+import { endMatchReveal } from './app-reveal.js';
 import { initialState, restoreSave } from './engine.js';
 import { createSaveStore } from './browser-saves.js';
 import { $, toast, render, modal } from './app-ui.js';
@@ -198,6 +199,7 @@ export async function loadLatest() {
         'The latest game uses incompatible rules. Export this tab’s game before reloading the app.',
       );
     ui.state = latest;
+    endMatchReveal();
     ui.saveStore?.adopt(raw);
     storageConflict = false;
     ui.selectedSlot = Math.max(0, ui.state.squad.indexOf(null));

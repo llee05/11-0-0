@@ -12,6 +12,7 @@ import {
   previewBackup,
 } from './app-storage.js';
 import { enableOffline, useOfflineUpdate } from './app-offline.js';
+import { endMatchReveal } from './app-reveal.js';
 import { runHistory, runDetails } from './app-run-history.js';
 import { rules, teamProfiles, traitsGuide, ratingGuide } from './app-guides.js';
 import { playerExplorer, playerHistory, renderPeople } from './app-player-explorer.js';
@@ -71,6 +72,7 @@ export function registerEvents() {
       'quick-sim',
       'start',
       'next',
+      'reveal',
       'finish',
       'board-move',
       'board-sort',
@@ -79,8 +81,10 @@ export function registerEvents() {
       'reset',
       'confirm-reset',
       'plan-play',
+      'plan-reveal',
       'import-game',
     ];
+    if (ui.reveal && changesGame.includes(action)) return;
     if (changesGame.includes(action) && !canMutate()) return;
     if (action === 'data') dataDialog();
     if (action === 'enable-offline') await enableOffline();
@@ -248,6 +252,17 @@ export function registerEvents() {
       });
     }
     if (action === 'next') await advance();
+    if (action === 'reveal') await advance(false, true);
+    if (action === 'reveal-next') ui.reveal?.next();
+    if (action === 'reveal-pause' && ui.reveal) ui.reveal.setPaused(!ui.reveal.paused);
+    if (action === 'reveal-skip') ui.reveal?.skip();
+    if (action === 'reveal-report' && ui.reveal) {
+      endMatchReveal();
+      render();
+      $('.match-panel')?.scrollIntoView({block: 'start', behavior: 'auto'});
+      $('.match-heading-title')?.setAttribute('tabindex', '-1');
+      $('.match-heading-title')?.focus({preventScroll: true});
+    }
     if (action === 'finish') await advance(true);
     if (action === 'story-round') {
       ui.selectedRound = Number(target.dataset.round);
@@ -303,9 +318,9 @@ export function registerEvents() {
       matchPreparation(null, copy.events.recommended);
       $('#dialog [data-action="recommend-lineup"]').focus();
     }
-    if (action === 'plan-play') {
+    if (action === 'plan-play' || action === 'plan-reveal') {
       $('#dialog').close();
-      await advance();
+      await advance(false, action === 'plan-reveal');
     }
     if (action === 'rotate-pick') {
       ui.state.tournament = rotateReserve(ui.state.tournament, Number(target.dataset.slot));
@@ -316,6 +331,18 @@ export function registerEvents() {
     if (action === 'reset') reset();
     if (action === 'confirm-reset') newDraft();
     if (action === 'share') await share();
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) ui.reveal?.setPaused(true);
+  });
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', event => {
+    if (event.matches) ui.reveal?.setPaused(true);
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && ui.reveal && !$('#dialog').open && !$('#player-dialog').open) {
+      event.preventDefault();
+      ui.reveal.skip();
+    }
   });
   document.addEventListener('submit', (event) => {
     if (event.target.id !== 'team-form') return;

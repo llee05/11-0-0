@@ -16,7 +16,9 @@ import { $, render, toast, modal } from './app-ui.js';
 import { count, esc } from './app-markup.js';
 import { canMutate } from './app-storage.js';
 import { ordinal } from './app-reports.js';
+import { beginMatchReveal, endMatchReveal } from './app-reveal.js';
 export function newDraft() {
+  endMatchReveal();
   ui.state = initialState();
   ui.selectedSlot = 0;
   ui.swapSlot = null;
@@ -116,8 +118,8 @@ export async function runQuickSim() {
     });
   }
 }
-export async function advance(all = false) {
-  if (ui.busy || ui.state.phase !== 'tournament') return;
+export async function advance(all = false, reveal = false) {
+  if (ui.busy || ui.reveal || ui.state.phase !== 'tournament') return;
   ui.busy = true;
   render();
   await new Promise((r) => setTimeout(r, all ? 650 : 400));
@@ -130,11 +132,24 @@ export async function advance(all = false) {
     ui.selectedRound = ui.state.tournament.round;
     ui.view = 'matches';
     if (ui.state.tournament.round === 11) ui.state.phase = 'results';
+    if (reveal && !all) {
+      const t = ui.state.tournament, rows = standings(t), own = rows.find(team => team.id === 'YOU');
+      const match = t.rounds.at(-1).find(match => match.a === 'YOU' || match.b === 'YOU');
+      ui.revealOpponent = t.teams.find(team => team.id === (match.a === 'YOU' ? match.b : match.a)).name;
+      beginMatchReveal(match, {
+        round: t.round,
+        tiedOnMatchPoints: rows.some(team => team.id !== 'YOU' && team.mp === own.mp),
+      });
+    }
   } catch {
     toast('The round could not be completed. Your progress is saved.');
   } finally {
     ui.busy = false;
     render();
+    if (ui.reveal) {
+      $('#reveal-title')?.focus({preventScroll: true});
+      window.scrollTo({top: 0, behavior: 'auto'});
+    }
   }
 }
 export async function share() {

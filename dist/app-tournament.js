@@ -17,6 +17,7 @@ import {
 import { userMatch, matchReport, standingsTable, storyPanel, ordinal } from './app-reports.js';
 import { standings, playerById } from './engine.js';
 import { snapshotRun } from './run-history.js';
+import { matchRevealMarkup } from './app-reveal.js';
 function tournamentSquad() {
   const t = ui.state.tournament,
     own = t.teams.find((team) => team.id === 'YOU');
@@ -82,7 +83,9 @@ function tournamentActions(done, rank, perfect) {
         ui.busy
           ? copy.tournament.playing
           : `Play round ${round + 1}`
-      } <span>→</span></button><button class="text-button board-order-button" data-action="board-order" ${
+      } <span>→</span></button><button class="secondary-button" data-action="reveal" ${
+        ui.busy ? 'disabled' : ''
+      }>${copy.reveal.choice}</button><button class="text-button board-order-button" data-action="board-order" ${
         ui.busy ? 'disabled' : ''
       }>Arrange boards ⇅</button><button class="text-button simulate-all" data-action="finish" ${
         ui.busy ? 'disabled' : ''
@@ -90,6 +93,7 @@ function tournamentActions(done, rank, perfect) {
   }</div></section>`;
 }
 export function renderTournament() {
+  if (ui.reveal) return matchRevealMarkup();
   const t = ui.state.tournament,
     done = ui.state.phase === 'results',
     me = t.teams.find((x) => x.id === 'YOU'),
