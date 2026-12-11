@@ -1,3 +1,4 @@
+import {tournamentStamp} from './app-replay.js';
 // Live tournament and results views. Shared report markup lives in app-reports.
 export {runHistory,runDetails} from './app-run-history.js';
 export {ordinal} from './app-reports.js';
@@ -106,7 +107,7 @@ export function renderTournament() {
       done
         ? 'TOURNAMENT TABLE / COMPLETE'
         : `MATCH SHEETS / AFTER ROUND ${t.round} OF 11`
-    }</span><h1>${esc(ui.state.teamName)}</h1><div class="tournament-hero-bottom"><p>${
+    }</span><h1>${esc(ui.state.teamName)}</h1>${tournamentStamp()}<div class="tournament-hero-bottom"><p>${
       done
         ? copy.tournament.finalPlace(ordinal(rank), t.teams.length)
         : t.round
@@ -128,7 +129,7 @@ export function renderTournament() {
       t.round * 4 || 44
     }</small></strong></div></section>${
       tournamentActions(done, rank, perfect)
-    }${done ? storyPanel(snapshotRun(ui.state)) : ''}${
+    }${done ? `<div class="result-career"><button class="secondary-button" data-action="career">${copy.replay.career} ↗</button><button class="text-button" data-action="daily">${copy.replay.daily} ↗</button></div>${storyPanel(snapshotRun(ui.state))}` : ''}${
       eraNotice()
     }<div class="tournament-layout"><div class="tournament-main"><section class="match-panel">` +
     `<div class="match-panel-toolbar"><div class="view-tabs" role="group" aria-label="Tournament view">` +

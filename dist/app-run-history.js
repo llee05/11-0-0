@@ -37,7 +37,7 @@ export function runHistory() {
                   }</span><div><h3>${esc(run.teamName)}</h3><p>${
                     run.ratingRules ? 'Era-balanced ratings' : 'Original source ratings'
                   } · Recorded ${esc(runDate(run))} · ${
-                    run.mode === 'expert' ? 'Expert' : 'Classic'
+                    (run.mode === 'expert' ? 'Expert' : 'Classic') + ' · ' + copy.replay.formats[run.format ?? 'swiss']
                   }</p></div><strong class="run-record">${run.summary.w}–${run.summary.d}–${
                     run.summary.l
                   }<small>WINS · DRAWS · LOSSES</small></strong></div><p class="run-card-score">${
@@ -117,7 +117,7 @@ export function runDetails(id) {
         run.mode === 'expert' ? 'EXPERT' : 'CLASSIC'
       }</span><h2 id="dialog-title">${esc(run.teamName)}</h2><p class="dialog-lead">${
         run.ratingRules ? 'Era-balanced ratings' : 'Original source ratings'
-      } · Recorded ${esc(runDate(run))} · ${ordinal(run.rank)} of ${
+      } · ${copy.replay.formats[run.format ?? 'swiss']} · Recorded ${esc(runDate(run))} · ${ordinal(run.rank)} of ${
         run.standings.length
       } · ${run.summary.w}–${run.summary.d}–${
         run.summary.l

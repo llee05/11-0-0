@@ -4,6 +4,8 @@ export const ui = {
   initialSaveRaw: null,
   backupBlocked: false,
   bestRuns: [],
+  career: {version: 1, records: []},
+  careerNotice: '',
   historyNotice: '',
   runRound: 11,
   runView: 'matches',

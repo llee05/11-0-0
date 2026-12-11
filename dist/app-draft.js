@@ -1,3 +1,4 @@
+import {replayControls} from './app-replay.js';
 import { playerName } from './player-biography.js';
 // Draft cards, squad registration and offer comparisons.
 import { copy } from './content.js';
@@ -296,7 +297,7 @@ function draftConsole() {
 }
 export function renderDraft() {
   return (
-    `${hero()}<div class="content-wrap"><div class="game-toolbar"><div>` +
+    `${hero()}${replayControls()}<div class="content-wrap"><div class="game-toolbar"><div>` +
     `<button class="small-tag" data-action="archive">COUNTRIES &amp; YEARS ↗</button>` +
     `<button class="small-tag" data-action="explorer">PLAYERS &amp; EDITIONS ↗</button>` +
     `<button class="small-tag" data-action="field">ALL-TIME FIELD ↗</button>` +

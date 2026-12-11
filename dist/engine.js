@@ -5,7 +5,7 @@ export {TEAM_COUNT} from './tournament-rules.js';
 export {ROUND_COUNT,SAVE_VERSION,SIMULATION_RULESET,ELO_SCALE,DRAFT_RULESET,RULES_VERSION} from './engine-rules.js';
 export {NATIONS,PLAYERS,OPPONENTS,CATALOGUE,configureCatalogue,nationById,playerById,average,sortBoards} from './engine-catalogue.js';
 export {random,shuffle} from './engine-random.js';
-export {canDraft,createOffer,offerWeight,draftValue,rankedCandidates,initialState,selectPlayer,completeDraft} from './engine-draft.js';
+export {canDraft,createOffer,offerWeight,draftValue,rankedCandidates,initialState,selectPlayer,completeDraft,drawOffer,dailyState} from './engine-draft.js';
 export {boardProbabilities,expectedMatchPoints} from './engine-match.js';
 export {lineupExpectation,planLineup} from './engine-planning.js';
 export {standings,pairTeams,roundFixtures} from './engine-fixtures.js';
@@ -20,8 +20,9 @@ import {startTournament,simulateRound,applyRecommendedLineup} from './engine-tou
 // Keep the caller's draft untouched until every round has completed.
 export function quickSim(state,seed=Date.now()>>>0) {
   if(state.phase!=='draft')return state;
+  seed=state.challenge?.seed??seed;
   const s=completeDraft(state,random(seed^0x5153494D));
-  let tournament=startTournament(s.squad,s.teamName,seed,s.traits,s.profiles);
+  let tournament=startTournament(s.squad,s.teamName,seed,s.traits,s.profiles,s.format);
   while(tournament.round<ROUND_COUNT)tournament=simulateRound(applyRecommendedLineup(tournament));
   return {...s,phase:'results',tournament};
 }

@@ -1,3 +1,4 @@
+import {readCareer,writeCareer,careerRecord,addCareerRecord,CAREER_KEY} from './career.js';
 // Browser saves, best-run persistence and portable backup controls.
 import { copy } from './content.js';
 import {
@@ -47,6 +48,14 @@ export function initializeStorage() {
     ui.historyNotice =
       'Best-run records could not be loaded. Browser storage is unavailable; new records will last for this tab only.';
   }
+  try {
+    ui.career = readCareer(localStorage);
+    const recovered = ui.bestRuns.map(careerRecord);
+    ui.career = recovered.reduce(addCareerRecord, ui.career);
+    withBrowserLock('career', () => {
+      ui.career = writeCareer(localStorage, [...ui.career.records, ...recovered]);
+    }).catch(() => {ui.careerNotice = copy.replay.storageFailure; toast(ui.careerNotice);});
+  } catch {ui.careerNotice = copy.replay.storageFailure;}
   ui.state = initialState();
   try {
     const previous = localStorage.getItem(SAVE_KEY);
@@ -85,6 +94,9 @@ export function initializeStorage() {
     );
   } catch {}
   window.addEventListener('storage', (event) => {
+    if (event.key === CAREER_KEY || event.key === null) {
+      try {ui.career = readCareer(localStorage);} catch {ui.careerNotice = copy.replay.storageFailure;}
+    }
     if (event.key === SAVE_KEY || event.key === null) {
       try {
         if (ui.saveStore?.changed()) conflict();
@@ -183,6 +195,16 @@ export function rememberCompletedRun() {
   recordedTournament = ui.state.tournament;
   const run = snapshotRun(ui.state),
     next = keepBestRuns(ui.bestRuns, run);
+  const record = careerRecord(run);
+  // Serialise cross-tab merges separately from active-save writes and Best runs.
+  withBrowserLock('career', () => {
+    ui.career = writeCareer(localStorage, [...ui.career.records, record]);
+    ui.careerNotice = '';
+  }).catch(() => {
+    if (!ui.career.records.some(r=>r.id === record.id || record.daily && r.daily?.date === record.daily.date)) ui.career.records.push(record);
+    ui.careerNotice = copy.replay.storageFailure;
+    toast(ui.careerNotice);
+  });
   if (next === ui.bestRuns) return;
   ui.bestRuns = next;
   persistRuns(ui.bestRuns).catch(() =>

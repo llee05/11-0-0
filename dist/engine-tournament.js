@@ -1,4 +1,5 @@
 // Team registration, round preparation, simulation and user lineup actions.
+import {formatById} from './tournament-formats.js';
 import { ROUND_COUNT } from './engine-rules.js';
 import { random } from './engine-random.js';
 import { OPPONENTS, playerById, average, sortBoards, rosterRating } from './engine-catalogue.js';
@@ -18,11 +19,13 @@ import { roundFixtures } from './engine-fixtures.js';
 import { resolveBoard } from './engine-match.js';
 import { planLineup } from './engine-planning.js';
 export function startTournament(
-  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null) {
+  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null, format = 'swiss') {
   if (
     squad.length !== 5 || squad.some(id => !playerById(id)) ||
     new Set(squad.map(id => playerById(id).personId)).size !== 5)
     throw new Error('Complete a valid five-player squad first.');
+  const rules = formatById(format);
+  if (!rules) throw new Error('Invalid tournament format.');
   const rng = random(seed ^ 0x54524149), lineup = sortBoards(squad);
   const ownTraits = traits === null ? rollTraits(lineup.map(playerById), rng) : traits;
   if (!validTraits(lineup, ownTraits, playerById)) throw new Error('Invalid player traits.');
@@ -54,13 +57,14 @@ export function startTournament(
   const opponentRng = random(seed ^ 0x41495452), profileRng = random(seed ^ 0x41495052);
   return {
     seed,
+    ...(format === 'swiss' ? {} : {format}),
     round: 0,
     squad: lineup,
     streaks: Object.fromEntries(squad.map(id => [id, 0])),
     loads: Object.fromEntries(squad.map(id => [id, 0])),
     teams: [
       make('YOU', teamName, '✦', lineup, ownTraits, ownProfiles),
-      ...OPPONENTS.map(
+      ...OPPONENTS.slice(0, rules.teams - 1).map(
         o => make(
           o.id, o.name, o.flag, o.players, rollTraits(o.players.map(playerById), opponentRng),
           rollProfiles(o.players.map(playerById), profileRng)))

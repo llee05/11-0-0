@@ -1,7 +1,7 @@
 {
   "sourceCommit": "6aa3935",
   "observations": {
-    "engine public exports": "bfae59503ec768a07f217c28cc5f10b8fa6abaf136d21e1bd698d16db972a572",
+    "engine public exports": "93870acfc4f65b93b61f3598a7b301ac429ec1dc6c58712c012ba83cff129523",
     "catalogue API including release and source details": "0dc7d89302dcd99ec2e0b4c1387838ce408a4503e6faed9bb9cf20b81c792270",
     "catalogue seed rows and metadata": "24e6b64a7c7ff4e76b707b4fbc29f907a621084ede2ee4879a46a4f39a1c18d8",
     "atomic SQL statements and parameters": "00c02c2e3ee730194ad18a71732e189fa9981b64c76acdc03f4ef9ee5065d561",
@@ -74,10 +74,10 @@
     "Quick Sim fixed-seed result": "57835d2bd01a4cf97c074e8668c2e70c8ac9f1673ad49179a46a7eb7df825234",
     "catalogue live exports and lookups after reconfiguration": "42cb655a5bb45d5ceff7c851f3f6d3c616682955c9332b51dde56767e130274d",
     "planner after catalogue reconfiguration": "e17e1de5f8441bd19fcac2b9379cf72294913d96546996fd4af4c36cc74a12f4",
-    "draft markup classic": "bec0355f1ceca7c99527b18f1a2873761d2a49423c8827da3ec7945bb078def9",
+    "draft markup classic": "558db6515cb7e3e2accf9e048fe36a770122dd90fb370a270286c12c8b71f1b4",
     "draft comparison markup classic": "42dc10b5284a14ee13e39a9a36d54aabda5f27181b31c21d8eebba066349c37c",
     "profiles markup classic": "6e982cf8884299eac04fa90c433b38232c6417bf15a0b48f9d39c26008510c01",
-    "draft markup expert": "78d9e435754d5044b1c743507164927e3dba2923217c29da7f5740bbf540518f",
+    "draft markup expert": "e8fd9dee7554a9e372a0b3ec6949a4ccabaa40660ed57081b19d1908e01c478f",
     "draft comparison markup expert": "3f218da64333356bc231673b0a26809650147d35087eebe9eeb86db8e4617e6c",
     "profiles markup expert": "a615ac9cae77c8f05e9dde7fed59cfaebe30f11ffe7005fd54c5afbb657dbe6d",
     "ratingGuide markup": "3585599f839e2bbed2530103f73c7fa4500943ca4db25a8565f6ede36567e258",
@@ -94,15 +94,15 @@
     "player explorer results": "d24c0ed2c511085e1fe0545d80c1555280e9c957d760774f90fe05c45a2d4da1",
     "player explorer count": "2f173f867bd1d2f12cba0b8d4c1fdf287a0cf41f5eba0d19a60fa8c6bd53770c",
     "player history markup": "0f255168d76c19e3f1764bce3df1c09ed4bb16134acc4329c29c6b04fde4f13f",
-    "tournament before round one markup": "88bd578b3bb3fe4191e55a3f1e9a1e1b1dbc605f2d04825b371a96a8a93c71d1",
+    "tournament before round one markup": "b9f6fea1a58621627a7fbfa0208a0a69a218f10e0b20ac16f44f08994d655626",
     "match preparation markup": "e60484e8fb0cd052bdecf9fa1366df8960d8d214ba86c71efab8a10f4abd4491",
-    "active tournament markup matches": "e28654a96b8785d8cc8e71e986846854b8f422a80443b569ce74600386cac6bd",
-    "active tournament markup standings": "69a385e9480d77993362281db51c47c50c694f5121b48f8032f8d58c9ded2627",
+    "active tournament markup matches": "1bc7c543fe705054fc8d36a8abd5cdf756125920d5691e764088c77b4bcf82eb",
+    "active tournament markup standings": "3ae3ac03b8e18296960d361f16f027217acc28d1c0ad6517dc92ef42817d6373",
     "active opponent markup": "3d5eb16ac5c01d071c024aa8925c15af324fffebfeeccec31bdcac25417cb63f",
-    "results markup": "d8c030a3f703b3bcbeb33382bf9b57f5b4217eead00cf9f2cee2a2962a6304a6",
-    "archived report markup matches": "44f0ba0f096d5fac5d6f22314835129609eb5e9f2acc54b72960723fa34a0429",
-    "archived report markup story": "c833b4661d7cffb3be7b91d5c25ecde0bff382b7150795763a6e00259bd088d9",
-    "archived report markup standings": "541c0937f381293be48db95c4896b68d59a637493fdf291b62de6ce8b96a202d",
-    "archived report markup squad": "28d64b52eb138565b10101b0971f01911c07768c47ba3ea5c7310e9bafcf95cd"
+    "results markup": "a60bebcf3f63a8b698881d881bf3ac493b997f1fce654769d4d78018cd7e29fa",
+    "archived report markup matches": "a672feba45042f325ed8e16c9c8d56097abeac57919f0a18d298c765d505161b",
+    "archived report markup story": "7ac2e2e2162ae3be977d1a8ce6984531c32aa223221159bf79262db1d95ce123",
+    "archived report markup standings": "8ed6bfa4599c2414d1426eeca6fbaa1651f93772854c21abc3dc814f701ed3ea",
+    "archived report markup squad": "e6862e8bf468e17ea31cdb6b351c27143accb62a5f10aebf8459976e628cc464"
   }
 }

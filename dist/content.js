@@ -1,6 +1,39 @@
 // Player-facing runtime copy. Follow WRITING_STYLE.md.
 // Arguments used in HTML templates must be escaped by the caller.
 export const copy = {
+  replay: {
+    career: "Career", daily: "Daily challenge", format: "Tournament format",
+    formats: {swiss: "Modern Swiss", 'round-robin': "Early round robin"},
+    formatNotes: {
+      swiss: "50 teams, 11 rounds. Score-group pairings with no rematches. Inspired by the modern Olympiad.",
+      'round-robin': "12 teams, 11 rounds. Play each opponent once. Inspired by London 1927’s 16-team round robin; this smaller adaptation keeps modern match scoring and tiebreaks.",
+    },
+    basis: "Historical basis", source: "Format source", dailyTitle: "Daily challenge",
+    dailyHelp: "One UTC date, one seed. The numbered offers and profiles are shared for each catalogue release. Match conditions repeat for the same lineup decisions. Pick your squad and manage its reserve. The first completed result for this date enters your career; replays do not replace it. Works offline using your device clock.",
+    dailyLabel: (date, seed) => `Daily ${date} UTC · Seed ${seed}`,
+    dailyCatalogue: release => `Catalogue ${release}`,
+    startDaily: "Start today’s challenge", replayDaily: "Replay today’s challenge",
+    replaceDaily: "Replace your current game with today’s challenge?",
+    replaceHelp: "Current progress will be replaced. Career and Best runs stay in this browser.",
+    keep: "Keep current game", recorded: "Recorded result", noDaily: "No completed result for today.",
+    dailyResult: r => `${r.summary.w}–${r.summary.d}–${r.summary.l} · Place ${r.rank} of ${r.teams}`,
+    careerHelp: "Completed tournaments in this browser. Retained Best runs are included when career records first load. Previously discarded tournaments cannot be recovered. Career records are separate from active saves and portable game/report backups.",
+    played: "Tournaments played", won: "Tournaments won", matches: "Match record", boards: "Board record",
+    recordOrder: "Wins · draws · losses", best: "Best finishes", achievements: "Achievements",
+    noCareer: "Complete a tournament to open your career record.",
+    noBest: "No completed tournaments.", locked: "Not yet recorded", earned: date => `Recorded ${date}`,
+    bestResult: r => `Place ${r.rank} of ${r.teams} · ${r.summary.mp} match points · ${r.summary.bp} board points`,
+    dailyHistory: "Daily results", noDailyHistory: "No completed daily challenges.",
+    storageFailure: "Career records could not be saved. This tab retains them; browser storage may be unavailable.",
+    awards: {
+      'champion-swiss': ["Swiss champion", "Finish first in the Modern Swiss."],
+      'champion-round-robin': ["Round-robin champion", "Finish first in the Early round robin."],
+      'perfect-match': ["Four from four", "Win all four boards in a match."],
+      upset: ["Against the rating", "Win a board against a player whose game base rating is at least 150 higher."],
+      'historic-squad': ["Before the lists", "Complete a tournament with all five source editions before 1972."],
+      unbeaten: ["Unbeaten", "Complete eleven rounds without a match loss."],
+    },
+  },
   biography: {
     editions: "Editions", open: "Player details:", close: "Close player details", player: "PLAYER RECORD",
     edition: "Source date", age: "Age on source date", fide: "FIDE standard rating",
