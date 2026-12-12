@@ -19,6 +19,8 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
       - uses: actions/setup-node@v7
         with:
           node-version: '22'
@@ -58,6 +60,7 @@ jobs:
           node scripts/browser-qa.mjs
           node scripts/browser-improvements-qa.mjs
           node scripts/browser-reveal-qa.mjs
+          node scripts/browser-difficulties-qa.mjs
           node scripts/browser-replay-qa.mjs
           node scripts/browser-offline-qa.mjs
           kill $SERVER_PID
@@ -66,6 +69,7 @@ jobs:
           timeout 30 bash -c 'until curl -s http://127.0.0.1:4174/11-0-0/ >/dev/null; do sleep 0.2; done'
           QA_URL=http://localhost:4174/11-0-0/ node scripts/browser-pages-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_REVEAL_OFFLINE=1 node scripts/browser-reveal-qa.mjs
+          QA_URL=http://localhost:4174/11-0-0/ QA_DIFFICULTY_OFFLINE=1 node scripts/browser-difficulties-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_REPLAY_OFFLINE=1 node scripts/browser-replay-qa.mjs
           kill $PREVIEW_PID
 

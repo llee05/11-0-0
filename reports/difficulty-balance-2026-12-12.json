@@ -1,0 +1,332 @@
+{
+  "catalogueRelease": "6ca89d23a277f6b2c28ff9a82e2e4933913fd185917e719d0af49ebbfdffad40",
+  "rules": "career-traits-6/squad-profiles-4/olympiad-8/competitive-draft-1/era-balanced-1",
+  "opponentPolicy": "historical-fields-2",
+  "pool": 10000,
+  "runs": 1000,
+  "overall": 200,
+  "offset": 0,
+  "exceptionalDefinition": "Top 10% of seeded Quick Draft squads, ranked before simulation by the mean draftValue of all five assigned players; ties by draft index. No rerolls. First runs members in draft-seed order. All formats and difficulties use identical squads, profiles and tournament seeds. Overall uses the first overall ordinary draft indices.",
+  "decileFloor": 0.6543563257691527,
+  "exceptionalAssignmentsHash": "9244bf722667a93879b8a66901a53c04fde598acd7f00ae77f1b2891bc4487ae",
+  "sourceAudits": [
+    {
+      "file": "difficulty-audit-2026-12-12-baseline.json",
+      "opponentPolicy": "historical-fields-1",
+      "sourceCommit": "a5913397744cba27c892ba0fd86c7cb4932b2c92"
+    },
+    {
+      "file": "difficulty-audit-2026-12-12-round-robin.json",
+      "opponentPolicy": "historical-fields-2"
+    }
+  ],
+  "method": "Policy 2 changes only Normal and Master round-robin selection. Other four fields retain policy 1 registration and use its frozen measurement. Both audits use identical starting assignments and seeds; raw reports preserve complete module hashes.",
+  "table": [
+    {
+      "format": "swiss",
+      "difficulty": "normal",
+      "exceptional": {
+        "n": 1000,
+        "perfect": 55,
+        "rate": 0.055,
+        "interval95": [
+          0.04249742737476844,
+          0.07090838767737563
+        ],
+        "wins": [
+          0,
+          0,
+          0,
+          0,
+          3,
+          12,
+          62,
+          132,
+          259,
+          299,
+          178,
+          55
+        ]
+      },
+      "overall": {
+        "n": 200,
+        "perfect": 3,
+        "rate": 0.015,
+        "interval95": [
+          0.00511423779325831,
+          0.04316572879269026
+        ],
+        "wins": [
+          0,
+          0,
+          0,
+          2,
+          0,
+          6,
+          26,
+          57,
+          54,
+          34,
+          18,
+          3
+        ]
+      },
+      "sourceAudit": "difficulty-audit-2026-12-12-baseline.json"
+    },
+    {
+      "format": "swiss",
+      "difficulty": "master",
+      "exceptional": {
+        "n": 1000,
+        "perfect": 20,
+        "rate": 0.02,
+        "interval95": [
+          0.012983682916415136,
+          0.030690005229717786
+        ],
+        "wins": [
+          0,
+          0,
+          0,
+          0,
+          6,
+          38,
+          145,
+          243,
+          256,
+          208,
+          84,
+          20
+        ]
+      },
+      "overall": {
+        "n": 200,
+        "perfect": 3,
+        "rate": 0.015,
+        "interval95": [
+          0.00511423779325831,
+          0.04316572879269026
+        ],
+        "wins": [
+          0,
+          0,
+          0,
+          2,
+          4,
+          27,
+          48,
+          49,
+          47,
+          16,
+          4,
+          3
+        ]
+      },
+      "sourceAudit": "difficulty-audit-2026-12-12-baseline.json"
+    },
+    {
+      "format": "swiss",
+      "difficulty": "grandmaster",
+      "exceptional": {
+        "n": 1000,
+        "perfect": 3,
+        "rate": 0.003,
+        "interval95": [
+          0.0010207838811386186,
+          0.008783014053503173
+        ],
+        "wins": [
+          0,
+          0,
+          0,
+          4,
+          33,
+          122,
+          249,
+          282,
+          197,
+          85,
+          25,
+          3
+        ]
+      },
+      "overall": {
+        "n": 200,
+        "perfect": 0,
+        "rate": 0,
+        "interval95": [
+          1.734723475976807e-18,
+          0.018845326377266575
+        ],
+        "wins": [
+          0,
+          0,
+          0,
+          4,
+          25,
+          49,
+          55,
+          41,
+          15,
+          5,
+          6,
+          0
+        ]
+      },
+      "sourceAudit": "difficulty-audit-2026-12-12-baseline.json"
+    },
+    {
+      "format": "round-robin",
+      "difficulty": "normal",
+      "exceptional": {
+        "n": 1000,
+        "perfect": 72,
+        "rate": 0.072,
+        "interval95": [
+          0.05756392168091441,
+          0.08971178358272076
+        ],
+        "wins": [
+          0,
+          0,
+          0,
+          0,
+          4,
+          18,
+          57,
+          128,
+          244,
+          279,
+          198,
+          72
+        ]
+      },
+      "overall": {
+        "n": 200,
+        "perfect": 4,
+        "rate": 0.02,
+        "interval95": [
+          0.0078044264163494685,
+          0.050287086905826436
+        ],
+        "wins": [
+          0,
+          0,
+          0,
+          3,
+          6,
+          14,
+          27,
+          40,
+          45,
+          37,
+          24,
+          4
+        ]
+      },
+      "sourceAudit": "difficulty-audit-2026-12-12-round-robin.json"
+    },
+    {
+      "format": "round-robin",
+      "difficulty": "master",
+      "exceptional": {
+        "n": 1000,
+        "perfect": 16,
+        "rate": 0.016,
+        "interval95": [
+          0.009872242002277388,
+          0.02583206021173997
+        ],
+        "wins": [
+          0,
+          0,
+          1,
+          10,
+          23,
+          74,
+          183,
+          219,
+          251,
+          171,
+          52,
+          16
+        ]
+      },
+      "overall": {
+        "n": 200,
+        "perfect": 1,
+        "rate": 0.005,
+        "interval95": [
+          0.0008831687156009814,
+          0.02777370439789293
+        ],
+        "wins": [
+          0,
+          1,
+          5,
+          14,
+          17,
+          31,
+          46,
+          44,
+          26,
+          9,
+          6,
+          1
+        ]
+      },
+      "sourceAudit": "difficulty-audit-2026-12-12-round-robin.json"
+    },
+    {
+      "format": "round-robin",
+      "difficulty": "grandmaster",
+      "exceptional": {
+        "n": 1000,
+        "perfect": 1,
+        "rate": 0.001,
+        "interval95": [
+          0.00017654637062607809,
+          0.0056425585979579355
+        ],
+        "wins": [
+          0,
+          4,
+          25,
+          56,
+          133,
+          206,
+          241,
+          186,
+          101,
+          41,
+          6,
+          1
+        ]
+      },
+      "overall": {
+        "n": 200,
+        "perfect": 0,
+        "rate": 0,
+        "interval95": [
+          1.734723475976807e-18,
+          0.018845326377266575
+        ],
+        "wins": [
+          1,
+          3,
+          22,
+          28,
+          45,
+          52,
+          24,
+          15,
+          9,
+          1,
+          0,
+          0
+        ]
+      },
+      "sourceAudit": "difficulty-audit-2026-12-12-baseline.json"
+    }
+  ]
+}

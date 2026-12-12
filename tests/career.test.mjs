@@ -66,6 +66,6 @@ test('malformed career summaries and unknown versions reject before rendering',(
   for(const change of [r=>r.boards.w++,r=>r.summary.mp++,r=>r.rank=0,r=>r.format='missing',r=>delete r.format,r=>r.achievements=['invented'],r=>r.daily={date:'2026-02-30',seed:1}]){
     const bad=structuredClone(record);change(bad);assert.throws(()=>parseCareer(JSON.stringify({version:1,records:[bad]})));
   }
-  assert.throws(()=>parseCareer('{"version":2,"records":[]}'));
+  assert.throws(()=>parseCareer('{"version":3,"records":[]}'));
   assert.throws(()=>careerRecord({...run,rounds:[]}));
 });

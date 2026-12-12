@@ -1,13 +1,13 @@
+import {validDifficulty,difficultyId,validOpponentPolicy} from './tournament-difficulties.js';
 import {formatById,roundRobinPairs} from './tournament-formats.js';
 import {validChallenge} from './daily-challenge.js';
 // Active-save compatibility and temporal report validation. No browser storage.
 import { ROUND_COUNT, SAVE_VERSION, RULES_VERSION } from './engine-rules.js';
 import {
   CATALOGUE,
-  OPPONENTS,
+  tournamentOpponents,
   playerById,
   nationById,
-  opponentIndex,
   sortBoards,
   average,
   rosterRating,
@@ -38,15 +38,21 @@ export function validSave(s) {
   }
 }
 export function restoreSave(saved) {
-  return validSave(saved) ? saved : null;
+  if(!saved)return null;
+  const legacy=saved.difficulty===undefined;
+  const compatible=saved.catalogueRelease===CATALOGUE.release || legacy && CATALOGUE.compatibleReleases?.includes(saved.catalogueRelease);
+  if(!compatible)return null;
+  const restored=legacy ? {...saved,difficulty:'grandmaster',catalogueRelease:CATALOGUE.release,recordCatalogueRelease:saved.catalogueRelease,
+    ...(saved.tournament ? {tournament:{...saved.tournament,difficulty:'grandmaster',opponentPolicy:'legacy-alltime-3'}} : {})} : saved;
+  return validSave(restored) ? restored : null;
 }
 function validateSave(s) {
   if (
-    !s || !formatById(s.format) || (s.challenge !== undefined && (!validChallenge(s.challenge) || s.format !== undefined && s.format !== 'swiss')) || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
+    !s || !validDifficulty(s.difficulty) || !formatById(s.format) || (s.challenge !== undefined && (!validChallenge(s.challenge) || difficultyId(s.challenge.difficulty)!==difficultyId(s.difficulty) || s.format !== undefined && s.format !== 'swiss')) || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
     s.rulesVersion !== RULES_VERSION || s.catalogueRelease !== CATALOGUE.release ||
     !['draft', 'tournament', 'results'].includes(s.phase) ||
     !['classic', 'expert'].includes(s.mode) || !Array.isArray(s.squad) || s.squad.length !== 5 ||
-    s.squad.some(id => id !== null && !playerById(id)) ||
+    s.squad.some(id => id !== null && (!playerById(id)||!nationById(playerById(id).nation))) ||
     new Set(s.squad.filter(Boolean).map(id => playerById(id).personId)).size !==
       s.squad.filter(Boolean).length ||
     !validTraits(s.squad.filter(Boolean), s.traits, playerById) ||
@@ -69,6 +75,10 @@ function validateDraft(s) {
 }
 function validateTournament(s) {
   const t = s.tournament, format = formatById(s.format), teamCount = format.teams;
+  const legacy=!t?.opponentPolicy||t.opponentPolicy==='legacy-alltime-3';
+  if(!t||!validDifficulty(t.difficulty)||difficultyId(t.difficulty)!==difficultyId(s.difficulty)||
+    (legacy ? difficultyId(t.difficulty)!=='grandmaster' : !validOpponentPolicy(t.opponentPolicy)))return false;
+  const field=tournamentOpponents(difficultyId(t.difficulty),teamCount-1,t.seed,legacy,t.opponentPolicy);
   if (
     s.offer || s.squad.some(id => !id) || !t || !Number.isInteger(t.seed) || !formatById(t.format) || formatById(t.format).id !== format.id ||
     (s.challenge && t.seed !== s.challenge.seed) ||
@@ -76,7 +86,7 @@ function validateTournament(s) {
     (s.phase === 'results' ? t.round !== ROUND_COUNT : t.round >= ROUND_COUNT) ||
     !Array.isArray(t.teams) || t.teams.length !== teamCount ||
     new Set(t.teams.map(x => x?.id)).size !== teamCount || !t.teams.some(x => x.id === 'YOU') ||
-    OPPONENTS.slice(0, teamCount - 1).some(o => !t.teams.some(x => x.id === o.id)))
+    field.some(o => !t.teams.some(x => x.id === o.id)))
     return false;
   const same = (a, b) => a.length === b.length && a.every((id, i) => id === b[i]);
   const streaks = (ids, values) => values && Object.keys(values).length === 5 &&
@@ -87,12 +97,12 @@ function validateTournament(s) {
     !Array.isArray(t.squad) || !same([...t.squad].sort(), [...s.squad].sort()) ||
     !streaks(t.squad, t.streaks) || !loads(t.squad, t.loads))
     return false;
-  if (!validateTeams(s, t, same, streaks, loads)) return false;
+  if (!validateTeams(s, t, same, streaks, loads, field)) return false;
   return validateRounds(t, same);
 }
-function validateTeams(s, t, same, streaks, loads) {
+function validateTeams(s, t, same, streaks, loads, field) {
   for (const team of t.teams) {
-    const source = opponentIndex.get(team.id), own = team.id === 'YOU';
+    const source = field.find(o=>o.id===team.id), own = team.id === 'YOU';
     const canonical = own ? sortBoards(s.squad) : source?.players;
     if (
       !canonical || typeof team.name !== 'string' || typeof team.flag !== 'string' ||

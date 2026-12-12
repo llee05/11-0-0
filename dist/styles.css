@@ -853,3 +853,11 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .career-awards article.earned{border-color:var(--ink);border-left:4px solid var(--gold)}.career-awards h4{margin:0;font-size:18px}.career-awards p{font-size:14px;line-height:1.6;margin:10px 0}.career-awards small{font-size:12px}
 .career-best,.daily-results{border-top:1px solid var(--line)}.daily-results{max-height:300px;overflow:auto}.daily-results p,.career-best p{padding:12px 0;border-bottom:1px solid var(--line);line-height:1.7;margin:0}.result-career{display:flex;gap:20px;flex-wrap:wrap;margin:20px 0}
 @media(max-width:650px){.replay-controls{grid-template-columns:minmax(0,1fr)}.replay-controls p,.replay-controls .daily-stamp{grid-column:1}.career-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.career-metrics strong{font-size:25px}.career-awards{grid-template-columns:minmax(0,1fr)}}
+
+/* Tournament choices share the scorebook's native keyboard controls. */
+.replay-controls{grid-template-columns:auto minmax(140px,220px)}
+.replay-controls p{grid-column:1/-1}
+#career-difficulty,#history-difficulty,#daily-difficulty{display:block;margin:8px 0 20px;padding:10px;max-width:100%;font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line)}
+@media(max-width:650px){.replay-controls{grid-template-columns:minmax(0,1fr)}}
+
+.team-roster-link{font:inherit;color:inherit;text-align:left;padding:0;border:0;background:none;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}

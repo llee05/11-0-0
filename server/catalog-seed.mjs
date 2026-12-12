@@ -6,7 +6,8 @@ import {rankEquivalent,RATING_RULESET,ERA_ADJUSTMENT_CAP,ERA_DISCLAIMER} from '.
 export const LEGENDS_DATA=legendObservations;
 export const NORMALIZATION = RATING_RULESET;
 export const MINIMUM_TOP_RATING = 2700;
-export const CATALOGUE_FORMAT = `country-year-v10-source-atleast${MINIMUM_TOP_RATING}-${LEGENDS_POLICY}-${RATING_RULESET}-balanced-alltime-3-field50-identities-${JSON.stringify(identities)}-legends-${JSON.stringify(legendObservations)}`;
+export const LEGACY_CATALOGUE_FORMAT = `country-year-v10-source-atleast${MINIMUM_TOP_RATING}-${LEGENDS_POLICY}-${RATING_RULESET}-balanced-alltime-3-field50-identities-${JSON.stringify(identities)}-legends-${JSON.stringify(legendObservations)}`;
+export const CATALOGUE_FORMAT = `${LEGACY_CATALOGUE_FORMAT}-opponent-pool-1`;
 export const EXCLUDED_FEDERATIONS = new Set(['FID']);
 const historicNames = {CSR:['Czechoslovakia',null],GDR:['East Germany',null],SCG:['Serbia and Montenegro',null],URS:['Soviet Union',null],YUG:['Yugoslavia',null]};
 const aliases = {LIB:'LBN',ROM:'ROU',SIN:'SGP',TRI:'TTO'};
@@ -20,7 +21,7 @@ function explicitIdentity(player){
   return {personId:link.personId,fideId:link.personId.startsWith('fide:')?link.personId.slice(5):null};
 }
 
-export function buildSeed(dataset, federations, historic = null, legends = null) {
+export function buildSeed(dataset, federations, historic = null, legends = null, includeOpponents = false) {
   const reference = dataset.snapshots.find(s=>s.year===2026);
   if (!reference) throw new Error('The 2026 reference rating list is required.');
   const baseline = reference.reference.top100Median;
@@ -41,7 +42,7 @@ export function buildSeed(dataset, federations, historic = null, legends = null)
     for(const country of period.countries){
       if(EXCLUDED_FEDERATIONS.has(country.federation))continue;
       if(country.players.length!==5)throw new Error(`Incomplete top five: ${country.federation} ${period.year}`);
-      if(!country.players.some(player=>player.rawRating>=MINIMUM_TOP_RATING))continue;
+      if(!includeOpponents&&!country.players.some(player=>player.rawRating>=MINIMUM_TOP_RATING))continue;
       const fed=country.federation,info=federations[fed]||federations[aliases[fed]];
       const [countryName,iso]=historicNames[fed]||[info?.name||fed,info?.iso2?.toUpperCase()];
       const snapshotId=`${fed}-${period.year}`;
@@ -60,7 +61,8 @@ export function buildSeed(dataset, federations, historic = null, legends = null)
       }
     }
   }
-  const years=[...new Set(snapshotRows.map(s=>s.year))].sort((a,b)=>b-a);
+  const draftSnapshots=snapshotRows.filter(s=>editionRows.some(p=>p.snapshot_id===s.id&&p.raw_rating>=MINIMUM_TOP_RATING));
+  const years=[...new Set(draftSnapshots.map(s=>s.year))].sort((a,b)=>b-a);
   if(legends){
     const groups=selectLegends(legends),sourcePeople=new Map(allPeriods.flatMap(s=>s.countries.flatMap(c=>c.players.filter(p=>p.sourcePlayerId).map(p=>[p.sourcePlayerId,p.personId||p.sourcePlayerId]))));
     const collectionId='legends-collection';

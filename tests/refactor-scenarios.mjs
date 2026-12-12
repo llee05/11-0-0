@@ -99,7 +99,7 @@ export async function captureCharacterization() {
     const change = player.eraAdjustment < 150 ? 1 : -1;
     player.rating += change; player.eraAdjustment += change;
   }
-  const byId = new Map(changedCatalogue.players.map(p => [p.id, p]));
+  const byId = new Map([...changedCatalogue.players,...changedCatalogue.opponentPool.players].map(p => [p.id, p]));
   for (const opponent of changedCatalogue.opponents) opponent.rating = Math.round(opponent.players.slice(0, 4).reduce((sum, id) => sum + byId.get(id).rating, 0) / 4);
   game.configureCatalogue(changedCatalogue);
   record('catalogue live exports and lookups after reconfiguration', [game.CATALOGUE, game.NATIONS, game.PLAYERS, game.OPPONENTS, game.playerById(completed.squad[0]), game.nationById('USA-2026')]);

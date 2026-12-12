@@ -141,7 +141,7 @@ try {
   await page.getByRole('button', {name: 'Reveal boards', exact: true}).click();
   await page.locator('.match-reveal').waitFor();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('11-0-0:save:v4')).phase === 'results'
-    && JSON.parse(localStorage.getItem('11-0-0:best-runs:v1'))?.runs.length === 1);
+    && JSON.parse(localStorage.getItem('11-0-0:best-runs:v2'))?.runs.length === 1);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament), finalExpected);
   assert.equal(await page.locator('.tournament-story,.tournament-stats').count(), 0);
   await page.getByRole('button', {name: 'Skip to end'}).click();
@@ -149,7 +149,7 @@ try {
   await page.getByRole('button', {name: 'Copy result'}).waitFor();
   await page.reload();
   await page.getByRole('button', {name: 'Copy result'}).waitFor();
-  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs.length), 1);
+  assert.equal(await page.evaluate(() => JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length), 1);
   assert.deepEqual(errors, []);
   console.log(`Reveal QA passed (${process.env.QA_REVEAL_OFFLINE === '1' ? 'offline release' : 'online'}): instant parity, ordered scores/commentary, hidden outcomes, manual/reduced-motion, timed/pause/resume, keyboard/touch/skip, mobile layout, saved reports and reloads.`);
 } finally {await browser.close();}

@@ -22,7 +22,7 @@ export function quickSim(state,seed=Date.now()>>>0) {
   if(state.phase!=='draft')return state;
   seed=state.challenge?.seed??seed;
   const s=completeDraft(state,random(seed^0x5153494D));
-  let tournament=startTournament(s.squad,s.teamName,seed,s.traits,s.profiles,s.format);
+  let tournament=startTournament(s.squad,s.teamName,seed,s.traits,s.profiles,s.format,s.difficulty??'grandmaster');
   while(tournament.round<ROUND_COUNT)tournament=simulateRound(applyRecommendedLineup(tournament));
   return {...s,phase:'results',tournament};
 }

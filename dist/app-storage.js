@@ -2,7 +2,7 @@ import {readCareer,writeCareer,careerRecord,addCareerRecord,CAREER_KEY} from './
 // Browser saves, best-run persistence and portable backup controls.
 import { copy } from './content.js';
 import {
-  HISTORY_KEY,
+  HISTORY_KEY, LEGACY_HISTORY_KEY,
   parseRunHistory,
   keepBestRuns,
   serializeRunHistory,
@@ -30,7 +30,7 @@ let storageConflict = false,
   pendingBackup = null;
 export function initializeStorage() {
   try {
-    const previous = localStorage.getItem(HISTORY_KEY);
+    const previous = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(LEGACY_HISTORY_KEY);
     if (previous) {
       try {
         ui.bestRuns = parseRunHistory(previous);
@@ -174,7 +174,7 @@ export function save() {
 async function persistRuns(runs) {
   return withBrowserLock('best-runs', () => {
     if (!historyWritable) throw new Error('History storage unavailable');
-    const raw = localStorage.getItem(HISTORY_KEY);
+    const raw = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(LEGACY_HISTORY_KEY);
     let stored = [];
     if (raw) {
       try {
@@ -201,7 +201,7 @@ export function rememberCompletedRun() {
     ui.career = writeCareer(localStorage, [...ui.career.records, record]);
     ui.careerNotice = '';
   }).catch(() => {
-    if (!ui.career.records.some(r=>r.id === record.id || record.daily && r.daily?.date === record.daily.date)) ui.career.records.push(record);
+    if (!ui.career.records.some(r=>r.id === record.id || record.daily && r.daily?.date === record.daily.date && r.difficulty === record.difficulty)) ui.career.records.push(record);
     ui.careerNotice = copy.replay.storageFailure;
     toast(ui.careerNotice);
   });
@@ -307,7 +307,7 @@ export async function importBackup(includeGame) {
     await ui.saveStore?.flush();
     if (includeGame && !canMutate()) return;
     const oldGame = localStorage.getItem(SAVE_KEY),
-      oldHistory = localStorage.getItem(HISTORY_KEY);
+      oldHistory = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(LEGACY_HISTORY_KEY);
     if (oldGame)
       localStorage.setItem(
         `${SAVE_KEY}:backup`,

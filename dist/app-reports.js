@@ -105,7 +105,7 @@ export function standingsTable(
         (t) =>
           `<tr class="${t.id === 'YOU' ? 'you' : ''}"><td>${
             rows.indexOf(t) + 1
-          }</td><th scope="row"><span class="table-flag">${esc(t.flag)}</span>${esc(t.name)}${
+          }</td><th scope="row"><span class="table-flag">${esc(t.flag)}</span>${t.id!=="YOU"&&t.history?`<button class="team-roster-link" data-action="field-team" data-id="${esc(t.id)}" aria-label="${esc(copy.difficulty.rosterLabel(t.name))}">${esc(t.name)}</button>`:esc(t.name)}${
             t.id === 'YOU' ? '<small>Your team</small>' : ''
           }</th>${
             shownRounds

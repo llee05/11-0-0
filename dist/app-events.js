@@ -1,3 +1,4 @@
+import {validDifficulty} from './tournament-difficulties.js';
 import {careerView,dailyView,confirmDaily} from './app-replay.js';
 import {formatById} from './tournament-formats.js';
 import {validDailyDate} from './daily-challenge.js';
@@ -118,8 +119,8 @@ export function registerEvents() {
     if (action === 'history') runHistory();
     if (action === 'career') careerView();
     if (action === 'daily') dailyView();
-    if (action === 'daily-confirm' && validDailyDate(target.dataset.date) && confirmDaily(target.dataset.date)) newDraft(target.dataset.date);
-    if (action === 'daily-start' && validDailyDate(target.dataset.date)) newDraft(target.dataset.date);
+    if (action === 'daily-confirm' && validDailyDate(target.dataset.date) && confirmDaily(target.dataset.date,target.dataset.difficulty)) newDraft(target.dataset.date,target.dataset.difficulty);
+    if (action === 'daily-start' && validDailyDate(target.dataset.date)) newDraft(target.dataset.date,target.dataset.difficulty);
     if (action === 'run-details') {
       ui.runRound = 11;
       ui.runView = 'matches';
@@ -251,6 +252,7 @@ export function registerEvents() {
         ui.state.traits,
         ui.state.profiles,
         ui.state.format,
+        ui.state.difficulty,
       );
       ui.state.squad = [...ui.state.tournament.squad];
       ui.state.phase = 'tournament';
@@ -369,6 +371,18 @@ export function registerEvents() {
     render();
   });
   document.addEventListener('change', async (event) => {
+    if (event.target.id === 'tournament-difficulty') {
+      if(ui.state.phase==='draft'&&!ui.busy&&!ui.state.challenge&&validDifficulty(event.target.value)&&canMutate()) {
+        ui.state.difficulty=event.target.value;render();$('#tournament-difficulty')?.focus({preventScroll:true});
+      }
+      return;
+    }
+    if(['career-difficulty','history-difficulty','daily-difficulty'].includes(event.target.id)&&validDifficulty(event.target.value)) {
+      const id=event.target.id;
+      if(id==='daily-difficulty')dailyView(event.target.value);
+      else {ui.recordDifficulty=event.target.value;if(id==='career-difficulty')careerView();else runHistory();}
+      $(`#${id}`)?.focus({preventScroll:true});return;
+    }
     if (event.target.id === 'tournament-format') {
       if (ui.state.phase === 'draft' && !ui.busy && !ui.state.challenge && formatById(event.target.value) && canMutate()) {
         ui.state.format = event.target.value;

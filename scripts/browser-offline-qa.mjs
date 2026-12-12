@@ -34,7 +34,7 @@ try{
   await page.getByRole('button',{name:'Play round 2'}).waitFor();await page.getByRole('button',{name:'Auto-rotate & finish'}).click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();assert.equal(await page.locator('.player-scoreboard tbody tr').count(),5);
   await page.getByRole('button',{name:'Full standings',exact:true}).click();assert.equal(await page.locator('.crosstable tbody tr').count(),50);
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v1'))?.runs.length===1);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v2'))?.runs.length===1);
   await page.reload();await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.getByRole('button',{name:'Best runs',exact:true}).click();assert.equal(await page.locator('.run-card').count(),1);await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Saves & offline'}).click();assert.match(await page.locator('#offline-status').textContent(),/available offline/);
