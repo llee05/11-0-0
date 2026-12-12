@@ -249,6 +249,28 @@ try {
   await page.getByLabel('Board 1',{exact:true}).selectOption(originalOrder[3]);
   await waitForSavedSquad(page,customOrder);
   assert.deepEqual(await page.evaluate(async()=>{const {roundFixtures}=await import('/engine.js');return roundFixtures(JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament);}),initialFixtures);
+  // Read-only swap consequences use the exact simulation resolver, on GitHub CI.
+  const placementSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
+  assert.equal(await page.locator('.placement-options').count(),4);
+  assert.equal(await page.locator('.matchup-status').count(),8);
+  assert.equal(await page.locator('.forecast-load').count(),8);
+  const placement=page.locator('.placement-options').first();
+  await placement.locator('summary').focus();await page.keyboard.press('Enter');
+  assert.equal(await placement.evaluate(el=>el.open),true);
+  assert.equal(await placement.locator('tbody tr').count(),3);
+  const expectedChanges=await page.evaluate(async()=>{
+    const {boardPlacementOptions}=await import('/squad-strategy.js');
+    const t=JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament;
+    return boardPlacementOptions(t)[0].map(option=>{const n=Number(option.change.toFixed(2));return `${n>0?'+':''}${n}`;});
+  });
+  assert.deepEqual(await placement.locator('.placement-estimate').allTextContents(),expectedChanges);
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:844});
+    assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`swap comparison at ${width}px`);
+    assert.ok(await placement.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
+  assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),placementSave);
+  await page.keyboard.press('Enter');
   await page.screenshot({path:`${artifacts}/desktop-board-order.png`,fullPage:true});
   await page.keyboard.press('Escape');
   await page.waitForFunction(()=>document.activeElement.matches('.round-actions [data-action="board-order"]'));
@@ -430,6 +452,19 @@ try {
   await page.getByRole('button',{name:'Enter the Olympiad'}).click();
   await page.getByRole('button',{name:'Match sheet'}).click();
   assert.ok(await page.evaluate(()=>document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth));
+  const expertPlanningSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
+  assert.equal(await page.locator('.placement-options').count(),4);
+  assert.equal(await page.locator('.placement-estimate').count(),0);
+  const expertPlacement=page.locator('.placement-options').first();
+  await expertPlacement.locator('summary').focus();await page.keyboard.press('Enter');
+  assert.equal(await expertPlacement.evaluate(el=>el.open),true);
+  assert.match(await expertPlacement.textContent(),/Rating-derived estimates are hidden/);
+  assert.ok(!/Elo|Team change|%/.test(await expertPlacement.textContent()));
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:844});
+    assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
+  assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),expertPlanningSave);
   await page.screenshot({path:`${artifacts}/mobile-match-preview.png`,fullPage:true});
   await page.getByRole('button',{name:'Review team profiles'}).click();
   assert.equal(await page.locator('.team-profiles>article').count(),5);

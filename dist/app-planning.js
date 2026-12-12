@@ -22,12 +22,30 @@ import {
   lineupExpectation,
 } from './engine.js';
 import { contextLabel, traitLabel } from './traits.js';
-import { styleById } from './player-profile.js';
-import { reserveOptions } from './squad-strategy.js';
+import { styleById, nextFatigue } from './player-profile.js';
+import { reserveOptions, boardPlacementOptions, matchupStatus } from './squad-strategy.js';
 
-function matchupNote(player) {
+function matchupNote(player, opponent, context) {
+  const notes = copy.planning, status = matchupStatus(player, opponent, context);
   return `<p class="matchup-note">${esc(copy.strategy.match(styleById(player.style).name,
-    signed(player.styleBonus), traitLabel(player.trait), signed(player.traitBonus)))}</p>`;
+    signed(player.styleBonus), traitLabel(player.trait), signed(player.traitBonus)))}</p>
+    <p class="matchup-status">${notes.condition[status.condition]} ${esc(ui.state.mode === 'expert' ?
+      status.opponentEffect > 0 ? notes.opponentFavour : status.opponentEffect < 0 ? notes.opponentHinder : notes.opponentNeutral :
+      notes.opponentEffect(signed(status.opponentEffect)))}</p>`;
+}
+
+function placementComparison(options, context) {
+  const notes = copy.planning, expert = ui.state.mode === 'expert';
+  return `<details class="placement-options"><summary>${notes.placement}</summary>
+    <p>${expert ? notes.placementExpert : notes.placementHelp}</p>
+    <table><thead><tr><th scope="col">${notes.player}</th>${expert ? '' : `<th scope="col">${notes.teamChange}</th>`}</tr></thead>
+    <tbody>${options.map(option => {
+      const status = matchupStatus(option.player, option.opponent, context);
+      return `<tr><th scope="row">${esc(playerById(option.id).name)}<small>${notes.fromBoard(option.from + 1)}</small>
+      <small>${notes.condition[status.condition]}</small><small>${expert ? esc(status.opponentEffect > 0 ? notes.opponentFavour : status.opponentEffect < 0 ? notes.opponentHinder : notes.opponentNeutral) :
+        esc(notes.placementEffect(signed(option.player.styleBonus), signed(option.player.traitBonus)))}</small></th>
+      ${expert ? '' : `<td class="placement-estimate">${signed(Number(option.change.toFixed(2)))}</td>`}</tr>`;
+    }).join('')}</tbody></table></details>`;
 }
 
 function reserveComparison(tournament, own) {
@@ -40,7 +58,7 @@ function reserveComparison(tournament, own) {
       <td>${option.score.toFixed(2)}</td><td>${signed(Number(option.change.toFixed(2)))}</td></tr>`).join('')}</tbody></table>
     <p>${notes.scoreHelp}</p></details>`;
 }
-function forecastPlayer(p, white) {
+function forecastPlayer(p, white, opponent, context) {
   return `<div class="forecast-player"><span class="piece-colour"><i class="color-dot ${
     white ? 'white' : 'black'
   }" aria-hidden="true"></i>${white ? 'White' : 'Black'} pieces</span><strong>${
@@ -53,7 +71,7 @@ function forecastPlayer(p, white) {
     p.rating
   }<small>EFFECTIVE ELO</small></span></div>${traitBadge(p, p.trait)}${
     profileMarkup(p, p.form)
-  }${matchupNote(p)}<p class="rating-calculation">${sourceValue(p)} source ${
+  }${matchupNote(p, opponent, context)}<p class="rating-calculation">${sourceValue(p)} source ${
     signed(p.eraAdjustment ?? 0)
   } era = ${p.baseRating} game; ${signed(p.traitBonus)} trait ${signed(p.styleBonus)} style ${
     signed(p.formBonus)
@@ -65,7 +83,7 @@ function forecastPlayer(p, white) {
     p.drawShift
       ? ` · Draw modifier ${signed(Math.round(p.drawShift * 100))} pp`
       : ''
-  }</p></div>`;
+  }</p><p class="forecast-load">${copy.planning.playLoad(p.fatigueLoad, nextFatigue(p.fatigueLoad, true, p))}</p></div>`;
 }
 function forecastOdds(prob, us) {
   const win = us ? prob.win : prob.loss,
@@ -110,7 +128,7 @@ export function matchPreparation(focusBoard = null, message = '') {
     };
   const currentMP = lineupExpectation(own, t.squad, matchup),
     recommendedMP = lineupExpectation(own, recommended, matchup);
-  const difference = expected - ui.planningBaseline;
+  const difference = expected - ui.planningBaseline, placements = boardPlacementOptions(t);
   modal(
     `<span class="section-number">ROUND ${
       t.round + 1
@@ -199,9 +217,9 @@ export function matchPreparation(focusBoard = null, message = '') {
               }</div><p class="board-order-opponent">vs <strong>${playerName(other)}</strong> · ${
                 other.baseRating
               } game Elo</p></div>
-        <div class="forecast-pair">${forecastPlayer(a, white)}${
-                forecastPlayer(other, !white)
-              }</div>${forecastOdds(b.probabilities, us)}</article>`
+        <div class="forecast-pair">${forecastPlayer(a, white, other, b.context)}${
+                forecastPlayer(other, !white, a, b.context)
+              }</div>${forecastOdds(b.probabilities, us)}${placementComparison(placements[i], b.context)}</article>`
             );
           })
           .join('')

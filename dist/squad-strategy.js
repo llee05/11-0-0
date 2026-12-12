@@ -65,3 +65,32 @@ export function reserveOptions(tournament) {
       player: us ? board.a : board.b, opponent: us ? board.b : board.a};
   });
 }
+
+// Re-resolve two visible boards after a starter swap. Preserve each player's
+// readiness and fixed daily swing, but discard their previous board's effects.
+// The preview already contains the opponent's fixed planned lineup and fixture.
+const readyPlayer = p => ({...p, rating: p.baseRating - p.fatigue + p.formBonus + p.performance});
+export function boardPlacementOptions(tournament) {
+  if (!tournament || tournament.round >= ROUND_COUNT) return [];
+  const match = previewRound(tournament), us = match.a === 'YOU';
+  const ownSide = us ? 'a' : 'b', otherSide = us ? 'b' : 'a';
+  return match.boards.map((current, slot) => match.boards.flatMap((other, from) => {
+    if (slot === from) return [];
+    const resolve = (board, incoming) => resolveBoard(
+      readyPlayer(us ? incoming : board.a), readyPlayer(us ? board.b : incoming), board.context, board.white);
+    const moved = resolve(current, other[ownSide]), displaced = resolve(other, current[ownSide]);
+    return [{slot, from, id: other[ownSide].id, displaced: current[ownSide].id,
+      score: boardScore(moved, us),
+      change: boardScore(moved, us) + boardScore(displaced, us) - boardScore(current, us) - boardScore(other, us),
+      player: moved[ownSide], opponent: moved[otherSide]}];
+  }));
+}
+
+export function matchupStatus(player, opponent, context) {
+  const fit = playerFit(player.trait, player),
+    condition = context.kind === 'technical' ? context.ending === 'rook' ? 'rook' : 'minor' : context.kind;
+  const preferred = fit.conditions.includes(condition) || context.timePressure && fit.conditions.includes('pressure');
+  const reference = resolveBoard(readyPlayer(player), {...readyPlayer(opponent), trait: null, style: 'universal'}, context, true).a;
+  return {condition: fit.conditions.length ? preferred ? 'preferred' : 'other' : 'steady',
+    opponentEffect: ownEffect({a: player}) - ownEffect({a: reference})};
+}
