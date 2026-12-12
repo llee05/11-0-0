@@ -155,11 +155,11 @@ try {
   assert.ok(!(await page.locator('.source-roster').textContent()).includes('→'));
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'ALL-TIME FIELD'}).click();
-  assert.equal(await page.locator('[data-action="field-team"]').count(),49);
+  assert.equal(await page.getByRole('dialog').locator('[data-action="field-team"]').count(),49);
   for(const id of ['alltime:RUS:A','alltime:URS:A','alltime:RUS:B','alltime:URS:B']){
-    assert.equal(await page.locator(`[data-action="field-team"][data-id="${id}"]`).count(),1);
+    assert.equal(await page.getByRole('dialog').locator(`[data-action="field-team"][data-id="${id}"]`).count(),1);
   }
-  await page.locator('[data-action="field-team"][data-id="alltime:USA:A"]').click();
+  await page.getByRole('dialog').locator('[data-action="field-team"][data-id="alltime:USA:A"]').click();
   assert.equal(await page.locator('.field-roster>div').count(),5);
   assert.ok((await page.locator('.field-roster').textContent()).includes('Fischer'));
   assert.ok((await page.locator('.field-roster').textContent()).includes('Caruana'));
@@ -275,8 +275,8 @@ try {
   assert.ok((await page.locator('.match-forecast article').first().textContent()).includes(beforeOrdering.tournament.teams[0].players.map(id=>({id,name:catalogue.players.find(p=>p.id===id).name})).find(p=>p.id===customOrder[0]).name));
   await page.keyboard.press('Escape');await page.setViewportSize({width:1440,height:1100});
   await page.getByRole('button',{name:'All-time field'}).click();
-  assert.equal(await page.locator('[data-action="field-team"]').count(),49);
-  await page.locator('[data-action="field-team"][data-id="alltime:USA:A"]').click();
+  assert.equal(await page.getByRole('dialog').locator('[data-action="field-team"]').count(),49);
+  await page.getByRole('dialog').locator('[data-action="field-team"][data-id="alltime:USA:A"]').click();
   assert.equal(await page.locator('.field-roster .profile-levels').count(),5);
   assert.equal(await page.locator('.field-roster .form-chip').count(),5);
   assert.equal(await page.locator('.field-roster .fatigue-status').count(),5);
@@ -409,7 +409,7 @@ try {
   await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'ALL-TIME FIELD'}).click();
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
-  await page.locator('[data-action="field-team"][data-id="alltime:USA:A"]').click();
+  await page.getByRole('dialog').locator('[data-action="field-team"][data-id="alltime:USA:A"]').click();
   await page.screenshot({path:`${artifacts}/mobile-all-time-roster.png`,fullPage:true});
   assert.ok(await page.evaluate(()=>document.querySelector('#dialog').scrollWidth<=document.querySelector('#dialog').clientWidth));
   await page.keyboard.press('Escape');
@@ -597,7 +597,7 @@ try {
   await quotaPage.getByRole('button',{name:'Best runs',exact:true}).click();assert.equal(await quotaPage.locator('.run-card').count(),1);
   await quotaContext.close();
   // Observable layout contract: every source/game/effective value and label
-  // fits its forecast column. Seed 6 produces half-point effective ratings,
+  // fits its forecast column. Seed 6 on Grandmaster produces fractional effective ratings,
   // rejecting a non-wrapping row that overflows even when integer rows fit.
   const fractionalContext=await browser.newContext();
   const fractionalPage=await fractionalContext.newPage();
@@ -607,12 +607,13 @@ try {
   await fractionalPage.evaluate(async()=>{
     const e=await import('/engine.js'),rng=e.random(6);
     let state=e.initialState();
+    state.difficulty='grandmaster';
     for(let slot=0;slot<5;slot++){
       state=e.drawOffer(state,rng);
       const id=state.offer.players.find(id=>e.canDraft(e.playerById(id),state.squad));
       state=e.selectPlayer(state,id,slot);
     }
-    state={...state,phase:'tournament',tournament:e.startTournament(state.squad,state.teamName,6,state.traits,state.profiles)};
+    state={...state,phase:'tournament',tournament:e.startTournament(state.squad,state.teamName,6,state.traits,state.profiles,state.format,state.difficulty)};
     localStorage.setItem('11-0-0:save:v4',JSON.stringify(state));
   });
   await fractionalPage.reload();
