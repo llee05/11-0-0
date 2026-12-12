@@ -488,8 +488,9 @@ test('AI teams use the same fatigue rule and can rest a tired starter',()=>{
 });
 
 test('save validation rejects changed career traits, effect data, contexts and trait assignments',()=>{
-  const s=draft(4),t=simulateRound(startTournament(s.squad,'Integrity',4,s.traits,s.profiles));
+  const s=draft(4),t=simulateRound(startTournament(s.squad,'Integrity',4,s.traits,s.profiles,'swiss','grandmaster'));
   const state={...s,difficulty:'grandmaster',teamName:t.teams[0].name,phase:'tournament',tournament:t};
+  assert.equal(validSave(state),true);
   for(const mutate of [
     copy=>delete copy.traits[copy.squad[0]],
     copy=>copy.traits[copy.squad[0]]='unknown',
