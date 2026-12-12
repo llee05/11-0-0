@@ -707,6 +707,26 @@ dialog .match-score>div>strong{font-size:24px}
 }
 .tournament-hero h1{overflow-wrap:anywhere}
 
+/* Draft notes and reserve comparisons use the scorebook's existing rules. */
+.draft-fit{display:block;border-left:2px solid var(--line);padding-left:10px;margin:12px 0;font-size:13px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
+.draft-fit>span{display:block}
+.squad-options{padding:16px 18px;border-top:1px solid var(--line)}
+.squad-options h3,.squad-options h4{font:600 20px var(--sans);margin:0 0 8px}
+.squad-options h4{font-size:17px;margin-top:16px}
+.squad-options p,.squad-options dl{font-size:13px;line-height:1.6;margin:8px 0}
+.squad-options dl>div{border-top:1px solid var(--line);padding:7px 0}
+.squad-options dt{font-weight:600}.squad-options dd{margin:2px 0 0;overflow-wrap:anywhere}
+.reserve-options{padding:16px;border:1px solid var(--line);border-top:0}
+.reserve-options summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
+.reserve-options p{font-size:14px;line-height:1.6}
+.reserve-options table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
+.reserve-options th,.reserve-options td{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+.reserve-options th:first-child{width:12%}.reserve-options th:nth-child(2){width:44%}
+.reserve-options th small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:5px}
+.matchup-note{font-size:14px;line-height:1.6;border-left:2px solid var(--emphasis);padding-left:10px}
+@media(min-width:1101px){.candidate .draft-fit{grid-column:1/-1;grid-row:6}}
+@media(max-width:650px){.reserve-options{padding:12px}.reserve-options table{font-size:12px}.reserve-options th,.reserve-options td{padding:8px 3px}}
+
 /* Reference material keeps the same reading sizes as the match arithmetic. */
 dialog .player-profile,dialog .profile-levels,dialog .style-chip,dialog .form-chip,dialog .trait-badge{font-size:13px}
 dialog .input-label,dialog .run-metrics span,dialog .run-record small{font-size:12px}

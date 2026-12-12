@@ -7,7 +7,7 @@ export const BROWSER_ASSETS=[
   'app-state.js','app-theme.js','app-storage.js','app-offline.js','app-ui.js','app-draft.js',
   'app-markup.js','app-player-explorer.js','app-guides.js','app-reports.js','app-run-history.js','app-tournament.js','app-catalogue.js','app-planning.js','app-actions.js','app-events.js',
   'tournament-formats.js','daily-challenge.js','engine.js','engine-rules.js','engine-random.js','engine-catalogue.js','engine-match.js','engine-draft.js','engine-planning.js','engine-fixtures.js','engine-tournament.js','engine-save.js','tournament-rules.js','rating-rules.js','traits.js','trait-data.js','player-profile.js',
-  'career.js','app-replay.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js',
+  'career.js','app-replay.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js','squad-strategy.js',
   'styles.css','favicon.svg','king.svg','knight.svg',
   ...portraits,
   'fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf',
