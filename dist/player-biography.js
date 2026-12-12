@@ -22,6 +22,7 @@ export function playerName(player, portrait = false) {
   if (!player?.id) return esc(player?.name);
   const photo = biographyFor(player)?.portrait;
   const reference = Object.fromEntries(['id', 'personId', 'name', 'flag', 'federation', 'title', 'year', 'rawRating', 'estimated', 'source'].map(key => [key, player[key]]));
+  reference.rating = player.baseRating ?? (Object.hasOwn(player, 'performance') ? undefined : player.rating);
   return `<button type="button" class="player-name${portrait ? ' player-identity' : ''}" data-action="player-bio" data-id="${esc(player.id)}" data-player="${esc(JSON.stringify(reference))}" aria-label="${esc(copy.biography.open + ' ' + player.name)}">${portrait
     ? photo ? `<img class="player-thumb" src="./${esc(photo.path)}" width="36" height="44" alt="" loading="lazy">`
       : `<span class="player-thumb player-initials" aria-hidden="true">${esc(initials(player.name))}</span>`

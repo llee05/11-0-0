@@ -1,10 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
 import {copy} from '../dist/content.js';
 import {PLAYER_BIOS} from '../dist/player-bios-data.js';
 import {ratingHistory, ratingPlot, ratingHistoryMarkup, notableGamesFor, notableGamesMarkup} from '../dist/player-records.js';
-import {biographyMarkup} from '../dist/player-biography.js';
+import {biographyMarkup, playerName} from '../dist/player-biography.js';
 import {BROWSER_ASSETS} from '../scripts/browser-assets.mjs';
 import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
@@ -30,6 +29,69 @@ test('rating history isolates canonical people, orders dates and deduplicates id
   assert.equal(ratingHistory({...opened, id: 'archived', source: {...opened.source, date: '2006-01-01'}}, rows).length, 3);
   assert.equal(ratingHistory({...opened, rating: undefined}, []).length, 0);
   assert.equal(ratingHistory({...opened, rawRating: null}, []).length, 0);
+});
+
+
+const linkedPlayer = player => {
+  const attribute = playerName(player).match(/data-player="([^"]+)"/)[1];
+  return JSON.parse(attribute.replace(/&quot;/g, '"').replace(/&#39;/g, "'")
+    .replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&'));
+};
+
+test('archived player links retain stored base observations and opened-edition markers in records', () => {
+  const earlier = observation('earlier', '2000-01-01', 2680, 2700);
+  const archived = observation('archived', '2002-01-01', 2720, 2740);
+  archived.source.url = 'https://example.org/archived';
+  const editions = [earlier];
+  const report = {...archived, baseRating: 2740, rating: 2817, performance: 8};
+  const before = structuredClone({archived, report, editions});
+  for (const player of [archived, report]) {
+    const reference = linkedPlayer(player);
+    assert.equal(reference.rating, 2740);
+    assert.deepEqual(ratingHistory(reference, editions).map(p => [p.id, p.rawRating, p.rating]),
+      [['earlier', 2680, 2700], ['archived', 2720, 2740]]);
+    const html = biographyMarkup(reference, editions);
+    assert.match(html, /class="rating-selected"/);
+    assert.match(html, /class="rating-opened"><th scope="row">2002-01-01 · Opened edition<\/th><td>2720<\/td><td>2740<\/td>/);
+    const sources = html.slice(html.indexOf('id="bio-panel-sources"'));
+    assert.match(sources, /<h4>Rating history<\/h4>/);
+    assert.match(sources, /href="https:\/\/example.org\/archived"/);
+    assert.doesNotMatch(html, /2817/);
+  }
+  const missingBase = {...report};
+  delete missingBase.baseRating;
+  for (const player of [missingBase, {...report, baseRating: null}, {...archived, rating: undefined}]) {
+    const reference = linkedPlayer(player);
+    assert.equal(reference.rating, undefined);
+    assert.deepEqual(ratingHistory(reference, editions).map(p => p.id), ['earlier']);
+    assert.doesNotMatch(biographyMarkup(reference, editions), /rating-selected|rating-opened|2817/);
+  }
+  assert.deepEqual({archived, report, editions}, before);
+});
+
+test('reference rendering does not access storage, network or randomness or mutate its inputs', t => {
+  const forbidden = name => () => { assert.fail(`Reference rendering accessed ${name}`); };
+  for (const name of ['localStorage', 'sessionStorage', 'indexedDB', 'caches', 'fetch', 'XMLHttpRequest', 'WebSocket']) {
+    const previous = Object.getOwnPropertyDescriptor(globalThis, name);
+    Object.defineProperty(globalThis, name, {configurable: true, get: forbidden(name)});
+    t.after(() => {
+      if (previous) Object.defineProperty(globalThis, name, previous);
+      else delete globalThis[name];
+    });
+  }
+  t.mock.method(Math, 'random', forbidden('Math.random'));
+  const rows = [observation('early', '2000-01-01', 2680, 2700), observation('opened', '2002-01-01', 2720, 2740)];
+  const player = {...rows[1], personId: 'fide:5000017'};
+  rows.forEach(p => { p.personId = player.personId; });
+  const before = structuredClone({player, rows});
+  const points = ratingHistory(player, rows), pointsBefore = structuredClone(points);
+  assert.equal(ratingPlot(points).points.length, 2);
+  assert.match(ratingHistoryMarkup(player, rows), /rating-opened/);
+  assert.ok(notableGamesFor(player.personId).length > 0);
+  assert.match(notableGamesMarkup(player.personId), /Kramnik/);
+  assert.match(biographyMarkup(linkedPlayer(player), rows), /id="bio-tab-ratings"/);
+  assert.deepEqual({player, rows}, before);
+  assert.deepEqual(points, pointsBefore);
 });
 
 test('plot uses elapsed dates, covers both rating scales and handles flat or single-point data', () => {
@@ -130,7 +192,5 @@ test('real catalogue graphs retain exact observations, integrate in records and 
     assert.match(html, /id="bio-panel-ratings"[^>]+hidden/);
     assert.deepEqual(players, before);
     assert.ok(BROWSER_ASSETS.includes('player-records.js'));
-    const module = readFileSync(new URL('../dist/player-records.js', import.meta.url), 'utf8');
-    assert.doesNotMatch(module, /localStorage|fetch\(|Math.random|engine\.js/);
   } finally { db.close(); }
 });
