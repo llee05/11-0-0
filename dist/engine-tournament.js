@@ -1,8 +1,10 @@
 // Team registration, round preparation, simulation and user lineup actions.
+import {copy} from './content.js';
+import {validDifficulty,OPPONENT_POLICY} from './tournament-difficulties.js';
 import {formatById} from './tournament-formats.js';
 import { ROUND_COUNT } from './engine-rules.js';
 import { random } from './engine-random.js';
-import { OPPONENTS, playerById, average, sortBoards, rosterRating } from './engine-catalogue.js';
+import { tournamentOpponents, playerById, average, sortBoards, rosterRating } from './engine-catalogue.js';
 import { rollTraits, validTraits } from './traits.js';
 import {
   rollProfiles,
@@ -19,12 +21,13 @@ import { roundFixtures } from './engine-fixtures.js';
 import { resolveBoard } from './engine-match.js';
 import { planLineup } from './engine-planning.js';
 export function startTournament(
-  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null, format = 'swiss') {
+  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null, format = 'swiss', difficulty = 'normal') {
   if (
     squad.length !== 5 || squad.some(id => !playerById(id)) ||
     new Set(squad.map(id => playerById(id).personId)).size !== 5)
     throw new Error('Complete a valid five-player squad first.');
   const rules = formatById(format);
+  if (!validDifficulty(difficulty)) throw new Error(copy.difficulty.invalid);
   if (!rules) throw new Error('Invalid tournament format.');
   const rng = random(seed ^ 0x54524149), lineup = sortBoards(squad);
   const ownTraits = traits === null ? rollTraits(lineup.map(playerById), rng) : traits;
@@ -56,7 +59,7 @@ export function startTournament(
   // caller supplied the user's traits or on later reserve decisions.
   const opponentRng = random(seed ^ 0x41495452), profileRng = random(seed ^ 0x41495052);
   return {
-    seed,
+    seed, difficulty, opponentPolicy: OPPONENT_POLICY,
     ...(format === 'swiss' ? {} : {format}),
     round: 0,
     squad: lineup,
@@ -64,7 +67,7 @@ export function startTournament(
     loads: Object.fromEntries(squad.map(id => [id, 0])),
     teams: [
       make('YOU', teamName, '✦', lineup, ownTraits, ownProfiles),
-      ...OPPONENTS.slice(0, rules.teams - 1).map(
+      ...tournamentOpponents(difficulty, rules.teams - 1, seed).map(
         o => make(
           o.id, o.name, o.flag, o.players, rollTraits(o.players.map(playerById), opponentRng),
           rollProfiles(o.players.map(playerById), profileRng)))

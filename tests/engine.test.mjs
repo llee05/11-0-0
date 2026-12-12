@@ -151,7 +151,7 @@ test('saves with removed country-year offers or picks are rejected safely after 
   const nation={id:'USA-2004',code:'USA',name:'United States',flag:'🇺🇸',year:2004,kind:'country',players:[]};
   const players=source.players.map(p=>({id:`USA-2004:fide:${p.fideId}`,personId:`fide:${p.fideId}`,fideId:p.fideId,nation:nation.id,federation:'USA',year:2004,name:p.name,rawRating:p.rawRating,rating:p.rawRating,eraAdjustment:0,rank:p.rank}));
   nation.players=players.map(p=>p.id);
-  const legacy={...catalogue,metadata:{...catalogue.metadata,release:'before-2700'},nations:[...catalogue.nations,nation],players:[...catalogue.players,...players]};
+  const legacy={...catalogue,opponentPool:{...catalogue.opponentPool,players:catalogue.opponentPool.players.filter(p=>p.nation!==nation.id)},metadata:{...catalogue.metadata,release:'before-2700'},nations:[...catalogue.nations,nation],players:[...catalogue.players,...players]};
   let offered,picked,active;
   try{
     configureCatalogue(legacy);
@@ -188,19 +188,19 @@ test('a tournament requires five unique players and accepts an elite squad witho
 });
 
 test('the field contains 49 all-time opponents, separate Russia and USSR, mixed eras and qualifying B teams',()=>{
-  const s=draft(12),t=startTournament(s.squad,'All-time',12,s.traits,s.profiles);
+  const s=draft(12),t=startTournament(s.squad,'All-time',12,s.traits,s.profiles,'swiss','grandmaster');
   assert.equal(t.teams.length,50);
   assert.deepEqual(t.teams.slice(1).map(team=>team.id),OPPONENTS.map(team=>team.id));
   assert.ok(OPPONENTS.some(team=>team.code==='RUS'));
   assert.ok(OPPONENTS.some(team=>team.code==='URS'));
   assert.ok(OPPONENTS.some(team=>team.division==='B'));
-  const players=OPPONENTS.flatMap(team=>team.players.map(id=>PLAYERS.find(p=>p.id===id)));
+  const players=OPPONENTS.flatMap(team=>team.players.map(playerById));
   assert.equal(new Set(players.map(p=>p.personId)).size,players.length);
-  const usa=OPPONENTS.find(team=>team.code==='USA'&&team.division==='A').players.map(id=>PLAYERS.find(p=>p.id===id));
+  const usa=OPPONENTS.find(team=>team.code==='USA'&&team.division==='A').players.map(playerById);
   assert.ok(usa.some(p=>p.name.includes('Fischer')));
   assert.ok(usa.some(p=>p.name.includes('Caruana')));
   assert.ok(new Set(usa.map(p=>p.year)).size>1);
-  const state={...s,teamName:t.teams[0].name,phase:'tournament',tournament:t};
+  const state={...s,difficulty:'grandmaster',teamName:t.teams[0].name,phase:'tournament',tournament:t};
   assert.ok(validSave(state));
   for(const mutate of [
     copy=>copy.teams[1].players.reverse(),
@@ -274,7 +274,7 @@ test('substitutions preserve pairings, standings order, colours and conditions t
 });
 
 test('colour allocation responds to individual history and keeps two whites per team',()=>{
-  const s=draft(17);let t=startTournament(s.squad,s.teamName,469720421,s.traits,s.profiles);
+  const s=draft(17);let t=startTournament(s.squad,s.teamName,469720421,s.traits,s.profiles,'swiss','grandmaster');
   const records=new Map();
   for(let round=0;round<11;round++){
     t=simulateRound(applyRecommendedLineup(t));
@@ -489,7 +489,7 @@ test('AI teams use the same fatigue rule and can rest a tired starter',()=>{
 
 test('save validation rejects changed career traits, effect data, contexts and trait assignments',()=>{
   const s=draft(4),t=simulateRound(startTournament(s.squad,'Integrity',4,s.traits,s.profiles));
-  const state={...s,teamName:t.teams[0].name,phase:'tournament',tournament:t};
+  const state={...s,difficulty:'grandmaster',teamName:t.teams[0].name,phase:'tournament',tournament:t};
   for(const mutate of [
     copy=>delete copy.traits[copy.squad[0]],
     copy=>copy.traits[copy.squad[0]]='unknown',
@@ -597,7 +597,7 @@ test('match-aware planning selects a lower-rated specialist and maximises final-
   const ids=[...stars,higher.id,lower.id],traits=rollTraits(ids.map(playerById),random(4)),profiles=rollProfiles(ids.map(playerById),random(8));
   traits[lower.id]='preparation';traits[higher.id]=null;
   profiles[lower.id]={style:'universal',stamina:3,consistency:3,form:0};profiles[higher.id]={style:'universal',stamina:3,consistency:3,form:0};
-  const t=startTournament(ids,'Specialists',4,traits,profiles),team=t.teams[0],opponent=t.teams[1];
+  const t=startTournament(ids,'Specialists',4,traits,profiles,'swiss','grandmaster'),team=t.teams[0],opponent=t.teams[1];
   team.players.forEach(id=>{team.forms[id]=0;});opponent.players.forEach(id=>{opponent.forms[id]=0;});
   const matchup={opponent,side:'a',boards:Array.from({length:4},(_,i)=>({white:i%2===0,context:{kind:'theory',ending:null,timePressure:false}}))};
   const before=structuredClone(team),lineup=planLineup(team,1,matchup);

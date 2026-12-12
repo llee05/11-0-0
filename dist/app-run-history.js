@@ -1,4 +1,6 @@
 // Independent Best-run browsing; no active-game mutations or browser storage.
+import {difficultySelect,recordsDifficulty} from './app-replay.js';
+import {difficultyId} from './tournament-difficulties.js';
 import { playerName } from './player-biography.js';
 import { copy } from './content.js';
 import { ui } from './app-state.js';
@@ -21,15 +23,16 @@ const runDate = (run) =>
     day: 'numeric',
   });
 export function runHistory() {
+  const difficulty=recordsDifficulty(), runs=ui.bestRuns.filter(run=>difficultyId(run.difficulty)===difficulty);
   modal(
-    `<h2 id="dialog-title">Best runs</h2>` +
+    `<h2 id="dialog-title">Best runs</h2>${difficultySelect("history-difficulty",difficulty)}` +
       `<p class="dialog-lead">${copy.tournament.historyHelp}</p>${
         ui.historyNotice
           ? `<p role="status">${esc(ui.historyNotice)}</p>`
           : ''
       }<div class="run-list">${
-        ui.bestRuns.length
-          ? ui.bestRuns
+        runs.length
+          ? runs
               .map(
                 (run, i) =>
                   `<article class="run-card"><div class="run-card-heading"><span class="run-place">0${
@@ -37,7 +40,7 @@ export function runHistory() {
                   }</span><div><h3>${esc(run.teamName)}</h3><p>${
                     run.ratingRules ? 'Era-balanced ratings' : 'Original source ratings'
                   } · Recorded ${esc(runDate(run))} · ${
-                    (run.mode === 'expert' ? 'Expert' : 'Classic') + ' · ' + copy.replay.formats[run.format ?? 'swiss']
+                    copy.difficulty.names[difficultyId(run.difficulty)] + ' · ' + (run.mode === 'expert' ? 'Expert' : 'Classic') + ' · ' + copy.replay.formats[run.format ?? 'swiss']
                   }</p></div><strong class="run-record">${run.summary.w}–${run.summary.d}–${
                     run.summary.l
                   }<small>WINS · DRAWS · LOSSES</small></strong></div><p class="run-card-score">${
@@ -117,7 +120,7 @@ export function runDetails(id) {
         run.mode === 'expert' ? 'EXPERT' : 'CLASSIC'
       }</span><h2 id="dialog-title">${esc(run.teamName)}</h2><p class="dialog-lead">${
         run.ratingRules ? 'Era-balanced ratings' : 'Original source ratings'
-      } · ${copy.replay.formats[run.format ?? 'swiss']} · Recorded ${esc(runDate(run))} · ${ordinal(run.rank)} of ${
+      } · ${copy.difficulty.names[difficultyId(run.difficulty)]} · ${copy.replay.formats[run.format ?? 'swiss']} · Recorded ${esc(runDate(run))} · ${ordinal(run.rank)} of ${
         run.standings.length
       } · ${run.summary.w}–${run.summary.d}–${
         run.summary.l

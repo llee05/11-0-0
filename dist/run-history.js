@@ -1,3 +1,4 @@
+import {validDifficulty,difficultyId} from './tournament-difficulties.js';
 import {formatById} from './tournament-formats.js';
 import {validDailyDate,dailySeed} from './daily-challenge.js';
 import {ROUND_COUNT,standings,playerById,nationById} from './engine.js';
@@ -5,7 +6,8 @@ import {careerProfile,traitLabel,traitById} from './traits.js';
 import {FORM_ELO} from './player-profile.js';
 import {RATING_RULESET} from './rating-rules.js';
 
-export const HISTORY_KEY='11-0-0:best-runs:v1';
+export const LEGACY_HISTORY_KEY='11-0-0:best-runs:v1';
+export const HISTORY_KEY='11-0-0:best-runs:v2';
 export const HISTORY_VERSION=1;
 export const HISTORY_LIMIT=3;
 const traitInfo=(player,trait)=>({career:!!careerProfile(player),name:traitLabel(trait),description:traitById(trait)?.description||'No match modifier.'});
@@ -16,10 +18,10 @@ export function snapshotRun(game,completedAt=new Date().toISOString()){
   const t=game.tournament;
   if(game.phase!=='results'||t?.round!==ROUND_COUNT||t.rounds.length!==ROUND_COUNT)throw new Error('Only completed tournaments enter the records.');
   const rows=standings(t),own=rows.find(team=>team.id==='YOU');
-  const run={version:HISTORY_VERSION,completedAt,teamName:game.teamName,mode:game.mode,seed:t.seed,
+  const run={version:HISTORY_VERSION,completedAt,teamName:game.teamName,mode:game.mode,seed:t.seed,difficulty:difficultyId(t.difficulty),
     ...(t.format ? {format:t.format} : {}),
-    ...(game.challenge ? {daily:{date:game.challenge.date,seed:game.challenge.seed}} : {}),
-    catalogueRelease:game.catalogueRelease,rulesVersion:game.rulesVersion,ratingRules:RATING_RULESET,formElo:FORM_ELO,rank:rows.indexOf(own)+1,
+    ...(game.challenge ? {daily:{date:game.challenge.date,seed:game.challenge.seed,...(game.challenge.difficulty ? {difficulty:game.challenge.difficulty} : {})}} : {}),
+    catalogueRelease:t.opponentPolicy==='legacy-alltime-3'||!t.opponentPolicy?game.recordCatalogueRelease??game.catalogueRelease:game.catalogueRelease,rulesVersion:game.rulesVersion,ratingRules:RATING_RULESET,formElo:FORM_ELO,rank:rows.indexOf(own)+1,
     summary:Object.fromEntries(['w','d','l','mp','bp','sb'].map(key=>[key,own[key]])),
     squad:t.squad.map(id=>{
       const p=playerById(id);
@@ -33,7 +35,7 @@ export function snapshotRun(game,completedAt=new Date().toISOString()){
   };
   // Exact content identity avoids duplicate records on reload and distinguishes
   // different rotation decisions made with the same seed. Dates are metadata.
-  const content=JSON.stringify({...run,completedAt:undefined});
+  const content=JSON.stringify({...run,difficulty:t.opponentPolicy==='legacy-alltime-3'||!t.opponentPolicy?undefined:run.difficulty,completedAt:undefined});
   let a=2166136261,b=5381;
   for(let i=0;i<content.length;i++){a=Math.imul(a^content.charCodeAt(i),16777619);b=Math.imul(b,33)^content.charCodeAt(i);}
   return structuredClone({...run,id:`${t.seed}-${(a>>>0).toString(16)}${(b>>>0).toString(16)}`});
@@ -42,7 +44,8 @@ export function snapshotRun(game,completedAt=new Date().toISOString()){
 export const compareRuns=(a,b)=>b.summary.mp-a.summary.mp||b.summary.w-a.summary.w||a.rank-b.rank||b.summary.sb-a.summary.sb||b.summary.bp-a.summary.bp||a.completedAt.localeCompare(b.completedAt)||a.id.localeCompare(b.id);
 export function keepBestRuns(runs,run){
   if(runs.some(previous=>previous.id===run.id))return runs;
-  return [...runs,run].sort(compareRuns).slice(0,HISTORY_LIMIT);
+  const all=[...runs,run].sort(compareRuns),counts=new Map();
+  return all.filter(r=>{const d=difficultyId(r.difficulty),n=(counts.get(d)??0)+1;counts.set(d,n);return n<=HISTORY_LIMIT;});
 }
 
 const text=value=>typeof value==='string'&&value.length>0&&value.length<=2000;
@@ -63,8 +66,8 @@ export function validRun(run){
   try{
     const teamCount=run?.standings?.length;
     if(![32,50].includes(teamCount) && !(run.format === 'round-robin' && teamCount === 12))return false;
-    if(!formatById(run.format) || (run.format === 'round-robin' && teamCount !== 12) ||
-      (run.daily !== undefined && (!validDailyDate(run.daily?.date) || run.daily.seed !== dailySeed(run.daily.date) || run.seed !== run.daily.seed || run.format !== undefined && run.format !== 'swiss')))return false;
+    if(!validDifficulty(run.difficulty)||!formatById(run.format) || (run.format === 'round-robin' && teamCount !== 12) ||
+      (run.daily !== undefined && (!validDailyDate(run.daily?.date) || run.daily.seed !== dailySeed(run.daily.date,run.daily.difficulty) || run.seed !== run.daily.seed || run.format !== undefined && run.format !== 'swiss' || difficultyId(run.daily.difficulty)!==difficultyId(run.difficulty))))return false;
     if(!run||run.version!==HISTORY_VERSION||!text(run.id)||!text(run.teamName)||!['classic','expert'].includes(run.mode)||
       !text(run.completedAt)||!Number.isFinite(Date.parse(run.completedAt))||!integer(run.seed,0,4294967295)||
       !text(run.catalogueRelease)||!text(run.rulesVersion)||(run.ratingRules!==undefined&&!text(run.ratingRules))||!number(run.formElo,0,1000)||!integer(run.rank,1,teamCount)||!record(run.summary))return false;
@@ -105,8 +108,8 @@ export function validRun(run){
 
 export function parseRunHistory(raw){
   const history=JSON.parse(raw);
-  if(history?.version!==HISTORY_VERSION||!Array.isArray(history.runs)||history.runs.length>HISTORY_LIMIT||
-    new Set(history.runs.map(run=>run.id)).size!==history.runs.length||!history.runs.every(validRun))throw new Error('Invalid run history.');
+  if(history?.version!==HISTORY_VERSION||!Array.isArray(history.runs)||history.runs.length>HISTORY_LIMIT*3||
+    new Set(history.runs.map(run=>run.id)).size!==history.runs.length||!history.runs.every(validRun)||['normal','master','grandmaster'].some(d=>history.runs.filter(r=>difficultyId(r.difficulty)===d).length>HISTORY_LIMIT))throw new Error('Invalid run history.');
   return history.runs.sort(compareRuns);
 }
 export const serializeRunHistory=runs=>JSON.stringify({version:HISTORY_VERSION,runs});

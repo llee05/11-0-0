@@ -42,7 +42,7 @@ try {
   await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.getByRole('button',{name:'Full standings',exact:true}).click();
   assert.equal(await page.locator('.crosstable tbody tr').count(),12);
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v1')||'{}').records?.length===1);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')||'{}').records?.length===1);
   await page.locator('nav [data-action="career"]').click();
   assert.equal(await page.locator('.career-metrics strong').first().textContent(),'1');
   assert.equal(await page.locator('.career-awards article').count(),6);
@@ -53,10 +53,10 @@ try {
   await page.locator('[data-action="run-details"]').click();
   assert.equal(await page.locator('.run-detail .round-tabs button').count(),11);
   await page.keyboard.press('Escape');
-  const retained=await page.evaluate(()=>({game:localStorage.getItem('11-0-0:save:v4'),reports:localStorage.getItem('11-0-0:best-runs:v1')}));
-  const career=await page.evaluate(()=>localStorage.getItem('11-0-0:career:v1'));
+  const retained=await page.evaluate(()=>({game:localStorage.getItem('11-0-0:save:v4'),reports:localStorage.getItem('11-0-0:best-runs:v2')}));
+  const career=await page.evaluate(()=>localStorage.getItem('11-0-0:career:v2'));
   await page.reload();await page.getByRole('button',{name:'Copy result'}).waitFor();
-  assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:career:v1')),career);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:career:v2')),career);
   if(process.env.QA_REPLAY_OFFLINE==='1'){
     await page.getByRole('button',{name:'Saves & offline'}).click();
     await page.getByRole('button',{name:'Make available offline'}).click();
@@ -86,8 +86,8 @@ try {
   }
   await page.locator('[data-action="quick-sim"]').click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v1')).records.length===2);
-  const daily=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v1')).records.find(r=>r.daily));
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')).records.length===2);
+  const daily=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')).records.find(r=>r.daily));
   const dailyTournament=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament);
   assert.equal(daily.seed,first.challenge.seed);assert.equal(daily.daily.date,first.challenge.date);
   await page.locator('.result-career [data-action="daily"]').click();
@@ -110,7 +110,7 @@ try {
   await page.getByRole('button',{name:'Copy result'}).waitFor();
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament),dailyTournament);
   await page.reload();await page.getByRole('button',{name:'Copy result'}).waitFor();
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v1')).records.length),2);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')).records.length),2);
   await page.locator('nav [data-action="career"]').click();
   assert.equal(await page.locator('.daily-results p').count(),1);
   assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
@@ -122,17 +122,17 @@ try {
   await migration.addInitScript(({game,reports})=>{
     if(!sessionStorage.getItem('migration-initialized')){
       localStorage.setItem('11-0-0:save:v4',game);
-      localStorage.setItem('11-0-0:best-runs:v1',reports);
-      localStorage.setItem('11-0-0:career:v1','{broken-career');
+      localStorage.setItem('11-0-0:best-runs:v2',reports);
+      localStorage.setItem('11-0-0:career:v2','{broken-career');
       sessionStorage.setItem('migration-initialized','1');
     }
   },retained);
   const recovered=await migration.newPage();recovered.on('pageerror',error=>errors.push(error.message));
   await recovered.goto(home);await recovered.getByRole('button',{name:'Copy result'}).waitFor();
-  await recovered.waitForFunction(()=>{try{return JSON.parse(localStorage.getItem('11-0-0:career:v1')).records?.length===1;}catch{return false;}});
-  assert.equal(await recovered.evaluate(()=>localStorage.getItem('11-0-0:career:v1:backup')),'{broken-career');
+  await recovered.waitForFunction(()=>{try{return JSON.parse(localStorage.getItem('11-0-0:career:v2')).records?.length===1;}catch{return false;}});
+  assert.equal(await recovered.evaluate(()=>localStorage.getItem('11-0-0:career:v2:backup')),'{broken-career');
   await recovered.reload();await recovered.getByRole('button',{name:'Copy result'}).waitFor();
-  assert.equal(await recovered.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v1')).records.length),1);
+  assert.equal(await recovered.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')).records.length),1);
   await migration.close();assert.deepEqual(errors,[]);
   console.log(`Replay QA passed: ${home} · round robin, career, daily determinism, first-result retention, desktop/mobile${process.env.QA_REPLAY_OFFLINE==='1'?', offline subpath':''}.`);
 } finally {await browser.close();}

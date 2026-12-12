@@ -24,7 +24,7 @@ try{
   for(const asset of ['catalog.json','sw.js','app.js','content.js',
   'app-state.js','app-theme.js','app-storage.js','app-offline.js','app-ui.js','app-draft.js',
   'app-tournament.js','app-catalogue.js','app-planning.js','app-actions.js','app-events.js',
-  'career.js','app-replay.js','daily-challenge.js','tournament-formats.js','engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js','styles.css','favicon.svg','king.svg','knight.svg','fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf']){
+  'career.js','app-replay.js','daily-challenge.js','tournament-difficulties.js','tournament-formats.js','engine.js','tournament-rules.js','rating-rules.js','traits.js','player-profile.js','run-history.js','tournament-story.js','player-explorer.js','browser-saves.js','portable-save.js','styles.css','favicon.svg','king.svg','knight.svg','fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf']){
     const response=await context.request.get(new URL(asset,home).href);
     assert.equal(response.status(),200,asset);
     if(asset==='catalog.json')assert.match(response.headers()['content-type'],/^application\/json/);
@@ -49,19 +49,19 @@ try{
   assert.equal(await page.locator('.run-detail .board-result').count(),4);
   await page.keyboard.press('Escape');
   const saved=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
-  const records=await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v1'));
+  const records=await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v2'));
   const catalogueURL=new URL('catalog.json',home).href;
   // Missing and malformed exports preserve saves and recover via the retry link.
   for(const [status,body] of [[503,'Unavailable'],[200,'{"metadata":null}']]){
     await page.route(catalogueURL,route=>route.fulfill({status,contentType:'application/json',body}));
     await page.reload();await page.getByRole('heading',{name:'Player catalogue unavailable'}).waitFor();
     assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),saved);
-    assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v1')),records);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v2')),records);
     await page.unroute(catalogueURL);
     await page.getByRole('link',{name:'Try again'}).click();
     await page.getByRole('button',{name:'Copy result'}).waitFor();
     assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),saved);
-    assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v1')),records);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v2')),records);
   }
   assert.deepEqual(errors,['Catalogue unavailable','Invalid rating catalogue.']);
   if(process.env.QA_CLOUDFLARE==='1'){
@@ -78,7 +78,7 @@ try{
     await page.getByRole('link',{name:'Return to the game →'}).click();
     await page.getByRole('button',{name:'Copy result'}).waitFor();
     assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),saved);
-    assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v1')),records);
+    assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v2')),records);
   }
   console.log(`Static hosting QA passed: ${home.href} · relative assets, JSON catalogue, no API/backend, mobile layout, best-run reports, game/record preservation and catalogue retry${process.env.QA_CLOUDFLARE==='1'?', Cloudflare headers and nested 404 recovery':''}.`);
 }finally{await browser.close();}

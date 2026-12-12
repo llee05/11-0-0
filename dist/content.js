@@ -1,6 +1,22 @@
 // Player-facing runtime copy. Follow WRITING_STYLE.md.
 // Arguments used in HTML templates must be escaped by the caller.
 export const copy = {
+  difficulty: {
+    invalid: "Invalid tournament difficulty.", incompleteField: "Incomplete historical tournament field.",
+    label: "Difficulty", dailyLabel: "Daily difficulty", records: "Records difficulty",
+    names: {normal: "Normal", master: "Master", grandmaster: "Grandmaster"},
+    notes: {
+      normal: "Seeded historical country-year top fives. Stronger editions receive more weight. One roster per federation.",
+      master: "The strongest historical single-year national top fives, with up to two editions per federation. Stronger rosters register first; no person appears on two opponents.",
+      grandmaster: "All-time national A/B squads, ranked by their best observed era-balanced editions. Sampled lists may miss career peaks.",
+    },
+    rosterLabel: name => `View roster: ${name}`,
+    fieldHelp: count => `Grandmaster’s ${count} national A/B squads, ranked by the era-balanced mean of their four strongest boards. Normal and Master use historical country-year top fives. Open a team from the tournament standings to inspect its registered roster.`,
+    historicalRoster: "All five players come from one published country-year top five. Source ratings and affiliations follow that list.",
+    allTimeRoster: "Each player uses their strongest observed era-balanced country edition, after allocating each person to one federation.",
+    shared: "Drafting, ratings, traits and match rules are the same at every difficulty. Opponents can use sourced top fives below the 2700 draft cutoff.",
+    daily: "One daily challenge per difficulty. The first completed result for each date and difficulty enters Career. Earlier daily results remain Grandmaster records.",
+  },
   replay: {
     career: "Career", daily: "Daily challenge", format: "Tournament format",
     formats: {swiss: "Modern Swiss", 'round-robin': "Early round robin"},
@@ -9,7 +25,7 @@ export const copy = {
       'round-robin': "12 teams, 11 rounds. Play each opponent once. Inspired by London 1927’s 16-team round robin; this smaller adaptation keeps modern match scoring and tiebreaks.",
     },
     basis: "Historical basis", source: "Format source", dailyTitle: "Daily challenge",
-    dailyHelp: "One UTC date, one seed. The numbered offers and profiles are shared for each catalogue release. Match conditions repeat for the same lineup decisions. Pick your squad and manage its reserve. The first completed result for this date enters your career; replays do not replace it. Works offline using your device clock.",
+    dailyHelp: "One UTC date and difficulty, one seed. The numbered offers and profiles are shared for each catalogue release. Match conditions repeat for the same lineup decisions. Pick your squad and manage its reserve. The first completed result for this date and difficulty enters your career; replays do not replace it. Works offline using your device clock.",
     dailyLabel: (date, seed) => `Daily ${date} UTC · Seed ${seed}`,
     dailyCatalogue: release => `Catalogue ${release}`,
     startDaily: "Start today’s challenge", replayDaily: "Replay today’s challenge",
@@ -140,7 +156,7 @@ export const copy = {
     summary: "Tournament summary",
     reviewRound: (round, rank, teams) => `: review round ${round}, ranked ${rank} of ${teams}`,
     forecastHelp: "Forecast totals add the expected scores for boards actually played. Results affect later pairings and form, so these totals do not predict a full tournament in advance. Tied highlights use the earlier round.",
-    historyHelp: "The best three completed tournaments stay in this browser across new drafts. Records rank by match points, wins, finishing place, Sonneborn–Berger and board points, in that order. Exact ties keep the earlier record.",
+    historyHelp: "The best three completed tournaments at each difficulty stay in this browser across new drafts. Records rank by match points, wins, finishing place, Sonneborn–Berger and board points, in that order. Exact ties keep the earlier record.",
     noHistory: "No completed tournaments",
     noHistoryHelp: "Finish all eleven rounds to record a result. Quick sim also records completed tournaments.",
     archivedReports: "Match reports",

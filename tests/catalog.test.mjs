@@ -51,7 +51,7 @@ test('SQLite persists sourced top-five country snapshots and reopens without dup
     const early=catalogue.players.filter(p=>p.nation==='USA-1932');
     assert.equal(early.length,5);
     assert.ok(early.every(p=>p.estimated&&p.rating===p.rawRating+p.eraAdjustment));
-    assert.deepEqual(catalogue.opponents,buildAllTimeTeams(catalogue.nations,catalogue.players).slice(0,49));
+    assert.deepEqual(catalogue.opponents,buildAllTimeTeams([...catalogue.nations,...catalogue.opponentPool.nations],[...catalogue.players,...catalogue.opponentPool.players]).slice(0,49));
     db.close();db=openDatabase(filename);
     assert.deepEqual(await readCatalogue(db),catalogue);
     assert.throws(()=>db.sqlite.prepare('DELETE FROM rating_sources').run());
@@ -72,11 +72,11 @@ test('every qualifying source country-year keeps its original top five and weake
     assert.ok(!countries.some(n=>n.id==='USA-2004'));
     assert.ok(!countries.some(n=>n.code==='SUI'));
     assert.equal(catalogue.opponents.length,49);
-    assert.ok(catalogue.opponents.every(o=>o.players.every(id=>expected.has(catalogue.players.find(p=>p.id===id).nation))));
+    assert.ok(catalogue.opponents.some(o=>o.players.some(id=>catalogue.opponentPool.players.some(p=>p.id===id))));
   }finally{db.close();}
 });
 
-test('reopening an older database removes retired country-years and advances the catalogue release',async()=>{
+test('reopening an older database removes opponent-only country-years and advances the catalogue release',async()=>{
   const directory=mkdtempSync(join(tmpdir(),'olympiad-cutoff-upgrade-'));
   let db;
   try{
@@ -91,10 +91,10 @@ test('reopening an older database removes retired country-years and advances the
     db.sqlite.exec('BEGIN');
     for(const {sql,params} of seedStatements(legacy,'before-2700'))db.sqlite.prepare(sql).run(...params);
     db.sqlite.exec('COMMIT');
-    assert.ok((await readCatalogue(db)).nations.some(n=>n.id==='USA-2004'));
+    assert.ok(!(await readCatalogue(db)).nations.some(n=>n.id==='USA-2004'));
     db.close();db=openDatabase(filename);
     assert.deepEqual(await readCatalogue(db),current);
-    assert.equal(db.sqlite.prepare("SELECT count(*) AS count FROM snapshot_players WHERE snapshot_id='USA-2004'").get().count,0);
+    assert.equal(db.sqlite.prepare("SELECT count(*) AS count FROM snapshot_players WHERE snapshot_id='USA-2004'").get().count,5);
     assert.deepEqual(db.sqlite.prepare('PRAGMA foreign_key_check').all(),[]);
   }finally{db?.close();rmSync(directory,{recursive:true,force:true});}
 });
@@ -102,12 +102,13 @@ test('reopening an older database removes retired country-years and advances the
 test('sourced identity links handle transfers while preserving namesakes and reused IDs',async()=>{
   const db=openDatabase(':memory:');
   try{
-    const {players,opponents}=await readCatalogue(db);
+    const {players: draftPlayers,opponents,opponentPool}=await readCatalogue(db);
+    const players=[...draftPlayers,...opponentPool.players];
     const editions=name=>players.filter(p=>p.name===name);
     for(const name of ['Boris Gelfand','Zurab Azmaiparashvili'])assert.ok(editions(name).length,name);
     assert.equal(new Set(editions('Boris Gelfand').map(p=>p.personId)).size,1);
     assert.equal(new Set(editions('Zurab Azmaiparashvili').map(p=>p.personId)).size,1);
-    assert.equal(editions('Lembit Oll').length,0); // Estonia has no qualifying country-year.
+    assert.ok(editions('Lembit Oll').length>0); // Estonia remains available to opponents below the draft cutoff.
     assert.ok(editions('Gyula Sax').every(p=>p.personId==='fide:700029'));
     const sokolovs=players.filter(p=>p.name.includes('Andrei')&&p.name.includes('Sokolov'));
     assert.ok(sokolovs.some(p=>p.personId==='fide:627089'));

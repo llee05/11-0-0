@@ -1,6 +1,7 @@
 // Catalogue loading, snapshot sources, archive and national field reference.
 export {ratingGuide,traitsGuide,teamProfiles,rules} from './app-guides.js';
 export {playerExplorer,renderPeople,playerHistory} from './app-player-explorer.js';
+import {sourceNationById,opponentIndex} from './engine-catalogue.js';
 import { playerName } from './player-biography.js';
 import { copy } from './content.js';
 import { ui } from './app-state.js';
@@ -108,7 +109,7 @@ export function renderArchiveYear(year) {
     }</div>`;
 }
 export function snapshotSource(id = ui.state.offer?.nation) {
-  const nation = nationById(id);
+  const nation = sourceNationById(id);
   if (!nation) return;
   modal(
     `<span class="section-number">${esc(nation.code)} / ${
@@ -158,10 +159,7 @@ export function snapshotSource(id = ui.state.offer?.nation) {
 export function allTimeField() {
   modal(
     `<h2 id="dialog-title">${copy.catalogue.field}</h2>` +
-      `<p class="dialog-lead">Your squad faces these ${
-        OPPONENTS.length
-      } national A/B teams. Each roster combines five distinct players at their best recorded era-balanced ` +
-      `country editions in this catalogue. Teams rank by the average of their four starting boards.</p>` +
+      `<p class="dialog-lead">${copy.difficulty.fieldHelp(OPPONENTS.length)}</p>` +
       `<div class="archive-grid field-grid">${
         OPPONENTS.map(
           (team, i) =>
@@ -181,7 +179,7 @@ export function allTimeField() {
   );
 }
 export function allTimeTeam(id) {
-  const team = OPPONENTS.find((t) => t.id === id);
+  const team = opponentIndex.get(id);
   if (!team) return;
   const field = ui.state.tournament
     ? ui.state.phase === 'results'
@@ -189,11 +187,10 @@ export function allTimeTeam(id) {
       : previewTeams(ui.state.tournament)
     : null;
   const active = field?.find((t) => t.id === id),
+    historical=id.startsWith("historical:"),
     lineup = active?.lineup || team.players;
   modal(
-    `<span class="section-number">ALL-TIME ${esc(team.code)} / TEAM ${
-      team.division
-    }</span><h2 id="dialog-title">${team.flag} ${
+    `<span class="section-number">${esc(historical?copy.difficulty.names[ui.state.difficulty]:copy.difficulty.names.grandmaster)} · ${esc(team.code)}</span><h2 id="dialog-title">${team.flag} ${
       esc(team.name)
     }</h2><p class="dialog-lead">${active?.rating ?? team.rating} Elo across ${
       active
@@ -201,8 +198,7 @@ export function allTimeTeam(id) {
           ? 'the final round’s'
           : 'the next round’s'
         : 'four'
-    } starting boards. Each player uses their strongest era-balanced country edition for this federation, ` +
-      `after allocating each person to one nation.</p><div class="source-roster field-roster">${
+    } starting boards. ${historical?copy.difficulty.historicalRoster:copy.difficulty.allTimeRoster}</p><div class="source-roster field-roster">${
         lineup
           .map((id, i) => {
             const p = playerById(id);

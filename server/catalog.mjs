@@ -30,14 +30,22 @@ export async function readCatalogue(db){
   const editions=await db.all('SELECT e.*,p.name,p.fide_id FROM snapshot_players e JOIN players p ON e.person_id=p.id ORDER BY e.snapshot_id,e.rank');
   const sourceMap=new Map(sources.map(s=>[s.id,{id:s.id,kind:s.kind,url:s.url,date:s.list_date,sha256:s.sha256,notes:JSON.parse(s.notes)}]));
   const periodMap=new Map(periods.map(p=>[p.year,p]));
-  const nations=snapshots.map(s=>({id:s.id,code:s.federation,name:s.country_name,flag:s.flag,year:s.year,kind:s.kind,periodLabel:s.period_label||String(s.year),listedCount:s.listed_count,adjustment:periodMap.get(s.year).adjustment,source:sourceMap.get(periodMap.get(s.year).source_id),players:[]}));
-  const nationMap=new Map(nations.map(n=>[n.id,n]));
-  const players=editions.map(e=>{
+  const allNations=snapshots.map(s=>({id:s.id,code:s.federation,name:s.country_name,flag:s.flag,year:s.year,kind:s.kind,periodLabel:s.period_label||String(s.year),listedCount:s.listed_count,adjustment:periodMap.get(s.year).adjustment,source:sourceMap.get(periodMap.get(s.year).source_id),players:[]}));
+  const nationMap=new Map(allNations.map(n=>[n.id,n]));
+  const allPlayers=editions.map(e=>{
     const nation=nationMap.get(e.snapshot_id);nation.players.push(e.id);
     const source=sourceMap.get(e.source_id)||nation.source;
     return {id:e.id,personId:e.person_id,fideId:e.fide_id,name:e.name,nation:nation.id,offerKind:nation.kind,federation:nation.kind==='legends'?null:nation.code,flag:nation.flag,year:e.edition_year??nation.year,source,rank:e.rank,rawRating:e.raw_rating,eraAdjustment:e.rating-e.raw_rating,rating:e.rating,estimated:source.kind==='historical-estimate',title:e.title};
   });
-  if(nations.some(n=>n.players.length!==5))throw new Error('The database contains an incomplete country snapshot.');
-  const opponents=buildAllTimeTeams(nations,players).slice(0,OPPONENT_COUNT);
-  return {metadata:{...metadata,snapshotCount:nations.length,playerCount:players.length,countryCount:new Set(nations.filter(n=>n.kind==='country').map(n=>n.code)).size,countrySnapshotCount:nations.filter(n=>n.kind==='country').length,legendCount:nations.filter(n=>n.kind==='legends').length,legendPolicy:LEGENDS_POLICY,earliestEditionYear:Math.min(...players.map(p=>p.year)),opponentPolicy:'Best observed era-balanced country edition per person; federation at that edition; latest year breaks ties. A team = first five, B = next five. Strongest 49 teams by four-board mean; Russia and Soviet Union separate.'},nations,players,opponents};
+  if(allNations.some(n=>n.players.length!==5))throw new Error('The database contains an incomplete country snapshot.');
+  // Draft membership remains source-based. The opponent pool retains every
+  // complete sourced country top five, including lists below the draft cutoff.
+  const playerMap=new Map(allPlayers.map(p=>[p.id,p]));
+  const nations=allNations.filter(n=>n.kind==='legends'||n.players.some(id=>playerMap.get(id).rawRating>=metadata.minimumTopRating));
+  const draftIds=new Set(nations.flatMap(n=>n.players));
+  const players=allPlayers.filter(p=>draftIds.has(p.id));
+  const legacyOpponents=buildAllTimeTeams(nations,players).slice(0,OPPONENT_COUNT);
+  const opponents=buildAllTimeTeams(allNations,allPlayers).slice(0,OPPONENT_COUNT);
+  const opponentPool={nations:allNations.filter(n=>n.kind==='country'),players:allPlayers.filter(p=>!draftIds.has(p.id))};
+  return {metadata:{...metadata,snapshotCount:nations.length,playerCount:players.length,countryCount:new Set(nations.filter(n=>n.kind==='country').map(n=>n.code)).size,countrySnapshotCount:nations.filter(n=>n.kind==='country').length,legendCount:nations.filter(n=>n.kind==='legends').length,legendPolicy:LEGENDS_POLICY,earliestEditionYear:Math.min(...players.map(p=>p.year)),opponentPolicy:'Best observed era-balanced country edition per person; federation at that edition; latest year breaks ties. A team = first five, B = next five. Strongest 49 teams by four-board mean; Russia and Soviet Union separate.'},nations,players,opponents,legacyOpponents,opponentPool};
 }

@@ -15,7 +15,7 @@ import {
   nextFatigue,
 } from './player-profile.js';
 export function canDraft(player, squad) {
-  if (!player || squad.filter(Boolean).length >= 5) return false;
+  if (!player || !nationById(player.nation) || squad.filter(Boolean).length >= 5) return false;
   const used = new Set(squad.filter(Boolean).map(id => playerById(id)?.personId));
   return !used.has(player.personId);
 }
@@ -48,8 +48,8 @@ export function drawOffer(state, rng = Math.random) {
   const offer = createOffer(state.challenge ? [] : state.squad, state.challenge ? random(dailyOfferSeed(state.challenge)) : rng);
   return {...state, offer, ...(state.challenge ? {challenge: {...state.challenge, roll: state.challenge.roll + 1}} : {})};
 }
-export function dailyState(date = dailyDate()) {
-  return {...initialState(), challenge: {version: DAILY_VERSION, date, seed: dailySeed(date), roll: 0}};
+export function dailyState(date = dailyDate(), difficulty = 'normal') {
+  return {...initialState(), difficulty, challenge: {version: DAILY_VERSION, difficulty, date, seed: dailySeed(date,difficulty), roll: 0}};
 }
 // Every eligible snapshot remains rollable. Stronger available leaders receive
 // extra weight for strength and depth, matching the all-time field better.
@@ -99,6 +99,7 @@ export function initialState() {
     rulesVersion: RULES_VERSION,
     catalogueRelease: CATALOGUE.release,
     phase: 'draft',
+    difficulty: 'normal',
     mode: 'classic',
     squad: [null, null, null, null, null],
     traits: {},

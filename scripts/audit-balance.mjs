@@ -120,10 +120,10 @@ async function runWorker(){
     try{
       const seed=(0x2B00_A550+Math.imul(task.run+1,997))>>>0,ids=task.cohort.roster.map(p=>p.id),results=[];
       for(const {name,game} of variants){
-        let t=game.startTournament(ids,`Benchmark ${task.cohort.name}`,seed);
+        let t=game.startTournament(ids,`Benchmark ${task.cohort.name}`,seed,null,null,'swiss','grandmaster');
         const initial=t.teams.find(team=>team.id==='YOU');
         while(t.round<11)t=game.simulateRound(game.applyRecommendedLineup(t));
-        if(task.validate&&!game.validSave({...game.initialState(),squad:ids,teamName:initial.name,traits:initial.traits,profiles:initial.profiles,phase:'results',tournament:t}))throw new Error(`Invalid ${name} ${task.cohort.name} completed save.`);
+        if(task.validate&&!game.validSave({...game.initialState(),squad:ids,difficulty:'grandmaster',teamName:initial.name,traits:initial.traits,profiles:initial.profiles,phase:'results',tournament:t}))throw new Error(`Invalid ${name} ${task.cohort.name} completed save.`);
         results.push({variant:name,...diagnose(game,t,seed,task.cohort.name)});
       }
       parentPort.postMessage({results});
@@ -139,7 +139,7 @@ async function main(){
   const temp=mkdtempSync(join(tmpdir(),'11-0-0-balance-')),pool=[];
   try{
     const variants=await buildVariants(temp,args['baseline-ref'],names),db=openDatabase(':memory:');
-    let catalogue;try{catalogue=await readCatalogue(db);}finally{db.close();}
+    let catalogue;try{catalogue=await readCatalogue(db);catalogue.opponents=catalogue.legacyOpponents??catalogue.opponents;}finally{db.close();}
     const cohorts=fixedCohorts(catalogue.players,targets),samples=[],boards=Object.fromEntries(names.map(n=>[n,calibration()])),matches=Object.fromEntries(names.map(n=>[n,calibration()])),cohortMatches=Object.fromEntries(cohorts.map(c=>[c.name,Object.fromEntries(names.map(n=>[n,calibration()]))]));
     const tasks=cohorts.flatMap(cohort=>Array.from({length:runs},(_,i)=>({cohort,run:offset+i,validate:i===0}))),total=tasks.length;let next=0,done=0;
     const started=Date.now();

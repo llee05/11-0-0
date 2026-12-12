@@ -84,7 +84,7 @@ try{
   assert.ok((await expertPage.locator('.comparison-outlook').allTextContents()).every(text=>text.includes('rating-derived estimates hidden')));
   await expertPage.keyboard.press('Escape');await expertPage.getByRole('button',{name:'Quick sim',exact:true}).click();await expertPage.getByRole('button',{name:'Copy result'}).waitFor();
   assert.equal(await expertPage.locator('.player-scoreboard tbody tr').count(),5);assert.equal(await expertPage.locator('.rank-trail button').count(),11);
-  await expertPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v1'))?.runs.length===1);
+  await expertPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v2'))?.runs.length===1);
   const completed=await expertPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   await expertPage.locator('.rank-trail button').first().click();assert.match(await expertPage.locator('.match-heading').textContent(),/ROUND 01/);
   assert.equal(await expertPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),completed);
@@ -93,7 +93,7 @@ try{
   await expertPage.locator('#dialog .rank-trail button').first().click();assert.match(await expertPage.locator('#dialog .match-heading').textContent(),/ROUND 01/);
   await expertPage.keyboard.press('Escape');assert.deepEqual(errors,[]);
   // Independent reports survive incompatible active rules and merge without duplicates.
-  const file=await expertPage.evaluate(()=>({app:'11-0-0',version:1,exportedAt:new Date().toISOString(),game:{...JSON.parse(localStorage.getItem('11-0-0:save:v4')),catalogueRelease:'retired'},runs:JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs}));
+  const file=await expertPage.evaluate(()=>({app:'11-0-0',version:1,exportedAt:new Date().toISOString(),game:{...JSON.parse(localStorage.getItem('11-0-0:save:v4')),catalogueRelease:'retired'},runs:JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs}));
   const activeBeforeReports=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   for(let i=0;i<2;i++){
     await page.getByRole('button',{name:'Saves & offline'}).click();
@@ -102,7 +102,7 @@ try{
     await page.getByRole('button',{name:'Merge reports only'}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),activeBeforeReports);
-  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs.length),1);
+  assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length),1);
   const blockedContext=await browser.newContext();
   await blockedContext.addInitScript(()=>{
     localStorage.setItem('11-0-0:save:v4','{preserve-this-broken-save');

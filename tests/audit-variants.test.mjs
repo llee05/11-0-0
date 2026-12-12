@@ -14,7 +14,7 @@ test('balance audit snapshots runnable baseline and paired variants with unchang
   try {
     const output = join(directory, 'audit.json');
     execFileSync(process.execPath, ['scripts/audit-balance.mjs', '--runs', '2', '--workers', '1',
-      '--baseline-ref', 'HEAD', '--cohorts', '2800', '--include-samples', '--output', output],
+      '--baseline-ref', 'd3af241', '--cohorts', '2800', '--include-samples', '--output', output],
     {cwd: root, stdio: 'pipe', timeout: 180000});
     const report = JSON.parse(readFileSync(output));
     assert.equal(report.metadata.totalTournaments, 6);

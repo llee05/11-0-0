@@ -54,6 +54,7 @@ try {
   await otherTab.getByRole('button',{name:'Dark mode',exact:true}).click();
   await page.waitForFunction(()=>document.documentElement.dataset.theme==='light');
   await otherTab.close();
+  await page.locator('#tournament-difficulty').selectOption('grandmaster');
   assert.ok((await page.locator('.rating-notice').textContent()).includes('not estimates'));
   await page.getByRole('button',{name:'How ratings work'}).click();
   assert.ok((await page.getByRole('dialog').textContent()).includes('2743'));
@@ -347,10 +348,10 @@ try {
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament.teams.slice(1).map(t=>t.profiles)),aiProfiles);
   await page.getByRole('button',{name:'Auto-rotate & finish'}).click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')||'{}')?.runs?.length===1);
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')||'{}')?.runs?.length===1);
   assert.equal(await page.locator('.round-tabs button:not([disabled])').count(),11);
   const completedSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
-  const firstRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs[0]);
+  const firstRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs[0]);
   assert.equal(firstRecord.teamName,'Queensland Knights');
   assert.equal(firstRecord.rounds.length,11);
   await page.getByRole('button',{name:'Best runs',exact:true}).click();
@@ -376,7 +377,7 @@ try {
   await page.keyboard.press('Escape');
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),completedSave);
   await page.reload();await page.getByRole('button',{name:'Copy result'}).waitFor();
-  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs),[firstRecord]);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs),[firstRecord]);
   await page.getByRole('button',{name:'Copy result'}).click();
   const copied=await page.evaluate(()=>navigator.clipboard.readText());
   assert.ok(copied.includes('Queensland Knights'));
@@ -387,10 +388,11 @@ try {
   await page.getByRole('button',{name:'Build another team'}).click();
   await page.getByRole('button',{name:'Start a new draft'}).click();
   assert.equal(await page.locator('.squad-slot.filled').count(),0);
-  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs),[firstRecord]);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs),[firstRecord]);
   // Expert and auto-draft paths, plus mobile layout and a full playthrough.
   await page.setViewportSize({width:390,height:844});
   await page.getByRole('button',{name:'Best runs',exact:true}).click();
+  await page.locator('#history-difficulty').selectOption('grandmaster');
   await page.locator('[data-action="run-details"]').click();
   for(const width of [320,390]){
     await page.setViewportSize({width,height:844});
@@ -487,10 +489,10 @@ try {
     return {game,record:snapshotRun(game,'2026-10-20T12:00:00.000Z')};
   },beforeOrdering);
   const completedContext=await browser.newContext();
-  await completedContext.addInitScript(({game,record})=>{localStorage.setItem('11-0-0:save:v4',JSON.stringify(game));localStorage.setItem('11-0-0:best-runs:v1',JSON.stringify({version:1,runs:[record]}));},completedLegacy);
+  await completedContext.addInitScript(({game,record})=>{localStorage.setItem('11-0-0:save:v4',JSON.stringify(game));localStorage.setItem('11-0-0:best-runs:v2',JSON.stringify({version:1,runs:[record]}));},completedLegacy);
   const completedPage=await completedContext.newPage();await completedPage.goto(url);await completedPage.getByRole('button',{name:'Complete my team'}).waitFor();
   assert.notEqual(await completedPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).rulesVersion),completedLegacy.game.rulesVersion);
-  assert.deepEqual(await completedPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs),[completedLegacy.record]);
+  assert.deepEqual(await completedPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs),[completedLegacy.record]);
   assert.deepEqual(JSON.parse(await completedPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4:backup'))),completedLegacy.game);
   await completedContext.close();
   // Quick Sim is available before drafting and preserves partial or full squads.
@@ -499,9 +501,9 @@ try {
   await quickPage.goto(url);await quickPage.locator('[data-action="quick-sim"]').waitFor();
   await quickPage.locator('[data-action="quick-sim"]').click();
   await quickPage.getByRole('button',{name:'Copy result'}).waitFor();
-  await quickPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')||'{}')?.runs?.length===1);
+  await quickPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')||'{}')?.runs?.length===1);
   let quickSave=await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')));
-  assert.equal(await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs.length),1);
+  assert.equal(await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length),1);
   assert.equal(quickSave.phase,'results');assert.equal(quickSave.tournament.round,11);
   assert.equal(quickSave.tournament.teams.length,50);
   assert.equal(await quickPage.locator('.round-tabs button:not([disabled])').count(),11);
@@ -541,17 +543,17 @@ try {
   assert.deepEqual(quickSave.squad,full.squad);
   assert.deepEqual(quickSave.traits,full.traits);assert.deepEqual(quickSave.profiles,full.profiles);
   assert.equal(quickSave.tournament.rounds.length,11);
-  await quickPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')||'{}')?.runs?.length===3);
-  assert.equal(await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs.length),3);
+  await quickPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')||'{}')?.runs?.length===3);
+  assert.equal(await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length),3);
   await quickPage.getByRole('button',{name:'Build another team'}).click();
   await quickPage.getByRole('button',{name:'Start a new draft'}).click();
   await quickPage.locator('[data-action="quick-sim"]').click();
   await quickPage.getByRole('button',{name:'Copy result'}).waitFor();
   await quickPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results');
-  const topThree=await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs);
+  const topThree=await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs);
   assert.equal(topThree.length,3);assert.equal(new Set(topThree.map(r=>r.id)).size,3);
   await quickPage.reload();await quickPage.getByRole('button',{name:'Copy result'}).waitFor();
-  assert.deepEqual(await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs),topThree);
+  assert.deepEqual(await quickPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs),topThree);
   await quickContext.close();
   // Old reports are independent of current player IDs and active-save rules.
   const historicContext=await browser.newContext();
@@ -562,11 +564,12 @@ try {
   for(const round of historic.rounds)for(const board of round.match.boards)for(const side of ['a','b']){
     if(retired.has(board[side].id)){board[side].id=`retired:${board[side].id}`;board[side].personId=`retired:${board[side].personId}`;}
   }
-  await historicContext.addInitScript(run=>localStorage.setItem('11-0-0:best-runs:v1',JSON.stringify({version:1,runs:[run]})),historic);
+  await historicContext.addInitScript(run=>localStorage.setItem('11-0-0:best-runs:v2',JSON.stringify({version:1,runs:[run]})),historic);
   const historicPage=await historicContext.newPage();historicPage.on('pageerror',error=>errors.push(error.message));
   await historicPage.goto(url);await historicPage.getByRole('button',{name:'Complete my team'}).waitFor();
   const freshSave=await historicPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   await historicPage.getByRole('button',{name:'Best runs',exact:true}).click();
+  await historicPage.locator('#history-difficulty').selectOption('grandmaster');
   await historicPage.locator('[data-action="run-details"]').click();
   assert.equal(await historicPage.locator('.run-detail .board-result').count(),4);
   await historicPage.locator('[data-action="run-view"][data-view="squad"]').click();
@@ -575,17 +578,17 @@ try {
   assert.equal(await historicPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),freshSave);
   await historicContext.close();
   const corruptContext=await browser.newContext();
-  await corruptContext.addInitScript(()=>localStorage.setItem('11-0-0:best-runs:v1','{broken-history'));
+  await corruptContext.addInitScript(()=>localStorage.setItem('11-0-0:best-runs:v2','{broken-history'));
   const corruptPage=await corruptContext.newPage();corruptPage.on('pageerror',error=>errors.push(error.message));
   await corruptPage.goto(url);await corruptPage.getByRole('button',{name:'Complete my team'}).waitFor();
-  assert.equal(await corruptPage.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v1:backup')),'{broken-history');
+  assert.equal(await corruptPage.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v2:backup')),'{broken-history');
   await corruptPage.locator('[data-action="quick-sim"]').click();await corruptPage.getByRole('button',{name:'Copy result'}).waitFor();
-  assert.equal(await corruptPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v1')).runs.length),1);
+  assert.equal(await corruptPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length),1);
   await corruptContext.close();
   const quotaContext=await browser.newContext();
   await quotaContext.addInitScript(()=>{
     const original=Storage.prototype.setItem;
-    Storage.prototype.setItem=function(key,value){if(key==='11-0-0:best-runs:v1')throw new DOMException('Quota exceeded','QuotaExceededError');return original.call(this,key,value);};
+    Storage.prototype.setItem=function(key,value){if(key==='11-0-0:best-runs:v2')throw new DOMException('Quota exceeded','QuotaExceededError');return original.call(this,key,value);};
   });
   const quotaPage=await quotaContext.newPage();quotaPage.on('pageerror',error=>errors.push(error.message));
   await quotaPage.goto(url);await quotaPage.locator('[data-action="quick-sim"]').click();await quotaPage.getByRole('button',{name:'Copy result'}).waitFor();

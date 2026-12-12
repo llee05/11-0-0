@@ -18,9 +18,9 @@ import { count, esc } from './app-markup.js';
 import { canMutate } from './app-storage.js';
 import { ordinal } from './app-reports.js';
 import { beginMatchReveal, endMatchReveal } from './app-reveal.js';
-export function newDraft(date = null) {
+export function newDraft(date = null, difficulty = 'normal') {
   endMatchReveal();
-  ui.state = date ? dailyState(date) : initialState();
+  ui.state = date ? dailyState(date,difficulty) : initialState();
   ui.selectedSlot = 0;
   ui.swapSlot = null;
   ui.selectedRound = null;
@@ -160,7 +160,7 @@ export async function share() {
   const result =
     `11–0–0 · Fantasy Chess Olympiad\n${ui.state.teamName}: ${me.w}–${me.d}–${me.l} | ${
       ordinal(rank)
-    } / ${t.teams.length} | ${me.mp} match points\n${
+    } · ${copy.difficulty.names[t.difficulty]} / ${t.teams.length} | ${me.mp} match points\n${
       t.squad
         .slice(0, 4)
         .map((id) => playerById(id).name)
