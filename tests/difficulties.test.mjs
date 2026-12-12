@@ -1,11 +1,12 @@
 import test from 'node:test';
+import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import assert from 'node:assert/strict';
 import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
 import * as g from '../dist/engine.js';
 import {tournamentOpponents} from '../dist/engine-catalogue.js';
-import {DIFFICULTIES,OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
+import {DIFFICULTIES,OPPONENT_POLICY,PREVIOUS_OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
 import {dailySeed} from '../dist/daily-challenge.js';
 import {snapshotRun,validRun,keepBestRuns,parseRunHistory,serializeRunHistory} from '../dist/run-history.js';
 import {careerRecord,emptyCareer,addCareerRecord,careerStats,parseCareer,writeCareer,readCareer,LEGACY_CAREER_KEY,CAREER_KEY} from '../dist/career.js';
@@ -40,7 +41,7 @@ test('Master registers strongest non-overlapping source top fives, Grandmaster u
   assert.equal(gm[0].id,'alltime:URS:A');
   const mean=teams=>teams.reduce((sum,t)=>sum+t.players.slice(0,4).reduce((s,id)=>s+g.playerById(id).rating,0)/4,0)/teams.length;
   for(const count of [11,49]){
-    const m=mean(master.slice(0,count)),h=mean(gm.slice(0,count));
+    const m=mean(tournamentOpponents('master',count,4)),h=mean(gm.slice(0,count));
     assert.ok(h>m);
     const normals=Array.from({length:20},(_,seed)=>mean(tournamentOpponents('normal',count,seed)));
     assert.ok(normals.reduce((s,n)=>s+n,0)/20<m);
@@ -160,4 +161,29 @@ test('migrated drafts preserve offers but new tournaments report the current cat
   const restored=g.restoreSave(old);assert.ok(restored);assert.deepEqual(restored.offer,old.offer);
   const completed=g.quickSim(restored,475);assert.equal(completed.difficulty,'grandmaster');assert.ok(g.validSave(completed));
   assert.equal(snapshotRun(completed).catalogueRelease,catalogue.metadata.release);
+});
+
+
+test('registered previous difficulty fields resume with the same next round after selection tuning',()=>{
+  const fixture=JSON.parse(readFileSync(new URL('./fixtures/difficulty-policy-1.json',import.meta.url)));
+  for(const {game,nextRoundHash} of fixture.rows){
+    const before=structuredClone(game),restored=g.restoreSave(game);assert.ok(restored);assert.deepEqual(game,before);
+    assert.equal(restored.tournament.opponentPolicy,PREVIOUS_OPPONENT_POLICY);
+    assert.deepEqual(restored.tournament.teams,game.tournament.teams);
+    const next=g.simulateRound(g.applyRecommendedLineup(restored.tournament));
+    const normalized=JSON.parse(JSON.stringify(next.rounds[0],(_key,value)=>typeof value==='number'&&!Number.isInteger(value)?Number(value.toPrecision(12)):value));
+    assert.equal(createHash('sha256').update(JSON.stringify(normalized)).digest('hex'),nextRoundHash);
+  }
+});
+
+test('round robin changes selection only; Swiss and Grandmaster fields retain their previous registration',()=>{
+  for(let seed=0;seed<20;seed++)for(const difficulty of DIFFICULTIES){
+    const old=tournamentOpponents(difficulty,49,seed,false,PREVIOUS_OPPONENT_POLICY),current=tournamentOpponents(difficulty,49,seed);
+    assert.deepEqual(current,old);
+    if(difficulty==='grandmaster')assert.deepEqual(tournamentOpponents(difficulty,11,seed,false,PREVIOUS_OPPONENT_POLICY),tournamentOpponents(difficulty,11,seed));
+  }
+  const early=tournamentOpponents('master',11,1),swiss=tournamentOpponents('master',49,1);
+  assert.equal(new Set(early.map(t=>t.code)).size,11);
+  const counts=new Map();for(const t of swiss)counts.set(t.code,(counts.get(t.code)??0)+1);
+  assert.ok([...counts.values()].every(n=>n<=2));assert.ok([...counts.values()].some(n=>n===2));
 });

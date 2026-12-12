@@ -1,4 +1,4 @@
-import {validDifficulty,difficultyId,OPPONENT_POLICY} from './tournament-difficulties.js';
+import {validDifficulty,difficultyId,validOpponentPolicy} from './tournament-difficulties.js';
 import {formatById,roundRobinPairs} from './tournament-formats.js';
 import {validChallenge} from './daily-challenge.js';
 // Active-save compatibility and temporal report validation. No browser storage.
@@ -77,8 +77,8 @@ function validateTournament(s) {
   const t = s.tournament, format = formatById(s.format), teamCount = format.teams;
   const legacy=!t?.opponentPolicy||t.opponentPolicy==='legacy-alltime-3';
   if(!t||!validDifficulty(t.difficulty)||difficultyId(t.difficulty)!==difficultyId(s.difficulty)||
-    (legacy ? difficultyId(t.difficulty)!=='grandmaster' : t.opponentPolicy!==OPPONENT_POLICY))return false;
-  const field=tournamentOpponents(difficultyId(t.difficulty),teamCount-1,t.seed,legacy);
+    (legacy ? difficultyId(t.difficulty)!=='grandmaster' : !validOpponentPolicy(t.opponentPolicy)))return false;
+  const field=tournamentOpponents(difficultyId(t.difficulty),teamCount-1,t.seed,legacy,t.opponentPolicy);
   if (
     s.offer || s.squad.some(id => !id) || !t || !Number.isInteger(t.seed) || !formatById(t.format) || formatById(t.format).id !== format.id ||
     (s.challenge && t.seed !== s.challenge.seed) ||

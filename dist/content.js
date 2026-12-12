@@ -7,7 +7,7 @@ export const copy = {
     names: {normal: "Normal", master: "Master", grandmaster: "Grandmaster"},
     notes: {
       normal: "Seeded historical country-year top fives. Stronger editions receive more weight. One roster per federation.",
-      master: "The strongest historical single-year national top fives, with up to two editions per federation. Stronger rosters register first; no person appears on two opponents.",
+      master: "The strongest historical single-year national top fives, with up to two editions per federation in Swiss and one in round robin. Stronger rosters register first; no person appears on two opponents.",
       grandmaster: "All-time national A/B squads, ranked by their best observed era-balanced editions. Sampled lists may miss career peaks.",
     },
     rosterLabel: name => `View roster: ${name}`,

@@ -1,5 +1,5 @@
 // Configured catalogue, roster ordering and catalogue-dependent memoization.
-import {historicalRosters,selectHistorical} from './tournament-difficulties.js';
+import {historicalRosters,selectHistorical,OPPONENT_POLICY} from './tournament-difficulties.js';
 import { OPPONENT_COUNT } from './tournament-rules.js';
 import { RATING_RULESET, ERA_ADJUSTMENT_CAP } from './rating-rules.js';
 // SQL supplies the versioned catalogue through an API or a static build export.
@@ -77,13 +77,13 @@ export function sortBoards(squad) {
 export const rosterRating = ids =>
   average([...ids].sort((a, b) => playerById(b).rating - playerById(a).rating).slice(0, 4));
 
-export function tournamentOpponents(difficulty, count, seed, legacy = false) {
+export function tournamentOpponents(difficulty, count, seed, legacy = false, policy = OPPONENT_POLICY) {
   if(legacy)return LEGACY_OPPONENTS.slice(0,count);
   if(difficulty==='grandmaster')return OPPONENTS.slice(0,count);
-  const key=`${difficulty}:${count}:${difficulty==='master'?0:seed}`;
+  const key=`${policy}:${difficulty}:${count}:${difficulty==='master'?0:seed}`;
   if(!fieldCache.has(key)) {
     if(fieldCache.size>=128)fieldCache.delete(fieldCache.keys().next().value);
-    fieldCache.set(key,selectHistorical(HISTORICAL_OPPONENTS,playerById,count,seed,difficulty));
+    fieldCache.set(key,selectHistorical(HISTORICAL_OPPONENTS,playerById,count,seed,difficulty,policy));
   }
   return structuredClone(fieldCache.get(key));
 }
