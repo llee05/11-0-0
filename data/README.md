@@ -4,7 +4,7 @@
 
 Reproduce the official-list extraction with `npm run data:import` (Python 3 required), then update the local persistent SQLite catalogue with `npm run db:seed`. Normal startup imports checked-in observations without fetching third-party sites. `RATINGS_CACHE` selects the source archive cache; `DATABASE_PATH` selects the local SQL file.
 
-Published ratings remain immutable in `rawRating`. Gameplay uses the shared `era-balanced-1` rank mapping to January 2026, capped at ±150, stored separately as `eraAdjustment` and game `rating`. These are fictional balance values, not measured modern playing strengths. The same policy applies to both sides, including Legends; country top fives follow source rankings. The playable SQL catalogue follows the [country-year eligibility rule](../README.md#comparing-eras). The checked-in observations keep the excluded snapshots and top-100 statistics for provenance.
+Published ratings remain immutable in `rawRating`. Gameplay uses the shared `era-balanced-1` rank mapping to January 2026, capped at ±150, stored separately as `eraAdjustment` and game `rating`. These are fictional balance values, not measured modern playing strengths. The same policy applies to both sides, including Legends; country top fives follow source rankings. The SQL catalogue separates draft eligibility from opponent eligibility; see the [country-year eligibility rule](../README.md#comparing-eras). The checked-in observations retain source snapshots and top-100 statistics for provenance.
 
 The January lists are used except July 1972 and May 1974, the available archive dates. Explicitly inactive players are excluded. All sexes and titles are eligible, but the early archive omits much of the women's list and does not consistently supply activity flags. These limitations are preserved in each source's notes. No Olympiad roster or participation filter is used.
 
@@ -17,7 +17,7 @@ Original sources: [FIDE downloads](https://ratings.fide.com/download_lists.phtml
 
 ## All-time national lineups and identities
 
-`server/all-time.mjs` derives national A/B opponents from the playable SQL editions using the [all-time tournament field rules](../README.md#all-time-tournament-field).
+`server/all-time.mjs` derives Grandmaster’s national A/B opponents from the complete SQL country-edition pool using the [all-time tournament field rules](../README.md#all-time-tournament-field).
 
 Legends are excluded from national allocation. The field uses the best game-rated country editions in these observations; two-year sampling, country top-five limits and selective early coverage make it incomplete as an all-time record. No unsourced career peaks or inferred nationalities are added.
 
