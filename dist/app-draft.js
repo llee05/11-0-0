@@ -30,6 +30,38 @@ import {
 } from './app-markup.js';
 import { traitById } from './traits.js';
 import { SWINGS, FORM_ELO } from './player-profile.js';
+import { candidateFit, squadFit } from './squad-strategy.js';
+
+function fitNotes(trait, profile, available = true, squad = ui.state.squad) {
+  const notes = copy.strategy, fit = candidateFit(trait, profile, squad, ui.state.traits, ui.state.profiles);
+  const conditions = ids => ids.map(id => notes.conditions[id]).join(', ');
+  const targets = ids => ids.map(id => notes.targets[id]).join(', ');
+  return `<span class="draft-fit">${[
+    fit.conditions.length ? notes.preferred(conditions(fit.conditions)) : notes.steady,
+    ...(available && squad.some(Boolean) ? [fit.adds.length ? notes.adds(conditions(fit.adds)) : fit.conditions.length ? notes.shares : ''] : []),
+    fit.counters.length ? notes.counters(targets(fit.counters)) : '',
+    available && squad.some(Boolean) && fit.addsCounters.length ? notes.addsCounters(targets(fit.addsCounters)) : '',
+    fit.cautions.length ? notes.cautions(targets(fit.cautions)) : '',
+  ].filter(Boolean).map(text => `<span>${esc(text)}</span>`).join('')}</span>`;
+}
+
+function squadOptions() {
+  const notes = copy.strategy, state = ui.state,
+    fit = squadFit(state.squad, state.traits, state.profiles), reserve = state.squad[4];
+  const rows = Object.entries(notes.conditions).map(([key, label]) => {
+    const players = fit.filter(p => p.conditions.includes(key));
+    return players.length ? `<div><dt>${label}</dt><dd>${players.map(p => `${esc(playerById(p.id).name)}${p.id === reserve ? ` (${notes.reserveRole})` : ''}`).join(', ')}</dd></div>` : '';
+  }).join('');
+  const counters = Object.entries(notes.targets).map(([key, label]) => {
+    const players = fit.filter(p => p.counters.includes(key));
+    return players.length ? `<div><dt>${esc(label)}</dt><dd>${players.map(p => `${esc(playerById(p.id).name)}${p.id === reserve ? ` (${notes.reserveRole})` : ''}`).join(', ')}</dd></div>` : '';
+  }).join('');
+  return `<aside class="squad-options"><h3>${notes.title}</h3><p>${notes.help}</p>${
+    fit.length ? `<dl>${rows || `<div><dd>${notes.noSpecialty}</dd></div>`}</dl>` : `<p>${notes.empty}</p>`
+  }${counters ? `<h4>${notes.matchup}</h4><dl>${counters}</dl>` : ''}${reserve ? `<h4>${notes.reserve}</h4><p>${notes.reserveHelp}</p>${
+    fitNotes(state.traits[reserve], state.profiles[reserve], true, state.squad.slice(0, 4))
+  }<p>${notes.workload(14 - state.profiles[reserve].stamina)}</p>` : ''}</aside>`;
+}
 function hero() {
   const nation = ui.state.offer ? nationById(ui.state.offer.nation) : null;
   return `<section class="hero"><div class="edition-line"><span>TEAM SELECTION / PICK ${
@@ -98,7 +130,7 @@ function squadPanel() {
           ? '????'
           : average(ui.state.squad.slice(0, 4))
         : '—'
-    }<small> ELO</small></strong></div></div><div class="squad-profiles">` +
+    }<small> ELO</small></strong></div></div>${squadOptions()}<div class="squad-profiles">` +
     `<button class="text-button on-dark" data-action="profiles" ${
       count() ? '' : 'disabled'
     }>Team profiles ↗</button></div><div class="squad-panel-bottom"><span><span class="mint-dot"></span> ${
@@ -155,7 +187,7 @@ export function compareDraft() {
               } Elo</dd></div><div><dt>Starting form</dt><dd>${
                 signed(profile.form * FORM_ELO)
               } ${copy.draft.formChange}</dd></div>` +
-              `</dl>
+              `</dl>${fitNotes(trait, profile, available)}
         <button class="secondary-button" data-action="pick" data-id="${esc(id)}" ${
                 available ? '' : 'disabled'
               }>Enter ${esc(p.name)} ↗</button></article>`
@@ -163,7 +195,7 @@ export function compareDraft() {
           })
           .join('')
       }</div>
-    <p class="planning-note">${
+    <p class="planning-note">${copy.strategy.basis}</p><p class="planning-note">${
         classic
           ? copy.draft.reference
           : copy.draft.expert
@@ -198,7 +230,7 @@ function candidateCard(id) {
         : ''
     }</span>${traitBadge(p, ui.state.offer.traits[id])}<span class="trait-description">${
       esc(traitById(ui.state.offer.traits[id])?.description || 'No match modifier.')
-    }</span>${profileMarkup(ui.state.offer.profiles[id])}<button class="entry-action" data-action="pick" data-id="${esc(p.id)}" ${ui.busy || !available ? 'disabled' : ''}>${
+    }</span>${profileMarkup(ui.state.offer.profiles[id])}${fitNotes(ui.state.offer.traits[id], ui.state.offer.profiles[id], available)}<button class="entry-action" data-action="pick" data-id="${esc(p.id)}" ${ui.busy || !available ? 'disabled' : ''}>${
       available
         ? `Enter ${esc(p.name.split(' ').at(-1))} ↗`
         : 'Already entered'

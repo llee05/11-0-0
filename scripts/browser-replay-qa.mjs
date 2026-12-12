@@ -14,6 +14,30 @@ try {
   await page.getByRole('button',{name:'Complete my team'}).click();
   await page.getByRole('button',{name:'Enter the Olympiad'}).click();
   assert.match(await page.locator('.format-stamp').textContent(),/Early round robin/);
+  // Reserve alternatives are read-only; the existing select applies exact-slot changes.
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).phase==='tournament');
+  const preparationSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
+  await page.locator('[data-action="board-order"]').first().click();
+  await page.locator('.reserve-options summary').click();
+  assert.equal(await page.locator('.reserve-options tbody tr').count(),4);
+  assert.equal(await page.locator('.matchup-note').count(),8);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),preparationSave);
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`${width}px reserve alternatives`);
+  }
+  const t=JSON.parse(preparationSave).tournament;
+  const expectedChange=Number(await page.locator('.reserve-options tbody tr').first().locator('td').last().textContent());
+  const initialProjection=parseFloat(await page.locator('.preparation-summary strong').textContent());
+  await page.locator('#rest-player').selectOption(t.squad[0]);
+  await page.waitForFunction(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament.squad[4]===id,t.squad[0]);
+  const rotated=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament);
+  assert.deepEqual(rotated.squad,[t.squad[4],...t.squad.slice(1,4),t.squad[0]]);
+  assert.deepEqual(rotated.loads,t.loads);
+  const newProjection=parseFloat(await page.locator('.preparation-summary strong').textContent());
+  assert.ok(Math.abs(newProjection-initialProjection-expectedChange)<=0.02);
+  assert.equal(await page.locator('#rest-player').evaluate(el=>el===document.activeElement),true);
+  await page.keyboard.press('Escape');
   await page.getByRole('button',{name:'Auto-rotate & finish'}).click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.getByRole('button',{name:'Full standings',exact:true}).click();
@@ -53,6 +77,8 @@ try {
   await page.reload();await page.locator('.candidate').first().waitFor();
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer),first.offer);
   assert.equal(await page.locator('.replay-controls .daily-stamp').textContent(),stamp);
+  assert.equal(await page.locator('.candidate .draft-fit').count(),5);
+  assert.equal(await page.locator('.squad-options').count(),1);
   for(const width of [1440,390,320]){
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width}px daily layout`);
@@ -62,6 +88,7 @@ try {
   await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v1')).records.length===2);
   const daily=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v1')).records.find(r=>r.daily));
+  const dailyTournament=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament);
   assert.equal(daily.seed,first.challenge.seed);assert.equal(daily.daily.date,first.challenge.date);
   await page.locator('.result-career [data-action="daily"]').click();
   assert.equal(await page.locator('[data-action="daily-confirm"]').textContent(),'Replay today’s challenge →');
@@ -69,7 +96,19 @@ try {
   await page.getByRole('button',{name:'Draw an offer'}).click();await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer!==null);
   assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer),first.offer);
-  await page.locator('[data-action="quick-sim"]').click();await page.getByRole('button',{name:'Copy result'}).waitFor();
+  await page.getByRole('button',{name:'Complete my team'}).click();
+  assert.match(await page.locator('.squad-options').textContent(),/Reserve choice/);
+  await page.getByRole('button',{name:'Enter the Olympiad'}).click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).phase==='tournament');
+  const dailyBefore=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
+  await page.locator('[data-action="board-order"]').first().click();
+  await page.locator('.reserve-options summary').click();
+  assert.equal(await page.locator('.reserve-options tbody tr').count(),4);
+  assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),dailyBefore);
+  await page.keyboard.press('Escape');
+  await page.getByRole('button',{name:'Auto-rotate & finish'}).click();
+  await page.getByRole('button',{name:'Copy result'}).waitFor();
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament),dailyTournament);
   await page.reload();await page.getByRole('button',{name:'Copy result'}).waitFor();
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v1')).records.length),2);
   await page.locator('nav [data-action="career"]').click();

@@ -21,7 +21,25 @@ import {
   roundFixtures,
   lineupExpectation,
 } from './engine.js';
-import { contextLabel } from './traits.js';
+import { contextLabel, traitLabel } from './traits.js';
+import { styleById } from './player-profile.js';
+import { reserveOptions } from './squad-strategy.js';
+
+function matchupNote(player) {
+  return `<p class="matchup-note">${esc(copy.strategy.match(styleById(player.style).name,
+    signed(player.styleBonus), traitLabel(player.trait), signed(player.traitBonus)))}</p>`;
+}
+
+function reserveComparison(tournament, own) {
+  const notes = copy.strategy, reserve = playerById(tournament.squad[4]);
+  return `<details class="reserve-options"><summary>${notes.alternatives}</summary><p>${notes.alternativesHelp}</p>
+    <p><strong>${esc(notes.incoming(reserve.name))}</strong></p><table><thead><tr>
+    <th scope="col">${notes.board}</th><th scope="col">${notes.rest}</th><th scope="col">${notes.score}</th><th scope="col">${notes.delta}</th>
+    </tr></thead><tbody>${reserveOptions(tournament).map(option => `<tr><td>${option.slot + 1}</td>
+      <th scope="row">${esc(playerById(option.rest).name)}<small>${notes.restLoad(own.loads[option.rest], Math.max(0, own.loads[option.rest] - 30))}</small><small>${notes.reserveEffect(signed(option.player.styleBonus), signed(option.player.traitBonus))}</small></th>
+      <td>${option.score.toFixed(2)}</td><td>${signed(Number(option.change.toFixed(2)))}</td></tr>`).join('')}</tbody></table>
+    <p>${notes.scoreHelp}</p></details>`;
+}
 function forecastPlayer(p, white) {
   return `<div class="forecast-player"><span class="piece-colour"><i class="color-dot ${
     white ? 'white' : 'black'
@@ -35,7 +53,7 @@ function forecastPlayer(p, white) {
     p.rating
   }<small>EFFECTIVE ELO</small></span></div>${traitBadge(p, p.trait)}${
     profileMarkup(p, p.form)
-  }<p class="rating-calculation">${sourceValue(p)} source ${
+  }${matchupNote(p)}<p class="rating-calculation">${sourceValue(p)} source ${
     signed(p.eraAdjustment ?? 0)
   } era = ${p.baseRating} game; ${signed(p.traitBonus)} trait ${signed(p.styleBonus)} style ${
     signed(p.formBonus)
@@ -123,7 +141,7 @@ export function matchPreparation(focusBoard = null, message = '') {
           )
           .join('')
       }</select><p>The incoming reserve takes the vacated board. A round of rest removes 30 load and moves ` +
-      `form toward neutral.</p></div>
+      `form toward neutral.</p></div>${reserveComparison(t, own)}
     <aside class="lineup-advice"><h3>${copy.planning.advice}</h3>` +
       `<strong>Rest: ${playerName(rest)}</strong><p>Load ${own.loads[rest.id]} → ${
         Math.max(0, own.loads[rest.id] - 30)

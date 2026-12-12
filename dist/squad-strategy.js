@@ -1,0 +1,67 @@
+// Read-only scouting notes from the existing board resolver. These reference
+// situations describe game archetypes, never new abilities or team bonuses.
+import {resolveBoard} from './engine-match.js';
+import {previewRound, rotateReserve} from './engine-tournament.js';
+import {ROUND_COUNT} from './engine-rules.js';
+
+const conditions = [
+  ['theory', 'theory', null], ['sharp', 'sharp', null], ['quiet', 'quiet', null],
+  ['rook', 'technical', 'rook'], ['minor', 'technical', 'minor'],
+];
+const targets = [
+  {id: 'attacking', trait: 'attacker', style: 'attacking'},
+  {id: 'theory', trait: 'preparation', style: 'positional'},
+  {id: 'unorthodox', trait: 'unorthodox', style: 'attacking'},
+  {id: 'prophylaxis', trait: 'prophylaxis', style: 'defensive'},
+];
+const neutral = {rating: 2720, trait: null, style: 'universal'};
+const ownEffect = board => board.a.styleBonus + board.a.traitBonus;
+
+export function playerFit(trait, profile) {
+  if (!profile) return {conditions: [], counters: [], cautions: []};
+  const player = {...neutral, trait, style: profile.style};
+  const effects = conditions.map(([id, kind, ending]) => {
+    const context = {kind, ending, timePressure: false};
+    return {id, context, bonus: ownEffect(resolveBoard(player, neutral, context, true))};
+  });
+  const peak = Math.max(...effects.map(e => e.bonus));
+  const floor = Math.min(...effects.map(e => e.bonus));
+  const preferred = peak > floor ? effects.filter(e => e.bonus === peak).map(e => e.id) : [];
+  if (effects.some(e => ownEffect(resolveBoard(player, neutral, {...e.context, timePressure: true}, true)) > e.bonus))
+    preferred.push('pressure');
+  const counters = [], cautions = [];
+  for (const target of targets) {
+    // Compare with the neutral opponent. Both trait and style counters count;
+    // reductions from opposing abilities remain visible as cautions.
+    const differences = effects.map(e => ownEffect(resolveBoard(player, {...neutral, ...target}, e.context, true)) - e.bonus);
+    if (differences.some(n => n > 0)) counters.push(target.id);
+    if (differences.some(n => n < 0)) cautions.push(target.id);
+  }
+  return {conditions: preferred, counters, cautions};
+}
+
+export function squadFit(squad, traits, profiles) {
+  return squad.filter(Boolean).map(id => ({id, ...playerFit(traits[id], profiles[id])}));
+}
+
+export function candidateFit(trait, profile, squad, traits, profiles) {
+  const fit = playerFit(trait, profile), existing = squadFit(squad, traits, profiles);
+  const covered = new Set(existing.flatMap(p => p.conditions));
+  const counters = new Set(existing.flatMap(p => p.counters));
+  return {...fit, adds: fit.conditions.filter(id => !covered.has(id)),
+    addsCounters: fit.counters.filter(id => !counters.has(id))};
+}
+
+const boardScore = (board, us) => (us ? board.probabilities.win : board.probabilities.loss) + board.probabilities.draw / 2;
+// Exact-slot substitutions use today's existing forecast, including its fixed
+// daily performance. No game is played and no load, fixture or save is changed.
+export function reserveOptions(tournament) {
+  if (!tournament || tournament.round >= ROUND_COUNT) return [];
+  const current = previewRound(tournament), us = current.a === 'YOU';
+  return tournament.squad.slice(0, 4).map((rest, slot) => {
+    const changed = previewRound(rotateReserve(tournament, slot)), board = changed.boards[slot];
+    return {rest, slot, incoming: tournament.squad[4],
+      score: boardScore(board, us), change: boardScore(board, us) - boardScore(current.boards[slot], us),
+      player: us ? board.a : board.b, opponent: us ? board.b : board.a};
+  });
+}

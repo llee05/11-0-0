@@ -13,8 +13,18 @@ try{
   await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.offer);
   const before=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
+  assert.equal(await page.locator('.candidate .draft-fit').count(),5);
+  const fitNotes=await page.locator('.candidate .draft-fit').allTextContents();
+  assert.ok(fitNotes.every(text=>/Best conditions:|No condition preference/.test(text)));
+  assert.match(await page.locator('.squad-options').textContent(),/Each player’s own style and trait apply to their board/);
+  for(const width of [320,390,1440]){
+    await page.setViewportSize({width,height:900});
+    assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width}px draft options`);
+    for(const note of await page.locator('.candidate .draft-fit').all())assert.ok(await note.evaluate(el=>el.scrollWidth<=el.clientWidth));
+  }
   await page.getByRole('button',{name:'Compare candidates'}).click();
   assert.equal(await page.locator('.comparison-card').count(),5);
+  assert.deepEqual(await page.locator('.comparison-card .draft-fit').allTextContents(),fitNotes);
   assert.match(await page.locator('.comparison-grid').textContent(),/reference board score/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),before);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));}
@@ -24,6 +34,7 @@ try{
   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).squad.includes(id),id);
   const picked=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')));
   assert.ok(picked.squad.includes(id));assert.deepEqual(picked.profiles[id],JSON.parse(before).offer.profiles[id]);
+  assert.ok(await page.locator('.squad-options dd').count()>0);
   await page.getByRole('button',{name:'PLAYERS & EDITIONS'}).click();
   await page.getByLabel('PLAYER, COUNTRY OR YEAR').fill('Fischer');
   const discoverySave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
@@ -67,6 +78,8 @@ try{
   const expertText=await expertPage.locator('.comparison-grid').textContent();
   assert.ok(!/reference board score|game Elo|Best available estimate/.test(expertText));
   assert.equal(await expertPage.locator('.comparison-card').count(),5);
+  assert.equal(await expertPage.locator('.comparison-card .draft-fit').count(),5);
+  assert.ok((await expertPage.locator('.draft-fit').allTextContents()).every(text=>!/\d|Elo|%|rank/.test(text)));
   assert.equal(await expertPage.locator('.comparison-card>p>strong').count(),0);
   assert.ok((await expertPage.locator('.comparison-outlook').allTextContents()).every(text=>text.includes('rating-derived estimates hidden')));
   await expertPage.keyboard.press('Escape');await expertPage.getByRole('button',{name:'Quick sim',exact:true}).click();await expertPage.getByRole('button',{name:'Copy result'}).waitFor();
