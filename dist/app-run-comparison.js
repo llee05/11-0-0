@@ -48,7 +48,7 @@ function playerCard(player, shared, ratingRules) {
     ${shared ? `<p class="run-compare-note">${text.sharedPlayer}</p>` : ''}
     ${traitBadge(player, player.trait)}<p>${esc(styleById(player.profile.style).name)} · ${esc(text.profile(player.profile.stamina, player.profile.consistency))}</p>
     <dl class="run-compare-metadata">${[
-      [text.sourceRating, player.rawRating ?? player.rating],
+      [text.sourceRating, esc(player.rawRating ?? player.rating)],
       ...(ratingRules ? [[text.gameRating, player.rating]] : []),
       [text.boardPoints, `${label(player.points)} / ${player.games}`],
       [text.boardRecord, esc(text.record(player))], [text.rests, player.rests],

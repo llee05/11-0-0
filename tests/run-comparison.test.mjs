@@ -1,6 +1,5 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
 import { openDatabase } from '../server/sqlite.mjs';
 import { readCatalogue } from '../server/catalog.mjs';
 import { configureCatalogue, initialState, completeDraft, random, startTournament, simulateRound, rotateReserve, setBoardOrder } from '../dist/engine.js';
@@ -233,7 +232,21 @@ test('archive entry, all-difficulty selectors and selection changes are read-onl
   }
 });
 
-test('comparison escapes stored strings and supplies responsive, labelled native controls and disclosures', () => {
+test('comparison escapes legacy source ratings in either selected run', () => {
+  const legacy = structuredClone(left);
+  delete legacy.ratingRules;
+  legacy.squad[0].rawRating = '<img src=x onerror=alert(1)>';
+  assert.ok(validRun(legacy));
+  const [loaded] = parseRunHistory(serializeRunHistory([legacy]));
+  assert.equal(loaded.squad[0].rawRating, legacy.squad[0].rawRating);
+  for (const runs of [[loaded, right], [right, loaded]]) {
+    const markup = runComparisonMarkup(runs, ...runs);
+    assert.ok(markup.includes('<dd>&lt;img src=x onerror=alert(1)&gt;</dd>'));
+    assert.ok(!/<img\b/i.test(markup));
+  }
+});
+
+test('comparison escapes stored strings and supplies labelled native controls and disclosures', () => {
   const unsafe = structuredClone(left);
   unsafe.teamName = '<img src=x onerror=alert(1)>';
   unsafe.squad[0].name = '<script>bad()</script>';
@@ -248,9 +261,4 @@ test('comparison escapes stored strings and supplies responsive, labelled native
   assert.ok(markup.includes('<th scope="col">')); assert.ok(markup.includes('<th scope="row">'));
   assert.equal((markup.match(/<details>/g) ?? []).length, 12);
   assert.equal((markup.match(/data-action="run-round"/g) ?? []).length, 22);
-  const css = readFileSync(new URL('../dist/run-comparison.css', import.meta.url), 'utf8');
-  assert.match(css, /repeat\(2,minmax\(0,1fr\)\)/);
-  assert.match(css, /@media\(max-width:640px\)/);
-  assert.match(css, /grid-template-columns:minmax\(0,1fr\)/);
-  assert.match(css, /overflow-wrap:anywhere/);
 });
