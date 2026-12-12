@@ -27,6 +27,8 @@ import {
   previewTeams,
 } from './engine.js';
 import { ERA_DISCLAIMER } from './rating-rules.js';
+// Reference history includes sourced editions below the draft eligibility cutoff.
+export let recordEditions = [];
 export async function loadCatalogue() {
   $('#main').innerHTML =
     `<div class="content-wrap catalogue-loading" role="status">${copy.catalogue.loading}</div>`;
@@ -34,7 +36,9 @@ export async function loadCatalogue() {
     const response = await (window.__cataloguePromise ||
       fetch(document.querySelector('meta[name="catalogue-url"]')?.content || '/api/catalog'));
     if (!response.ok) throw new Error('Catalogue unavailable');
-    configureCatalogue(await response.json());
+    const catalogue = await response.json();
+    configureCatalogue(catalogue);
+    recordEditions = [...catalogue.players, ...(catalogue.opponentPool?.players ?? [])];
   } catch (error) {
     $('#main').innerHTML =
       `<div class="content-wrap catalogue-loading"><h1>${copy.catalogue.unavailable}</h1>` +
