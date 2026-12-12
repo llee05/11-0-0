@@ -73,7 +73,16 @@ jobs:
           QA_URL=http://localhost:4174/11-0-0/ QA_DIFFICULTY_OFFLINE=1 node scripts/browser-difficulties-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_REPLAY_OFFLINE=1 node scripts/browser-replay-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_RECORDS_OFFLINE=1 node scripts/browser-player-records-qa.mjs
+          QA_URL=http://localhost:4174/11-0-0/ QA_COMPARISON_ARTIFACTS="$RUNNER_TEMP/run-comparison" node scripts/browser-run-comparison-qa.mjs
           kill $PREVIEW_PID
+      - name: Upload archived-run comparison screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: run-comparison-screenshots
+          path: ${{ runner.temp }}/run-comparison/
+          if-no-files-found: error
+          retention-days: 7
 
   hosted-build:
     runs-on: ubuntu-latest
