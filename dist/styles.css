@@ -888,3 +888,13 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 @media(max-width:650px){.replay-controls{grid-template-columns:minmax(0,1fr)}}
 
 .team-roster-link{font:inherit;color:inherit;text-align:left;padding:0;border:0;background:none;cursor:pointer;text-decoration:underline;text-decoration-style:dotted;text-underline-offset:3px}
+
+/* Swap comparisons stay optional within the existing match sheet. */
+.placement-options{border-top:1px solid var(--line);margin-top:16px;padding-top:8px;min-width:0}
+.placement-options summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}
+.placement-options p,.matchup-status,.forecast-load{font-size:14px!important;line-height:1.6}
+.placement-options table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
+.placement-options th,.placement-options td{text-align:left;vertical-align:top;overflow-wrap:anywhere;padding:10px 5px;border-bottom:1px solid var(--line)}
+.placement-options th:first-child{width:72%}
+.placement-options small{display:block;margin-top:5px;font-size:12px;font-weight:400;color:var(--muted)}
+.placement-estimate{font-variant-numeric:tabular-nums}
