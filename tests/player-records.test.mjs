@@ -131,7 +131,7 @@ test('notable games and supplementary style records have evidence, canonical par
     assert.ok(field.sources.length > 0);
     field.sources.forEach(url => assert.match(url, /^https:\/\/[^\s]+$/));
   };
-  assert.equal(c.notableGames.length, 8);
+  assert.equal(c.notableGames.length, 12);
   for (const g of c.notableGames) {
     assert.ok(!ids.has(g.id)); ids.add(g.id);
     assert.ok(Number.isInteger(g.year) && g.year >= 1851 && g.year <= 2026);
@@ -160,6 +160,36 @@ test('notable games and supplementary style records have evidence, canonical par
     'sourceRating', 'gameRating', 'selected', 'date', 'basis', 'observations', 'white', 'black', 'result', 'gamesNote']) {
     assert.ok(typeof c[key] === 'string' && c[key].length > 0, key);
   }
+});
+
+test('post-war championship records preserve source colours and results and distinguish the two Petrosians', () => {
+  const expected = [
+    ['wch-1954-9', 1954, 9, 'chessmetrics:123392', 'chessmetrics:15154', '1–0'],
+    ['wch-1960-6', 1960, 6, 'chessmetrics:15154', 'historical:tal mikhail n', '0–1'],
+    ['wch-1966-10', 1966, 10, 'historical:petrosian tigran', 'fide:600024', '1–0'],
+    ['wch-1972-6', 1972, 6, 'historical:fischer robert james', 'fide:600024', '1–0'],
+  ];
+  const people = new Set();
+  for (const [id, year, round, white, black, result] of expected) {
+    const game = copy.playerRecords.notableGames.find(g => g.id === id);
+    assert.ok(game, id);
+    assert.deepEqual([game.year, game.round, game.white.id, game.black.id, game.result],
+      [year, round, white, black, result]);
+    const source = `https://www.olimpbase.org/ind-wcc/wc${year}-wch.html`;
+    assert.ok(game.sources.includes(source));
+    for (const personId of [white, black]) {
+      people.add(personId);
+      assert.ok(notableGamesFor(personId).includes(game));
+      const html = notableGamesMarkup(personId);
+      assert.ok(html.includes(`White: ${game.white.name}<br>Black: ${game.black.name}`));
+      assert.ok(html.includes(`Result (White–Black): <strong>${result}</strong>`));
+      assert.ok(html.includes(`href="${source}"`));
+      assert.match(biographyMarkup({id: personId, personId, name: personId}), /id="bio-tab-games"/);
+    }
+  }
+  assert.equal(people.size, 6);
+  assert.equal(notableGamesFor('fide:13301616').length, 0);
+  assert.equal(notableGamesMarkup('fide:13301616'), '');
 });
 
 test('real catalogue graphs retain exact observations, integrate in records and join the static/offline cohort', async () => {
