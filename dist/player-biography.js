@@ -1,6 +1,7 @@
 // Sourced reference content and markup. No simulation or browser state.
 import { PLAYER_BIOS } from './player-bios-data.js';
 import { copy } from './content.js';
+import {ratingHistoryMarkup, ratingHistory, notableGamesFor, notableGamesMarkup} from './player-records.js';
 
 const esc = value => String(value ?? '').replace(/[&<>"']/g, c =>
   ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -21,6 +22,7 @@ export function playerName(player, portrait = false) {
   if (!player?.id) return esc(player?.name);
   const photo = biographyFor(player)?.portrait;
   const reference = Object.fromEntries(['id', 'personId', 'name', 'flag', 'federation', 'title', 'year', 'rawRating', 'estimated', 'source'].map(key => [key, player[key]]));
+  reference.rating = player.baseRating ?? (Object.hasOwn(player, 'performance') ? undefined : player.rating);
   return `<button type="button" class="player-name${portrait ? ' player-identity' : ''}" data-action="player-bio" data-id="${esc(player.id)}" data-player="${esc(JSON.stringify(reference))}" aria-label="${esc(copy.biography.open + ' ' + player.name)}">${portrait
     ? photo ? `<img class="player-thumb" src="./${esc(photo.path)}" width="36" height="44" alt="" loading="lazy">`
       : `<span class="player-thumb player-initials" aria-hidden="true">${esc(initials(player.name))}</span>`
@@ -41,6 +43,9 @@ export function biographyMarkup(player, editions = []) {
   const highest = observed.sort((a, b) => b.rawRating - a.rawRating || a.source.date.localeCompare(b.source.date))[0];
   const peak = !player.estimated && bio?.peakRating?.date <= date ? bio.peakRating : null;
   const photo = bio?.portrait;
+  const styleContext = copy.playerRecords.styles[player.personId];
+  const games = notableGamesFor(player.personId);
+  const history = ratingHistoryMarkup(player, editions);
   const earlier = bio?.olympiads?.filter(o => o.year < player.year) || [];
   const field = (key, title) => bio?.[key] ? `<section><h3>${esc(title)}</h3>${paragraphs(bio[key].text)}${references(bio[key].sources)}</section>` : '';
   const achievements = bio?.achievements?.length ? `<ul>${bio.achievements.map(a => `<li>${sourced(a)}</li>`).join('')}</ul>` : '';
@@ -49,6 +54,9 @@ export function biographyMarkup(player, editions = []) {
     ...(peak ? [[copy.biography.publishedPeak, peak.sources]] : highest ? [[copy.biography.highestSampled, [highest.source.url]]] : []),
     ...['biography', 'style', 'openings'].filter(key => bio?.[key]).map(key =>
       [copy.biography[{biography: 'career', style: 'style', openings: 'openings'}[key]], bio[key].sources]),
+    ...(styleContext ? [[copy.playerRecords.styleContext, styleContext.sources]] : []),
+    ...games.map(g => [`${g.event} · ${g.year} · ${copy.playerRecords.gameNumber(g.round)}`, g.sources]),
+    ...(history ? [[copy.playerRecords.ratings, ratingHistory(player, editions).map(p => p.source).filter(Boolean)]] : []),
     ...(bio?.achievements || []).map(a => [a.text, a.sources]),
     ...earlier.map(o => [o.year + ' · ' + o.text, o.sources]),
     ...(bio?.birthDate && age !== null && age !== false ? [[copy.biography.birthSource, bio.birthDate.sources]] : []),
@@ -62,7 +70,9 @@ export function biographyMarkup(player, editions = []) {
     <div class="bio-overview-grid">${achievements ? `<section><h3>${copy.biography.achievements}</h3>${achievements}</section>` : ''}<section>${keySources}</section></div>`;
   const sections = [
     ['overview', bio?.biography ? copy.biography.career : copy.biography.editionRecord, overview],
-    ...(bio?.style || bio?.openings ? [['style', copy.biography.style, `<span class="bio-scope">${copy.biography.careerScope}</span>${field('style', copy.biography.style)}${field('openings', copy.biography.openings)}`]] : []),
+    ...(bio?.style || bio?.openings || styleContext ? [['style', copy.biography.style, `<span class="bio-scope">${copy.biography.careerScope}</span>${field('style', copy.biography.style)}${styleContext ? `<section><h3>${copy.playerRecords.styleContext}</h3>${paragraphs(styleContext.text)}${references(styleContext.sources)}</section>` : ''}${field('openings', copy.biography.openings)}`]] : []),
+    ...(history ? [['ratings', copy.playerRecords.ratings, `<span class="bio-scope">${copy.playerRecords.historyScope}</span>${history}`]] : []),
+    ...(games.length ? [['games', copy.playerRecords.games, `<span class="bio-scope">${copy.biography.careerScope}</span>${notableGamesMarkup(player.personId)}`]] : []),
     ...(earlier.length ? [['olympiads', `${copy.biography.olympiadTab} (${earlier.length})`, `<span class="bio-scope">${copy.biography.editionScope} · ${esc(date || player.year)}</span><h3>${copy.biography.olympiads}</h3><ul>${earlier.map(o => `<li>${o.year} · ${sourced(o)}</li>`).join('')}</ul>`]] : []),
     ...(achievements ? [['achievements', copy.biography.achievementsTab, `<span class="bio-scope">${copy.biography.careerScope}</span><h3>${copy.biography.achievements}</h3>${achievements}`]] : []),
     ['sources', copy.biography.sources, `<h3>${copy.biography.sources}</h3>${sourceGroups.map(([label, sources]) => `<section class="bio-source-group"><h4>${esc(label)}</h4>${sourceLinks(sources)}</section>`).join('')}`],

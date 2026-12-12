@@ -791,6 +791,33 @@ dialog .bio-note{font-size:14px;line-height:1.5;margin:0;overflow-wrap:anywhere}
 .bio-more-sources{font-size:14px;margin-top:8px}
 .bio-source-group h4{font-size:15px;font-weight:500;margin:0;color:var(--muted)}
 .bio-source-group{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.rating-history{margin:20px 0;color:var(--ink)}
+.rating-history figcaption{font-size:14px;font-variant-numeric:tabular-nums}
+.rating-history svg{display:block;width:100%;max-width:520px;height:auto;margin:10px 0}
+.rating-history svg text{font:16px var(--display);fill:currentColor}
+.rating-history polyline{fill:none;stroke:currentColor;stroke-width:2}
+.rating-history .rating-raw{stroke-dasharray:5 4;opacity:.7}
+.rating-grid{stroke:var(--line);stroke-width:1}
+.rating-raw-point{fill:var(--paper);stroke:currentColor;stroke-width:1.5}
+.rating-game-point{fill:currentColor}
+.rating-selected{fill:none;stroke:currentColor;stroke-width:2}
+.rating-legend{display:flex;gap:10px 18px;flex-wrap:wrap;font-size:13px}
+.rating-legend span{display:inline-flex;align-items:center;gap:7px}
+.rating-source-key:before,.rating-game-key:before{content:"";width:20px;border-top:2px solid currentColor}
+.rating-source-key:before{border-top-style:dashed;opacity:.7}
+.rating-selected-key:before{content:"";width:10px;height:10px;border:2px solid currentColor;border-radius:50%}
+.rating-observations{margin-top:18px;font-size:14px}
+.rating-observations summary{cursor:pointer;min-height:44px;align-content:center}
+.rating-table-scroll{max-width:100%;overflow-x:auto}
+.rating-observations table{width:100%;border-collapse:collapse;font-size:13px;font-variant-numeric:tabular-nums}
+.rating-observations :is(th,td){padding:10px 8px;text-align:left;vertical-align:top;border-bottom:1px solid var(--line)}
+.rating-observations th{font-weight:500}
+.rating-observations thead th{font-weight:600}
+.rating-observations a{display:inline-block;min-height:32px;padding-block:4px}
+.rating-opened{background:var(--surface-inset)}
+.notable-games article{padding:18px 0;border-bottom:1px solid var(--line)}
+.notable-games h4{font:600 19px/1.4 var(--display);margin:0 0 12px}
+.notable-games article p{margin-bottom:8px;font-variant-numeric:tabular-nums}
 dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px;line-height:1.4;margin:0;padding:12px 0;overflow-wrap:anywhere}
 .player-dialog :is(button,summary,a,[role="tabpanel"]):focus-visible{outline:2px solid var(--emphasis);outline-offset:-2px}
 @media(max-width:1100px){

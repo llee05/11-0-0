@@ -62,6 +62,7 @@ jobs:
           node scripts/browser-reveal-qa.mjs
           node scripts/browser-difficulties-qa.mjs
           node scripts/browser-replay-qa.mjs
+          node scripts/browser-player-records-qa.mjs
           node scripts/browser-offline-qa.mjs
           kill $SERVER_PID
           PORT=4174 PAGES_BASE_PATH=/11-0-0/ node scripts/preview-pages.mjs &
@@ -71,6 +72,7 @@ jobs:
           QA_URL=http://localhost:4174/11-0-0/ QA_REVEAL_OFFLINE=1 node scripts/browser-reveal-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_DIFFICULTY_OFFLINE=1 node scripts/browser-difficulties-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_REPLAY_OFFLINE=1 node scripts/browser-replay-qa.mjs
+          QA_URL=http://localhost:4174/11-0-0/ QA_RECORDS_OFFLINE=1 node scripts/browser-player-records-qa.mjs
           kill $PREVIEW_PID
 
   hosted-build:

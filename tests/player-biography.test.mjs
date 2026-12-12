@@ -182,7 +182,7 @@ test('dialog padding does not close it, and a removed opener is not refocused', 
 test('record navigation connects tabs and panels and keeps the career and edition scopes explicit', () => {
   const html = biographyMarkup(carlsen, [carlsen]);
   const tabs = [...html.matchAll(/role="tab" id="bio-tab-([^"]+)"[^>]+aria-controls="([^"]+)"[^>]+aria-selected="(true|false)" tabindex="(-?\d+)"/g)];
-  assert.deepEqual(tabs.map(t => t[1]), ['overview', 'style', 'olympiads', 'achievements', 'sources']);
+  assert.deepEqual(tabs.map(t => t[1]), ['overview', 'style', 'games', 'olympiads', 'achievements', 'sources']);
   assert.match(html, /role="tablist" aria-label="Player record sections"/);
   for (const [, id, panel, selected, tabIndex] of tabs) {
     assert.equal(panel, `bio-panel-${id}`);
