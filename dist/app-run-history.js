@@ -30,7 +30,7 @@ export function runHistory() {
         ui.historyNotice
           ? `<p role="status">${esc(ui.historyNotice)}</p>`
           : ''
-      }<div class="run-list">${
+      }<div class="run-compare-entry"><button class="secondary-button" data-action="compare-runs"${ui.bestRuns.length < 2 ? ' disabled aria-describedby="compare-runs-help"' : ''}>${copy.runComparison.title}</button>${ui.bestRuns.length < 2 ? `<p id="compare-runs-help">${copy.runComparison.needTwo}</p>` : ''}</div><div class="run-list">${
         runs.length
           ? runs
               .map(
@@ -116,6 +116,7 @@ export function runDetails(id) {
       esc(run.id)
     }">Download this report ↓</button>` +
       `<button class="text-button" data-action="history">← Best runs</button>` +
+      (ui.bestRuns.length > 1 ? `<button class="text-button" data-action="compare-runs" data-id="${esc(run.id)}">${copy.runComparison.title}</button>` : '') +
       `<span class="section-number">COMPLETED OLYMPIAD / ${
         run.mode === 'expert' ? 'EXPERT' : 'CLASSIC'
       }</span><h2 id="dialog-title">${esc(run.teamName)}</h2><p class="dialog-lead">${

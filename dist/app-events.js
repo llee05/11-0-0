@@ -17,6 +17,7 @@ import {
 import { enableOffline, useOfflineUpdate } from './app-offline.js';
 import { endMatchReveal } from './app-reveal.js';
 import { runHistory, runDetails } from './app-run-history.js';
+import { runComparison } from './app-run-comparison.js';
 import { rules, teamProfiles, traitsGuide, ratingGuide } from './app-guides.js';
 import { playerExplorer, playerHistory, renderPeople } from './app-player-explorer.js';
 import {
@@ -117,6 +118,7 @@ export function registerEvents() {
     if (action === 'import-game') await importBackup(true);
     if (action === 'import-reports') await importBackup(false);
     if (action === 'history') runHistory();
+    if (action === 'compare-runs') runComparison(target.dataset.id);
     if (action === 'career') careerView();
     if (action === 'daily') dailyView();
     if (action === 'daily-confirm' && validDailyDate(target.dataset.date) && confirmDaily(target.dataset.date,target.dataset.difficulty)) newDraft(target.dataset.date,target.dataset.difficulty);
@@ -371,6 +373,12 @@ export function registerEvents() {
     render();
   });
   document.addEventListener('change', async (event) => {
+    if (event.target.matches('[data-run-comparison]')) {
+      const id = event.target.id;
+      runComparison($('#compare-run-0').value, $('#compare-run-1').value);
+      $(`#${id}`)?.focus({preventScroll: true});
+      return;
+    }
     if (event.target.id === 'tournament-difficulty') {
       if(ui.state.phase==='draft'&&!ui.busy&&!ui.state.challenge&&validDifficulty(event.target.value)&&canMutate()) {
         ui.state.difficulty=event.target.value;render();$('#tournament-difficulty')?.focus({preventScroll:true});

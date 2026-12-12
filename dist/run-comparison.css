@@ -1,0 +1,38 @@
+/* Read-only archive comparison; reuse the scorebook palette in both themes. */
+.run-comparison{min-width:0}
+.run-comparison>section{margin-block:28px}
+.run-comparison h3{font-size:24px;margin-bottom:12px}
+.run-comparison h4{font-size:19px;margin:12px 0 8px;overflow-wrap:anywhere}
+.run-comparison p,.run-comparison dl{font-size:15px;line-height:1.5}
+.run-comparison p{margin-block:8px}
+.run-comparison .text-button{min-height:44px;white-space:normal;text-align:left}
+.run-comparison>.primary-button{width:100%;margin-top:20px}
+.run-compare-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.run-compare-grid>*{min-width:0}
+.run-compare-selectors{margin-block:20px}
+.run-compare-selectors label{display:block;font-weight:600;margin-bottom:6px}
+.run-compare-selectors select{width:100%;min-height:44px;max-width:100%;background:var(--white);color:var(--ink);border:1px solid var(--line);padding:8px}
+.run-compare-card,.run-compare-player{border:1px solid var(--line);padding:16px;background:var(--white);overflow-wrap:anywhere}
+.run-compare-card h3{margin-block:8px 16px}
+.run-compare-player{margin-block:12px}
+.run-compare-note{color:var(--muted)}
+.run-compare-metadata{margin-block:12px}
+.run-compare-metadata>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;padding-block:6px;border-bottom:1px solid var(--line)}
+.run-compare-metadata dt{color:var(--muted)}
+.run-compare-metadata dd{margin:0;font-weight:600}
+.run-comparison details{margin-block:16px}
+.run-comparison summary{cursor:pointer;min-height:44px;padding-block:10px;font-weight:600}
+.run-comparison table{width:100%;border-collapse:collapse;font-size:14px;text-align:left;table-layout:fixed}
+.run-comparison caption{text-align:left;margin-block:8px}
+.run-comparison th,.run-comparison td{padding:8px 3px;border-bottom:1px solid var(--line);overflow-wrap:anywhere;vertical-align:top}
+.run-comparison th:last-child,.run-comparison td:last-child{width:36%}
+.run-compare-lineup{padding-left:24px;margin-block:12px}
+.run-compare-lineup li{padding-left:4px}
+.run-comparison #compare-rounds>section{margin-top:20px}
+.run-compare-entry{margin-block:16px}
+.run-compare-entry .secondary-button{min-height:44px}
+@media(max-width:640px){
+  .run-compare-grid{grid-template-columns:minmax(0,1fr);gap:12px}
+  .run-compare-card,.run-compare-player{padding:12px}
+  .run-compare-metadata>div{gap:8px}
+}
