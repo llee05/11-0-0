@@ -29,7 +29,7 @@ try {
     await page.locator('#tournament-format').selectOption(format);
     await page.locator(`[data-action="mode"][data-mode="${mode}"]`).click();
     await page.locator('[data-action="quick-sim"]').click();
-    await page.getByRole('button',{name:'Copy result',exact:true}).waitFor();
+    await page.locator('[data-action="share"]').waitFor();
     await page.waitForFunction(count=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')||'{}').runs?.length===count,index+1);
   }
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')||'{}').records?.length===3);
@@ -63,7 +63,7 @@ try {
       const selector=page.locator(`#compare-run-${side}`);
       assert.equal(await selector.locator('option').count(),3);
       assert.equal(await selector.locator(`option[value="${[right,left][side].id}"]`).isDisabled(),true);
-      const card=page.locator('#compare-results > .run-compare-grid > article').nth(side);
+      const card=page.locator('section[aria-labelledby="compare-results"] > .run-compare-grid > article').nth(side);
       const values=await card.evaluate(element=>Object.fromEntries([...element.querySelector(':scope > dl').children].map(row=>[row.querySelector('dt').textContent,row.querySelector('dd').textContent])));
       assert.equal(values.Difficulty,{normal:'Normal',master:'Master',grandmaster:'Grandmaster'}[run.difficulty]);
       assert.equal(values.Format,run.format==='round-robin'?'Early round robin':'Modern Swiss');
@@ -84,7 +84,7 @@ try {
     await page.locator('#compare-run-0').focus();await page.keyboard.press('Tab');
     assert.equal(await page.locator('#compare-run-1').evaluate(element=>element===document.activeElement),true);
     // Open both columns' actual usage tables before checking their rendered widths.
-    for(const side of [0,1])await page.locator('#compare-squads .run-compare-grid > section').nth(side).locator('.run-compare-player details summary').first().click();
+    for(const side of [0,1])await page.locator('section[aria-labelledby="compare-squads"] > .run-compare-grid > section').nth(side).locator('.run-compare-player details summary').first().click();
     view.grids=await page.locator('.run-comparison .run-compare-grid').evaluateAll(grids=>grids.map(grid=>[...grid.children].map(element=>{
       const {x,y,width,height}=element.getBoundingClientRect();return {x,y,width,height};
     })));
