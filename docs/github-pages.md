@@ -48,7 +48,7 @@ Pages serves a catalogue snapshot. Import and review source changes locally, com
 
 Game saves and [Best runs](../README.md#play) remain in each browser's local storage. Saves and records on the previous Sites domain do not automatically transfer to the GitHub Pages domain. Hosting alone does not change the save format or rules; existing catalogue/rules incompatibilities still use the normal backup flow. Best-run reports remain readable across catalogue/rules updates. Projects on the same Pages origin share browser storage, including this game's save and record keys.
 
-The Sites deployment remains separately available through `npm run build`, using its existing D1 binding and Site identity. The Pages workflow never installs or publishes that backend.
+The Sites deployment remains separately available through `npm run build`, using its existing D1 binding and Site identity. The workflow’s separate `hosted-build` job installs backend dependencies, checks the leaderboard Worker against local D1 and builds the Sites adapter without publishing it. Only the static Pages artifact is deployed.
 
 ## Optional browser release checks
 
@@ -63,4 +63,4 @@ The focused hosting check verifies relative assets, JSON MIME type, absent backe
 
 Offline play is opt-in from **Saves & offline**. Each build emits `sw.js` with an integrity manifest for the complete browser release and exported catalogue. Cache names include the hosting path and release fingerprint; partial or changed downloads never become the active offline copy. Run `QA_URL=<preview URL ending in /> node scripts/browser-offline-qa.mjs` with the same Playwright environment as the hosting checks to verify disconnected reloads and a complete 50-team tournament. Backups can move games between origins when their rules and catalogue still match; independent valid reports remain importable after those change.
 
-The optional [global leaderboard](leaderboard.md) adds a configurable Worker/D1 API for public rankings and authenticated ranked runs. GitHub Pages remains the website host. Ordinary offline play and local records remain available without that API. Export the full game/Best runs/Career backup before moving the website to another origin.
+The optional [global leaderboard](leaderboard.md) adds a configurable Worker/D1 API for public rankings and authenticated ranked runs. GitHub Pages remains the website host. Ordinary offline play and local records remain available without that API. For a website origin change, follow the [origin-transfer instructions](leaderboard.md#future-custom-domains-and-origin-transfers).
