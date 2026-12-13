@@ -94,6 +94,8 @@ jobs:
           package-manager-cache: false
       - name: Install backend dependencies
         run: npm --prefix backend ci
+      - name: Test optional leaderboard Worker and local D1
+        run: npm run test:leaderboard:worker
       - name: Build hosted Sites adapter
         run: npm run build
 

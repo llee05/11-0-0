@@ -1,0 +1,5 @@
+# Local development only. Copy to .dev.vars and fill the OAuth app credentials.
+# The callback registered with the provider must be http://localhost:8787/v1/auth/callback.
+OAUTH_CLIENT_ID=replace-with-local-oauth-client-id
+OAUTH_CLIENT_SECRET=replace-with-local-oauth-client-secret
+RATE_LIMIT_SALT=replace-with-a-random-local-value

@@ -15,6 +15,13 @@
       "when": 1792536636741,
       "tag": "0001_panoramic_living_mummy",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "6",
+      "when": 1797151063078,
+      "tag": "0002_supreme_roughhouse",
+      "breakpoints": true
     }
   ]
 }

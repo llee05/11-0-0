@@ -1,0 +1,62 @@
+{
+  "name": "11-0-0-leaderboard",
+  "main": "../../backend/leaderboard/worker.mjs",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "limits": {
+    "cpu_ms": 10000
+  },
+  "observability": {
+    "enabled": true,
+    "head_sampling_rate": 1
+  },
+  "triggers": {
+    "crons": [
+      "17 3 * * *"
+    ]
+  },
+  "d1_databases": [
+    {
+      "binding": "LEADERBOARD_DB",
+      "database_name": "11-0-0-leaderboard",
+      "database_id": "00000000-0000-0000-0000-000000000000",
+      "migrations_dir": "../../drizzle"
+    }
+  ],
+  "vars": {
+    "ALLOWED_ORIGINS": "http://localhost:4173,http://localhost:4174",
+    "AUTH_RETURN_URLS": "http://localhost:4173/,http://localhost:4174/11-0-0/",
+    "AUTH_CALLBACK_URL": "http://localhost:8787/v1/auth/callback",
+    "OAUTH_PROVIDER": "github",
+    "OAUTH_LABEL": "GitHub",
+    "OAUTH_AUTHORIZE_URL": "https://github.com/login/oauth/authorize",
+    "OAUTH_TOKEN_URL": "https://github.com/login/oauth/access_token",
+    "OAUTH_USER_URL": "https://api.github.com/user",
+    "OAUTH_SUBJECT_FIELD": "id",
+    "OAUTH_NAME_FIELD": "login"
+  },
+  "env": {
+    "production": {
+      "vars": {
+        "ALLOWED_ORIGINS": "https://OWNER.github.io",
+        "AUTH_RETURN_URLS": "https://OWNER.github.io/11-0-0/",
+        "AUTH_CALLBACK_URL": "https://11-0-0-leaderboard.ACCOUNT.workers.dev/v1/auth/callback",
+        "OAUTH_PROVIDER": "github",
+        "OAUTH_LABEL": "GitHub",
+        "OAUTH_AUTHORIZE_URL": "https://github.com/login/oauth/authorize",
+        "OAUTH_TOKEN_URL": "https://github.com/login/oauth/access_token",
+        "OAUTH_USER_URL": "https://api.github.com/user",
+        "OAUTH_SUBJECT_FIELD": "id",
+        "OAUTH_NAME_FIELD": "login"
+      },
+      "d1_databases": [
+        {
+          "binding": "LEADERBOARD_DB",
+          "database_name": "11-0-0-leaderboard",
+          "database_id": "00000000-0000-0000-0000-000000000000",
+          "migrations_dir": "../../drizzle"
+        }
+      ]
+    }
+  }
+}

@@ -22,3 +22,9 @@ release/
 *.tsbuildinfo
 __pycache__/
 .env*
+
+# Optional leaderboard local secrets and build/runtime output.
+cloudflare/leaderboard/.generated/
+cloudflare/leaderboard/.dev.vars*
+cloudflare/leaderboard/.wrangler/
+!cloudflare/leaderboard/.dev.vars.example
