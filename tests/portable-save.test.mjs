@@ -39,6 +39,33 @@ test('version-two backups preserve every Career record and accept report-only an
   assert.deepEqual(parseBackup(JSON.stringify(incompatible)).career,career);
   assert.equal(parseBackup(JSON.stringify(incompatible)).game,null);
 });
+test('browser downloads keep complete ledgers only for full and records backups',async t=>{
+  t.mock.timers.enable({apis:['setTimeout']});
+  const {ui}=await import('../dist/app-state.js');
+  const {downloadBackup}=await import('../dist/app-storage.js');
+  const {writeCareer,CAREER_KEY}=await import('../dist/career.js');
+  const base=careerRecord(run),career={version:2,records:[base,{...base,id:'unrelated-completion'}]};
+  ui.state=game;ui.bestRuns=[run];ui.career=career;
+  const blobs=[];
+  t.mock.method(URL,'createObjectURL',blob=>{blobs.push(blob);return 'blob:backup';});
+  const oldDocument=globalThis.document;
+  globalThis.document={body:{append(){}},createElement(){return {click(){},remove(){}};}};
+  try{
+    downloadBackup(ui.state,ui.bestRuns,ui.career);
+    downloadBackup(null,ui.bestRuns,ui.career);
+    downloadBackup(null,[run]);
+    const [full,records,single]=await Promise.all(blobs.map(async blob=>parseBackup(await blob.text())));
+    assert.deepEqual(full.game,game);
+    for(const backup of [full,records])assert.deepEqual(backup.career,career);
+    assert.equal(records.game,null);
+    assert.equal(single.game,null);assert.deepEqual(single.runs,[run]);assert.deepEqual(single.career,emptyCareer());
+    for(const [backup,count] of [[full,2],[records,2],[single,0]]){
+      const values=new Map(),storage={getItem:key=>values.get(key)??null,setItem:(key,value)=>values.set(key,value)};
+      writeCareer(storage,backup.career.records);
+      assert.equal(JSON.parse(storage.getItem(CAREER_KEY)??'{"records":[]}').records.length,count);
+    }
+  }finally{globalThis.document=oldDocument;}
+});
 test('full backup carries discarded Career completions and browser import preserves them and the old ledger',async t=>{
   t.mock.timers.enable({apis:['setTimeout']});
   const {ui}=await import('../dist/app-state.js');

@@ -96,7 +96,7 @@ export function registerEvents() {
     if (action === 'enable-offline') await enableOffline();
     if (action === 'offline-update') await useOfflineUpdate();
     if (action === 'load-latest') await loadLatest();
-    if (action === 'export-backup') downloadBackup();
+    if (action === 'export-backup') downloadBackup(ui.state, ui.bestRuns, ui.career);
     if (action === 'export-original' && ui.initialSaveRaw) {
       const url = URL.createObjectURL(
           new Blob([ui.initialSaveRaw], {
@@ -109,7 +109,7 @@ export function registerEvents() {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-    if (action === 'export-reports') downloadBackup(null, ui.bestRuns);
+    if (action === 'export-reports') downloadBackup(null, ui.bestRuns, ui.career);
     if (action === 'export-run') {
       const run = ui.bestRuns.find((r) => r.id === target.dataset.id);
       if (run) downloadBackup(null, [run]);

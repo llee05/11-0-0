@@ -9,7 +9,7 @@ import {FORMATS} from './tournament-formats.js';
 import {RANKED_VERSION} from './ranked-protocol.js';
 import {rankedState} from './ranked-run.js';
 import {createLeaderboardClient} from './leaderboard-client.js';
-import {canMutate} from './app-storage.js';
+import {canMutate,canLeaveSavedGame} from './app-storage.js';
 import {endMatchReveal} from './app-reveal.js';
 const c=copy.leaderboard;
 let client,configurationError=false,sequence=0;
@@ -90,7 +90,10 @@ export async function leaderboardEvent(action,target){
   try{
     if(action==='leaderboard-login'){
       if(ui.backupBlocked||ui.storageFailed||!canMutate())throw {code:'auth_save'};
-      await ui.saveStore?.flush();window.location.assign(await api().signInURL(location.href));return;
+      await ui.saveStore?.flush();
+      const url=await api().signInURL(location.href);
+      if(!canLeaveSavedGame())throw {code:'auth_save'};
+      window.location.assign(url);return;
     }
     if(action==='leaderboard-logout'){await api().signOut();view.account=null;}
     if(action==='leaderboard-name'){view.account=await api().rename(target.elements.namedItem('displayName')?.value??$('#leaderboard-name').value);view.notice=c.nameSaved;}

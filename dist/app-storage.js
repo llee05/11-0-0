@@ -171,6 +171,17 @@ export function save() {
       saveStatus();
     });
 }
+export function canLeaveSavedGame() {
+  if (!canMutate()) return false;
+  if (!ui.backupBlocked && !ui.storageFailed) {
+    try {
+      if (ui.saveStore && ui.saveStore.raw === JSON.stringify(ui.state)) return true;
+    } catch {}
+    ui.storageFailed = true;
+  }
+  saveStatus();
+  return false;
+}
 async function persistRuns(runs) {
   return withBrowserLock('best-runs', () => {
     if (!historyWritable) throw new Error('History storage unavailable');
@@ -236,9 +247,9 @@ export async function loadLatest() {
     toast(error.message || 'The latest game could not be loaded. Your current tab is unchanged.');
   }
 }
-export function downloadBackup(game = ui.state, runs = ui.bestRuns) {
+export function downloadBackup(game = ui.state, runs = ui.bestRuns, career) {
   try {
-    const blob = new Blob([serializeBackup(game, runs, new Date().toISOString(), ui.career)], {
+    const blob = new Blob([serializeBackup(game, runs, new Date().toISOString(), career)], {
         type: 'application/json',
       }),
       url = URL.createObjectURL(blob),
