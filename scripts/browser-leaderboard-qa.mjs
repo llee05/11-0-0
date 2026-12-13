@@ -48,14 +48,14 @@ try{
   await page.getByRole('button',{name:'Start ranked run',exact:true}).click();await page.getByRole('button',{name:'Keep current game',exact:true}).click();
   await page.getByRole('button',{name:'Start ranked run',exact:true}).waitFor();assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),initial);
   await begin();assert.equal(await page.locator('#tournament-difficulty').isDisabled(),true);assert.equal(await page.locator('#tournament-format').isDisabled(),true);
-  await page.getByRole('button',{name:'Draw an offer',exact:true}).click();await page.locator('.candidate').first().waitFor();
+  await page.getByRole('button',{name:'Draw an offer'}).click();await page.locator('.candidate').first().waitFor();
   await page.locator('[data-action="reroll"]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).rerolls===1);
   const offered=await save(),pick=page.locator('.candidate [data-action="pick"]:not([disabled])').first(),pickedId=await pick.getAttribute('data-id');
   await pick.click();await page.waitForFunction(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).squad.includes(id),pickedId);
-  await page.getByRole('button',{name:'Complete my team',exact:true}).click();await page.locator('[data-action="confirm-quick"]').click();
-  await page.getByRole('button',{name:'Enter the Olympiad',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Complete my team'}).click();await page.locator('[data-action="confirm-quick"]').click();
+  await page.getByRole('button',{name:'Enter the Olympiad'}).waitFor();
   const drafted=await save();assert.deepEqual(drafted.profiles[pickedId],offered.offer.profiles[pickedId]);
-  await page.reload();await page.getByRole('button',{name:'Enter the Olympiad',exact:true}).click();
+  await page.reload();await page.getByRole('button',{name:'Enter the Olympiad'}).click();
   await page.locator('[data-action="board-order"]').click();const starting=await save();
   await page.locator('#rest-player').selectOption(starting.tournament.squad[0]);await page.keyboard.press('Escape');
   await page.locator('[data-action="next"]').click();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament.round===1);
@@ -67,7 +67,7 @@ try{
     disconnected=true;await context.setOffline(true);await page.reload();await page.locator('[data-action="finish"]').waitFor();
     assert.equal((await save()).ranked.id,drafted.ranked.id);
   }
-  await page.locator('[data-action="finish"]').click();await page.getByRole('button',{name:'Copy result',exact:true}).waitFor();
+  await page.locator('[data-action="finish"]').click();await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')||'{}').records?.length===1);
   const completed=await save();assert.equal(completed.ranked.actions.filter(a=>a.type==='play').length,11);
   if(disconnected){await open();await page.getByText('Rankings could not be reached. Reconnect and try again. Your local game is kept.',{exact:true}).waitFor();await page.keyboard.press('Escape');disconnected=false;await context.setOffline(false);}
@@ -76,7 +76,7 @@ try{
   assert.equal(stored.mp,own.mp);assert.equal(stored.rank,standings(completed.tournament).findIndex(t=>t.id==='YOU')+1);
   assert.equal(await page.locator('.leaderboard-table tbody tr').count(),1);assert.match(await page.locator('.leaderboard-table tbody').textContent(),/CI captain/);
   assert.deepEqual(await save(),completed);
-  await page.keyboard.press('Escape');await page.reload();await page.getByRole('button',{name:'Copy result',exact:true}).waitFor();await open();
+  await page.keyboard.press('Escape');await page.reload();await page.getByRole('button',{name:'Copy result'}).waitFor();await open();
   await page.getByRole('button',{name:'Result submitted',exact:true}).waitFor();
   await page.getByRole('button',{name:'Sign out',exact:true}).click();await page.getByRole('button',{name:'Sign in with CI provider'}).waitFor();
   assert.equal(await page.locator('.leaderboard-table tbody tr').count(),1);await page.keyboard.press('Escape');
@@ -86,11 +86,11 @@ try{
   const movedContext=await browser.newContext({viewport:{width:390,height:844}}),moved=await movedContext.newPage();
   await moved.goto(movedURL.href);await moved.getByRole('button',{name:'Saves & offline'}).click();
   await moved.locator('#backup-file').setInputFiles({name:'records.json',mimeType:'application/json',buffer:Buffer.from(backup)});
-  await moved.getByRole('button',{name:'Replace current game & merge records'}).click();await moved.getByRole('button',{name:'Copy result',exact:true}).waitFor();
+  await moved.getByRole('button',{name:'Replace current game & merge records'}).click();await moved.getByRole('button',{name:'Copy result'}).waitFor();
   assert.deepEqual(await moved.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))),completed);
   assert.deepEqual(await moved.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2'))),file.career);await movedContext.close();
   await page.keyboard.press('Escape');await open();await login();await page.locator('#leaderboard-format').selectOption('round-robin');await begin();
-  await page.getByRole('button',{name:'Quick sim',exact:false}).click();await page.getByRole('button',{name:'Copy result',exact:true}).waitFor();
+  await page.getByRole('button',{name:'Quick sim',exact:false}).click();await page.getByRole('button',{name:'Copy result'}).waitFor();
   const second=await save();assert.notEqual(second.ranked.id,completed.ranked.id);assert.equal(second.tournament.teams.length,12);
   await open();await page.getByRole('button',{name:'Submit ranked result',exact:true}).click();await page.getByRole('button',{name:'Result submitted',exact:true}).waitFor();
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM leaderboard_best').get().n,1);
