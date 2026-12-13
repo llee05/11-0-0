@@ -59,7 +59,7 @@ try{
   await otherTab.getByRole('button',{name:'Load latest game'}).click();assert.equal(await otherTab.locator('#save-status').isVisible(),false);
   await otherTab.close();
   await page.getByRole('button',{name:'Saves & offline'}).click();
-  const downloadEvent=page.waitForEvent('download');await page.getByRole('button',{name:'Download game & reports'}).click();
+  const downloadEvent=page.waitForEvent('download');await page.getByRole('button',{name:'Download game & records'}).click();
   const download=await downloadEvent,backupPath=await download.path();
   const exported=await (await import('node:fs/promises')).readFile(backupPath,'utf8');
   assert.equal(JSON.parse(exported).game.phase,'draft');
@@ -68,9 +68,9 @@ try{
   await page.waitForFunction(()=>document.querySelector('#backup-preview').textContent.includes('not valid JSON'));
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),beforeImport);
   await page.locator('#backup-file').setInputFiles({name:'backup.json',mimeType:'application/json',buffer:Buffer.from(exported)});
-  await page.getByRole('button',{name:'Replace current game & merge reports'}).waitFor();
+  await page.getByRole('button',{name:'Replace current game & merge records'}).waitFor();
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),beforeImport);
-  await page.getByRole('button',{name:'Replace current game & merge reports'}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
+  await page.getByRole('button',{name:'Replace current game & merge records'}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4:backup')),beforeImport);
   const expertPage=await (await browser.newContext({viewport:{width:390,height:844}})).newPage();
   await expertPage.goto(url);await expertPage.getByRole('button',{name:'Expert Ratings hidden'}).click();
@@ -98,8 +98,8 @@ try{
   for(let i=0;i<2;i++){
     await page.getByRole('button',{name:'Saves & offline'}).click();
     await page.locator('#backup-file').setInputFiles({name:'old-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
-    await page.getByRole('button',{name:'Merge reports only'}).waitFor();assert.equal(await page.locator('[data-action="import-game"]').count(),0);
-    await page.getByRole('button',{name:'Merge reports only'}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
+    await page.getByRole('button',{name:'Merge records only'}).waitFor();assert.equal(await page.locator('[data-action="import-game"]').count(),0);
+    await page.getByRole('button',{name:'Merge records only'}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),activeBeforeReports);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length),1);

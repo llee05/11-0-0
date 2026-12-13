@@ -1,3 +1,5 @@
+import {rankedAction,orderRankedDraft} from './ranked-run.js';
+import {leaderboardView,leaderboardEvent} from './app-leaderboard.js';
 import {validDifficulty} from './tournament-difficulties.js';
 import {careerView} from './app-replay.js';
 import {formatById} from './tournament-formats.js';
@@ -94,7 +96,7 @@ export function registerEvents() {
     if (action === 'enable-offline') await enableOffline();
     if (action === 'offline-update') await useOfflineUpdate();
     if (action === 'load-latest') await loadLatest();
-    if (action === 'export-backup') downloadBackup();
+    if (action === 'export-backup') downloadBackup(ui.state, ui.bestRuns, ui.career);
     if (action === 'export-original' && ui.initialSaveRaw) {
       const url = URL.createObjectURL(
           new Blob([ui.initialSaveRaw], {
@@ -107,13 +109,15 @@ export function registerEvents() {
       link.click();
       setTimeout(() => URL.revokeObjectURL(url), 1000);
     }
-    if (action === 'export-reports') downloadBackup(null, ui.bestRuns);
+    if (action === 'export-reports') downloadBackup(null, ui.bestRuns, ui.career);
     if (action === 'export-run') {
       const run = ui.bestRuns.find((r) => r.id === target.dataset.id);
       if (run) downloadBackup(null, [run]);
     }
     if (action === 'import-game') await importBackup(true);
     if (action === 'import-reports') await importBackup(false);
+    if(action==='leaderboard'){await leaderboardView();return;}
+    if(action?.startsWith('leaderboard-')){await leaderboardEvent(action,target);return;}
     if (action === 'history') runHistory();
     if (action === 'compare-runs') runComparison(target.dataset.id);
     if (action === 'career') careerView();
@@ -183,7 +187,7 @@ export function registerEvents() {
     if (action === 'pick') {
       const old = count();
       if (ui.state.squad[ui.selectedSlot]) ui.selectedSlot = ui.state.squad.indexOf(null);
-      ui.state = selectPlayer(ui.state, target.dataset.id, ui.selectedSlot);
+      ui.state = ui.state.ranked ? rankedAction(ui.state,{type:'pick',id:target.dataset.id,slot:ui.selectedSlot}) : selectPlayer(ui.state, target.dataset.id, ui.selectedSlot);
       if (count() > old) {
         if ($('#dialog').open) $('#dialog').close();
         const p = playerById(target.dataset.id);
@@ -209,7 +213,8 @@ export function registerEvents() {
         ui.swapSlot = i;
         toast('Select another filled slot to swap, or an empty slot to draft.');
       } else {
-        [ui.state.squad[ui.swapSlot], ui.state.squad[i]] = [
+        if(ui.state.ranked&&ui.swapSlot!==i)ui.state=rankedAction(ui.state,{type:'swap',a:ui.swapSlot,b:i});
+        else [ui.state.squad[ui.swapSlot], ui.state.squad[i]] = [
           ui.state.squad[i],
           ui.state.squad[ui.swapSlot],
         ];
@@ -222,7 +227,8 @@ export function registerEvents() {
         toast('Automatic ordering is available when the draft is complete.');
         return;
       }
-      ui.state.squad = sortBoards(ui.state.squad);
+      if(ui.state.ranked)ui.state=orderRankedDraft(ui.state,sortBoards(ui.state.squad));
+      else ui.state.squad = sortBoards(ui.state.squad);
       ui.selectedSlot = Math.max(0, ui.state.squad.indexOf(null));
       ui.swapSlot = null;
       render();
@@ -241,7 +247,8 @@ export function registerEvents() {
     if (action === 'confirm-quick') quickDraft();
     if (action === 'quick-sim') await runQuickSim();
     if (action === 'start' && count() === 5) {
-      ui.state.tournament = startTournament(
+      if(ui.state.ranked)ui.state=rankedAction(ui.state,{type:'start'});
+      else ui.state.tournament = startTournament(
         ui.state.squad,
         ui.state.teamName,
         undefined,
@@ -352,7 +359,8 @@ export function registerEvents() {
       ui.reveal.skip();
     }
   });
-  document.addEventListener('submit', (event) => {
+  document.addEventListener('submit', async (event) => {
+    if(event.target.id==='leaderboard-name-form'){event.preventDefault();await leaderboardEvent('leaderboard-name',event.target);return;}
     if (event.target.id !== 'team-form') return;
     event.preventDefault();
     if (ui.state.phase !== 'draft' || !canMutate()) return;
@@ -367,6 +375,7 @@ export function registerEvents() {
     render();
   });
   document.addEventListener('change', async (event) => {
+    if(event.target.matches('[data-leaderboard-control]')){await leaderboardEvent('leaderboard-filter',event.target);return;}
     if (event.target.matches('[data-run-comparison]')) {
       const id = event.target.id;
       runComparison($('#compare-run-0').value, $('#compare-run-1').value);
@@ -374,7 +383,7 @@ export function registerEvents() {
       return;
     }
     if (event.target.id === 'tournament-difficulty') {
-      if(ui.state.phase==='draft'&&!ui.busy&&validDifficulty(event.target.value)&&canMutate()) {
+      if(!ui.state.ranked&&ui.state.phase==='draft'&&!ui.busy&&validDifficulty(event.target.value)&&canMutate()) {
         ui.state.difficulty=event.target.value;render();$('#tournament-difficulty')?.focus({preventScroll:true});
       }
       return;
@@ -385,7 +394,7 @@ export function registerEvents() {
       $(`#${id}`)?.focus({preventScroll:true});return;
     }
     if (event.target.id === 'tournament-format') {
-      if (ui.state.phase === 'draft' && !ui.busy && formatById(event.target.value) && canMutate()) {
+      if (!ui.state.ranked && ui.state.phase === 'draft' && !ui.busy && formatById(event.target.value) && canMutate()) {
         ui.state.format = event.target.value;
         render();
         $('#tournament-format')?.focus({preventScroll:true});

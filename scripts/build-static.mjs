@@ -1,3 +1,4 @@
+import {configureLeaderboard} from './site-config.mjs';
 // Separate static releases; dist/ remains the maintained browser source.
 import {cpSync,mkdirSync,mkdtempSync,readFileSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
@@ -30,7 +31,7 @@ export async function buildStaticRelease(target){
       mkdirSync(dirname(join(staging,name)),{recursive:true});
       cpSync(new URL(name,source),join(staging,name));
     }
-    const staticHTML=html.replace(marker,'<meta name="catalogue-url" content="./catalog.json">');
+    const staticHTML=configureLeaderboard(html).replace(marker,'<meta name="catalogue-url" content="./catalog.json">');
     const catalogueText=JSON.stringify(catalogue)+'\n';
     writeFileSync(join(staging,'index.html'),staticHTML);
     writeFileSync(join(staging,'catalog.json'),catalogueText);

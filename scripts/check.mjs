@@ -9,6 +9,7 @@ const patterns=[
   'scripts/*.mjs',
   'server/*.mjs',
   'backend/build/*.mjs',
+  'backend/leaderboard/*.mjs',
   'backend/scripts/**/*.mjs',
   'tests/*.mjs',
 ];

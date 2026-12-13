@@ -7,12 +7,12 @@ import {modal} from './app-ui.js';
 import {careerStats,ACHIEVEMENTS} from './career.js';
 import {FORMATS,formatById} from './tournament-formats.js';
 const c = copy.replay, d = copy.difficulty;
-export const difficultySelect = (id,selected) => `<label for="${id}">${id==='tournament-difficulty'?d.label:d.records}</label><select id="${id}" ${ui.busy?'disabled':''}>${DIFFICULTIES.map(value=>`<option value="${value}" ${value===selected?'selected':''}>${d.names[value]}</option>`).join('')}</select>`;
+export const difficultySelect = (id,selected) => `<label for="${id}">${id==='tournament-difficulty'?d.label:d.records}</label><select id="${id}" ${ui.busy||(id==='tournament-difficulty'&&ui.state.ranked)?'disabled':''}>${DIFFICULTIES.map(value=>`<option value="${value}" ${value===selected?'selected':''}>${d.names[value]}</option>`).join('')}</select>`;
 export const recordsDifficulty = () => ui.recordDifficulty ?? difficultyId(ui.state.difficulty);
 
 export function replayControls() {
   const format = formatById(ui.state.format), difficulty = difficultyId(ui.state.difficulty);
-  return `<section class="replay-controls" aria-label="${c.format}"><label for="tournament-format">${c.format}</label><select id="tournament-format" ${ui.busy ? 'disabled' : ''}>${FORMATS.map(f=>
+  return `<section class="replay-controls" aria-label="${c.format}"><label for="tournament-format">${c.format}</label><select id="tournament-format" ${ui.busy||ui.state.ranked ? 'disabled' : ''}>${FORMATS.map(f=>
       `<option value="${f.id}" ${f.id === format.id ? 'selected' : ''}>${c.formats[f.id]}</option>`).join('')}</select>
     ${difficultySelect('tournament-difficulty',difficulty)}<p>${d.notes[difficulty]} ${d.shared}</p><p>${c.formatNotes[format.id]} <a href="${format.source.url}" target="_blank" rel="noopener">${c.basis} ↗</a></p>
     <div class="replay-links"><button class="text-button" data-action="career">${c.career} ↗</button></div></section>`;
