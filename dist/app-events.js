@@ -1,7 +1,6 @@
 import {validDifficulty} from './tournament-difficulties.js';
-import {careerView,dailyView,confirmDaily} from './app-replay.js';
+import {careerView,dailyView,confirmDaily,openDailyLink} from './app-replay.js';
 import {formatById} from './tournament-formats.js';
-import {validDailyDate} from './daily-challenge.js';
 // Delegated browser events; game changes use the existing engine functions.
 import { biographyDialog, biographyMarkup } from './player-biography.js';
 import { copy } from './content.js';
@@ -41,6 +40,7 @@ import {
   reset,
   newDraft,
   share,
+  shareDaily,
 } from './app-actions.js';
 import {
   selectPlayer,
@@ -52,6 +52,7 @@ import {
   rotateReserve,
 } from './engine.js';
 export function registerEvents() {
+  window.addEventListener('hashchange',openDailyLink);
   const showBiography = biographyDialog($('#player-dialog'), $('#player-dialog-content'), value =>
     typeof value === 'object' ? value : playerById(value), p => biographyMarkup(p, recordEditions));
   document.addEventListener('click', async (event) => {
@@ -121,8 +122,12 @@ export function registerEvents() {
     if (action === 'compare-runs') runComparison(target.dataset.id);
     if (action === 'career') careerView();
     if (action === 'daily') dailyView();
-    if (action === 'daily-confirm' && validDailyDate(target.dataset.date) && confirmDaily(target.dataset.date,target.dataset.difficulty)) newDraft(target.dataset.date,target.dataset.difficulty);
-    if (action === 'daily-start' && validDailyDate(target.dataset.date)) newDraft(target.dataset.date,target.dataset.difficulty);
+    if (action === 'daily-confirm' || action === 'daily-start') {
+      const challenge = confirmDaily(action === 'daily-start');
+      if (challenge) newDraft(challenge.date,challenge.difficulty);
+    }
+    if (action === 'share-daily') await shareDaily();
+    if (action === 'share-daily-view') await shareDaily(ui.dailyTarget);
     if (action === 'run-details') {
       ui.runRound = 11;
       ui.runView = 'matches';
@@ -436,6 +441,7 @@ export function registerEvents() {
     }
   });
   $('#dialog').addEventListener('close', () => {
+    ui.dailyConfirmation = null;
     if (ui.boardOrderDialogActive) {
       ui.boardOrderDialogActive = false;
       document

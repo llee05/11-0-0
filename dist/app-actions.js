@@ -18,6 +18,7 @@ import { count, esc } from './app-markup.js';
 import { canMutate } from './app-storage.js';
 import { ordinal } from './app-reports.js';
 import { beginMatchReveal, endMatchReveal } from './app-reveal.js';
+import { dailyLinkForGame, encodeDailyLink } from './daily-links.js';
 export function newDraft(date = null, difficulty = 'normal') {
   endMatchReveal();
   ui.state = date ? dailyState(date,difficulty) : initialState();
@@ -157,6 +158,10 @@ export async function share() {
   const t = ui.state.tournament,
     me = t.teams.find((x) => x.id === 'YOU'),
     rank = standings(t).findIndex((x) => x.id === 'YOU') + 1;
+  const challenge = dailyLinkForGame(ui.state);
+  const link = challenge
+    ? `${copy.replay.dailyLabel(challenge.date,t.seed)} · ${copy.difficulty.names[challenge.difficulty]}\n${copy.replay.dailyLink.play} ${encodeDailyLink(location.href,challenge)}`
+    : `${copy.actions.shareLink} ${location.origin}${location.pathname}`;
   const result =
     `11–0–0 · Fantasy Chess Olympiad\n${ui.state.teamName}: ${me.w}–${me.d}–${me.l} | ${
       ordinal(rank)
@@ -165,16 +170,24 @@ export async function share() {
         .slice(0, 4)
         .map((id) => playerById(id).name)
         .join(' · ')
-    }\n${copy.actions.shareLink} ${location.origin}${location.pathname}`;
+    }\n${link}`;
+  await copyShare(result,copy.actions.share,copy.actions.resultToCopy,copy.actions.copied);
+}
+export async function shareDaily(target = dailyLinkForGame(ui.state)) {
+  if (!target) return;
+  await copyShare(encodeDailyLink(location.href,target),copy.replay.dailyLink.copy,
+    copy.replay.dailyLink.toCopy,copy.replay.dailyLink.copied);
+}
+async function copyShare(text,title,label,copied) {
   try {
-    await navigator.clipboard.writeText(result);
-    toast(copy.actions.copied);
+    await navigator.clipboard.writeText(text);
+    toast(copied);
   } catch {
     modal(
-    `<h2 id="dialog-title">${copy.actions.share}</h2>` +
-        `<textarea class="share-text" readonly aria-label="Result to copy">${
-          esc(result)
-        }</textarea><button class="primary-button" data-action="close">Done <span>✓</span></button>`,
+    `<h2 id="dialog-title">${title}</h2>` +
+        `<textarea class="share-text" readonly aria-label="${label}">${
+          esc(text)
+        }</textarea><button class="primary-button" data-action="close">${copy.actions.done} <span>✓</span></button>`,
     );
     $('.share-text').select();
   }

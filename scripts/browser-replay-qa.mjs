@@ -84,6 +84,52 @@ try {
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width}px daily layout`);
     assert.equal(await page.locator('.candidate').count(),5);
   }
+  // Exercise the selectable fallback as well as links opened through navigation.
+  await page.evaluate(()=>Object.defineProperty(navigator,'clipboard',{configurable:true,value:{writeText:async()=>{throw Error('Clipboard unavailable');}}}));
+  await page.locator('[data-action="share-daily"]').click();
+  const dailyLink=await page.getByRole('textbox',{name:'Challenge link to copy'}).inputValue();
+  const linkedURL=new URL(dailyLink),linkedParams=new URLSearchParams(linkedURL.hash.slice(1));
+  assert.equal(linkedURL.pathname,new URL(home).pathname);
+  assert.equal(linkedParams.get('date'),first.challenge.date);
+  assert.equal(linkedParams.get('difficulty'),first.difficulty);
+  assert.equal(linkedParams.get('catalogue'),first.catalogueRelease);
+  assert.equal(linkedParams.get('rules'),first.rulesVersion);
+  await page.keyboard.press('Escape');
+  const linkedSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
+  const keepLinkedSave=async()=>assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),linkedSave);
+  await page.goto(dailyLink);
+  await page.getByRole('button',{name:/^Start this challenge/}).waitFor();
+  assert.equal(await page.locator('#dialog .daily-stamp').textContent(),stamp);
+  await keepLinkedSave();
+  await page.locator('[data-action="daily-confirm"]').click();
+  await page.getByRole('button',{name:'Keep current game',exact:true}).click();
+  await keepLinkedSave();
+  // Changing date and difficulty still previews first and needs confirmation.
+  const alternate=new URL(dailyLink),alternateParams=new URLSearchParams(alternate.hash.slice(1));
+  alternateParams.set('date','2026-12-10');alternateParams.set('difficulty','master');alternate.hash=alternateParams.toString();
+  await page.goto(alternate.href);await page.locator('[data-action="daily-confirm"]').waitFor();
+  assert.match(await page.locator('#dialog').textContent(),/2026-12-10/);
+  assert.match(await page.locator('#dialog').textContent(),/Master/);
+  await keepLinkedSave();await page.locator('[data-action="daily-confirm"]').click();
+  await page.getByRole('button',{name:'Keep current game',exact:true}).click();await keepLinkedSave();
+  for(const [key,value] of [['catalogue','older'],['rules','older'],['field','older'],['daily','2'],['date','2026-02-30']]){
+    const wrong=new URL(dailyLink),params=new URLSearchParams(wrong.hash.slice(1));params.set(key,value);wrong.hash=params.toString();
+    await page.goto(wrong.href);await page.getByRole('button',{name:'Keep current game',exact:true}).waitFor();
+    assert.equal(await page.locator('[data-action="daily-confirm"],[data-action="daily-start"]').count(),0);
+    assert.match(await page.locator('#dialog').textContent(),key==='date'?/incomplete or invalid/:/cannot reproduce/);
+    for(const width of [1440,390,320]){
+      await page.setViewportSize({width,height:900});
+      assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`${width}px linked challenge versions`);
+    }
+    await keepLinkedSave();await page.getByRole('button',{name:'Keep current game',exact:true}).click();
+  }
+  await page.goto(dailyLink);await page.locator('[data-action="daily-confirm"]').click();
+  await keepLinkedSave();await page.locator('[data-action="daily-start"]').click();
+  await page.getByRole('button',{name:'Draw an offer'}).click();await page.locator('.candidate').first().waitFor();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer!==null);
+  assert.deepEqual(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer),first.offer);
+  await page.reload();await page.locator('.candidate').first().waitFor();
+  assert.equal(await page.locator('#dialog').evaluate(el=>el.open),false,'consumed links do not reopen after reload');
   await page.locator('[data-action="quick-sim"]').click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')).records.length===2);
@@ -92,6 +138,9 @@ try {
   assert.equal(daily.seed,first.challenge.seed);assert.equal(daily.daily.date,first.challenge.date);
   await page.locator('.result-career [data-action="daily"]').click();
   assert.equal(await page.locator('[data-action="daily-confirm"]').textContent(),'Replay today’s challenge →');
+  await page.keyboard.press('Escape');
+  await page.goto(dailyLink);await page.getByRole('button',{name:/^Replay this challenge/}).waitFor();
+  assert.match(await page.locator('#dialog').textContent(),/Recorded result/);
   await page.locator('[data-action="daily-confirm"]').click();await page.locator('[data-action="daily-start"]').click();
   await page.getByRole('button',{name:'Draw an offer'}).click();await page.locator('.candidate').first().waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).offer!==null);
@@ -134,5 +183,5 @@ try {
   await recovered.reload();await recovered.getByRole('button',{name:'Copy result'}).waitFor();
   assert.equal(await recovered.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')).records.length),1);
   await migration.close();assert.deepEqual(errors,[]);
-  console.log(`Replay QA passed: ${home} · round robin, career, daily determinism, first-result retention, desktop/mobile${process.env.QA_REPLAY_OFFLINE==='1'?', offline subpath':''}.`);
+  console.log(`Replay QA passed: ${home} · round robin, career, daily links, version mismatch, replacement confirmation, daily determinism, first-result retention, desktop/mobile${process.env.QA_REPLAY_OFFLINE==='1'?', offline subpath':''}.`);
 } finally {await browser.close();}
