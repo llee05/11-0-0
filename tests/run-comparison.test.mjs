@@ -193,10 +193,12 @@ function markupDocument() {
 
 test('archive entry, all-difficulty selectors and selection changes are read-only with focus retained', async () => {
   const previousUI = { ...ui }, documentDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'document');
+  const windowDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'window');
   const mediaDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'matchMedia');
   const storageDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'localStorage');
   const document = markupDocument();
   Object.defineProperty(globalThis, 'document', { configurable: true, value: document });
+  Object.defineProperty(globalThis, 'window', { configurable: true, value: { addEventListener() {} } });
   Object.defineProperty(globalThis, 'matchMedia', { configurable: true, value: () => ({ addEventListener() {} }) });
   Object.defineProperty(globalThis, 'localStorage', { configurable: true, get() { throw new Error('Comparison must not access storage'); } });
   try {
@@ -226,7 +228,7 @@ test('archive entry, all-difficulty selectors and selection changes are read-onl
     assert.equal(document.querySelector('#dialog-content').innerHTML, unchanged);
   } finally {
     Object.assign(ui, previousUI);
-    for (const [key, descriptor] of [['document', documentDescriptor], ['matchMedia', mediaDescriptor], ['localStorage', storageDescriptor]]) {
+    for (const [key, descriptor] of [['document', documentDescriptor], ['window', windowDescriptor], ['matchMedia', mediaDescriptor], ['localStorage', storageDescriptor]]) {
       if (descriptor) Object.defineProperty(globalThis, key, descriptor); else delete globalThis[key];
     }
   }

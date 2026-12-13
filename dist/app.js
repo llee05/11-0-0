@@ -7,6 +7,7 @@ import { initializeOffline } from './app-offline.js';
 import { registerEvents } from './app-events.js';
 import { render, toast } from './app-ui.js';
 import { ui } from './app-state.js';
+import { openDailyLink } from './app-replay.js';
 initializeTheme();
 await loadCatalogue();
 initializeStorage();
@@ -18,5 +19,6 @@ careerButton.dataset.action = 'career';
 careerButton.textContent = copy.replay.career;
 document.querySelector('[data-action="history"]').after(careerButton);
 render();
+openDailyLink();
 if (ui.saveNotice || ui.historyNotice || ui.careerNotice)
   toast([ui.saveNotice, ui.historyNotice, ui.careerNotice].filter(Boolean).join(' '));

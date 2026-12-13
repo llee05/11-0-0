@@ -873,7 +873,7 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .replay-controls{width:min(var(--page-width),calc(100% - 2 * var(--page-gutter)));margin:0 auto 24px;padding:18px 0;border-bottom:1px solid var(--line);display:grid;grid-template-columns:auto minmax(140px,220px) 1fr;gap:12px 20px;align-items:center}
 .replay-controls label{font-weight:700}.replay-controls select{font:inherit;color:var(--ink);background:var(--paper);border:1px solid var(--line);padding:10px;max-width:100%}
 .replay-controls p{font-size:13px;line-height:1.6;margin:0}.replay-links{display:flex;gap:24px;flex-wrap:wrap;grid-column:1/-1}
-.daily-stamp,.format-stamp{font-weight:700;overflow-wrap:anywhere}.replay-controls .daily-stamp{grid-column:1/3}
+.daily-stamp,.format-stamp{font-weight:700;overflow-wrap:anywhere}.daily-versions{overflow-wrap:anywhere}.replay-controls .daily-stamp{grid-column:1/3}
 .career-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-block:1px solid var(--ink);margin:24px 0}
 .career-metrics>div{padding:16px 10px;display:grid;gap:10px}.career-metrics span{font-size:12px}.career-metrics strong{font:700 27px var(--display);font-variant-numeric:tabular-nums}
 .career-awards{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:20px 0}.career-awards article{padding:16px;border:1px solid var(--line)}
