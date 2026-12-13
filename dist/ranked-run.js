@@ -2,19 +2,13 @@
 // The server supplies the seed and versions; submitted scores are never inputs.
 import {initialState, createOffer, selectPlayer, random, startTournament, simulateRound,
   rotateReserve, setBoardOrder, rankedCandidates, applyRecommendedLineup, RULES_VERSION, CATALOGUE} from './engine.js';
-import {OPPONENT_POLICY,DIFFICULTIES} from './tournament-difficulties.js';
+import {RANKED_VERSION,MAX_RANKED_ACTIONS,validRankedTicketFor,validRankedAction} from './ranked-protocol.js';
+export {RANKED_VERSION,MAX_RANKED_ACTIONS} from './ranked-protocol.js';
 import {formatById} from './tournament-formats.js';
-export const RANKED_VERSION = 1;
-export const MAX_RANKED_ACTIONS = 128;
 const sameKeys=(value,keys)=>value && typeof value==='object' && !Array.isArray(value) &&
   Object.keys(value).length===keys.length && keys.every(key=>Object.hasOwn(value,key));
 const slot=n=>Number.isInteger(n)&&n>=0&&n<5;
-export function validRankedTicket(t) {
-  return !!t && t.version===RANKED_VERSION && typeof t.id==='string' && /^[a-f0-9-]{36}$/.test(t.id) &&
-    Number.isInteger(t.seed)&&t.seed>=0&&t.seed<=4294967295 && DIFFICULTIES.includes(t.difficulty) &&
-    ['swiss','round-robin'].includes(t.format) && t.catalogueRelease===CATALOGUE.release &&
-    t.rulesVersion===RULES_VERSION && t.opponentPolicy===OPPONENT_POLICY;
-}
+export const validRankedTicket=t=>validRankedTicketFor(t,CATALOGUE.release,RULES_VERSION);
 export function rankedState(ticket,mode='classic',teamName='The Dream Team') {
   if(!validRankedTicket(ticket)||!['classic','expert'].includes(mode)||typeof teamName!=='string'||teamName.length>30)
     throw new Error('Invalid ranked run.');
@@ -22,6 +16,7 @@ export function rankedState(ticket,mode='classic',teamName='The Dream Team') {
     ...(ticket.format==='swiss'?{}:{format:ticket.format}),ranked:{...ticket,actions:[]}};
 }
 export function rankedAction(state,action) {
+  if(!validRankedAction(action))throw new Error('Invalid ranked decision.');
   const ranked=state.ranked;
   if(!validRankedTicket(ranked)||!Array.isArray(ranked.actions)||ranked.actions.length>=MAX_RANKED_ACTIONS)
     throw new Error('Invalid ranked run.');
@@ -41,8 +36,9 @@ export function rankedAction(state,action) {
     next={...state,squad};
   } else if(sameKeys(action,['type'])&&action.type==='start') {
     if(state.phase!=='draft'||state.squad.some(id=>!id)||state.offer)throw new Error('Incomplete ranked draft.');
-    next={...state,phase:'tournament',tournament:startTournament(state.squad,state.teamName,ranked.seed,
-      state.traits,state.profiles,formatById(state.format).id,state.difficulty)};
+    const tournament=startTournament(state.squad,state.teamName,ranked.seed,
+      state.traits,state.profiles,formatById(state.format).id,state.difficulty);
+    next={...state,squad:[...tournament.squad],phase:'tournament',tournament};
   } else if(sameKeys(action,['type','lineup'])&&action.type==='play') {
     const order=action.lineup,t=state.tournament;
     if(state.phase!=='tournament'||!Array.isArray(order)||order.length!==5||new Set(order).size!==5||
@@ -78,4 +74,15 @@ export function replayRankedRun(ticket,actions) {
   const state=actions.reduce(rankedAction,rankedState(ticket));
   if(state.phase!=='results')throw new Error('Ranked run is incomplete.');
   return state;
+}
+
+// Only actual changes are recorded when ordering the draft's four active slots.
+export function orderRankedDraft(state,order) {
+  let next=state;
+  for(let i=0;i<5;i++)if(next.squad[i]!==order[i]) {
+    const j=next.squad.indexOf(order[i],i+1);
+    if(j<0)throw new Error('Invalid draft order.');
+    next=rankedAction(next,{type:'swap',a:i,b:j});
+  }
+  return next;
 }

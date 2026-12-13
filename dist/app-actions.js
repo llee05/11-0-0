@@ -1,3 +1,4 @@
+import {rankedAction,completeRankedDraft,finishRankedRun} from './ranked-run.js';
 // Draft and tournament actions, reset confirmation and clipboard sharing.
 import { copy } from './content.js';
 import { ui } from './app-state.js';
@@ -61,8 +62,8 @@ export async function spin(reroll = false) {
     render();
     return;
   }
-  ui.state = drawOffer(ui.state);
-  if (reroll) ui.state.rerolls--;
+  if(ui.state.ranked)ui.state=rankedAction(ui.state,{type:reroll?'reroll':'draw'});
+  else {ui.state = drawOffer(ui.state);if (reroll) ui.state.rerolls--;}
   ui.busy = false;
   render();
   document.querySelector('.candidate')?.focus({
@@ -80,7 +81,7 @@ export function quick() {
   else quickDraft();
 }
 export function quickDraft() {
-  ui.state = completeDraft(ui.state);
+  ui.state = ui.state.ranked ? completeRankedDraft(ui.state) : completeDraft(ui.state);
   $('#dialog').close();
   render();
   toast(copy.actions.squadReady);
@@ -94,7 +95,7 @@ export async function runQuickSim() {
     // Let the browser show the busy state before the synchronous simulation.
     await new Promise((resolve) => setTimeout(resolve, 30));
     if (!canMutate()) return;
-    ui.state = quickSim(ui.state);
+    ui.state = ui.state.ranked ? finishRankedRun(ui.state) : quickSim(ui.state);
     ui.selectedRound = ROUND_COUNT;
     ui.view = 'matches';
     ui.swapSlot = null;
@@ -127,7 +128,8 @@ export async function advance(all = false, reveal = false) {
     if (!canMutate()) return;
     do {
       if (all) ui.state.tournament = applyRecommendedLineup(ui.state.tournament);
-      ui.state.tournament = simulateRound(ui.state.tournament);
+      if(ui.state.ranked)ui.state=rankedAction(ui.state,{type:'play',lineup:ui.state.tournament.squad});
+      else ui.state.tournament = simulateRound(ui.state.tournament);
     } while (all && ui.state.tournament.round < 11);
     ui.selectedRound = ui.state.tournament.round;
     ui.view = 'matches';

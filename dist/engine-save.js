@@ -1,3 +1,4 @@
+import {validRankedSave} from './ranked-protocol.js';
 import {validDifficulty,difficultyId,validOpponentPolicy} from './tournament-difficulties.js';
 import {formatById,roundRobinPairs} from './tournament-formats.js';
 import {snapshotRun} from './run-history.js';
@@ -55,7 +56,7 @@ export function restoreSave(saved) {
 }
 function validateSave(s) {
   if (
-    !s || !validDifficulty(s.difficulty) || !formatById(s.format) || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
+    !s || !validRankedSave(s) || !validDifficulty(s.difficulty) || !formatById(s.format) || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
     s.rulesVersion !== RULES_VERSION || s.catalogueRelease !== CATALOGUE.release ||
     !['draft', 'tournament', 'results'].includes(s.phase) ||
     !['classic', 'expert'].includes(s.mode) || !Array.isArray(s.squad) || s.squad.length !== 5 ||

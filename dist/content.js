@@ -1,6 +1,36 @@
 // Player-facing runtime copy. Follow WRITING_STYLE.md.
 // Arguments used in HTML templates must be escaped by the caller.
 export const copy = {
+  leaderboard: {
+    title: "Leaderboard", help: "Each account’s best result at each difficulty and rules version. Ranked runs use a server-issued seed. Both tournament formats use the same ranking tiebreaks.",
+    unconfigured: "Rankings are unavailable on this site. Your games and records stay in this browser.",
+    ranked: "Ranked run", seed: seed => `Seed ${seed}`, version: "Catalogue and rules", versionDetails: "Version details",
+    versionLabel: (release,version,rules) => `Catalogue ${release} · ${rules} · Replay ${version}`,
+    catalogue: "Catalogue", rules: "Rules", field: "Opponent selection / replay",
+    loading: "Loading rankings…", displayName: "Public display name", saveName: "Save name", nameSaved: "Display name saved.",
+    signIn: provider => `Sign in with ${provider}`, signOut: "Sign out", signedIn: "Signed in for ranked play.",
+    signInHelp: "Browse without signing in. Sign-in is required to start or submit a ranked run.",
+    newFormat: "New ranked run format", start: "Start ranked run", started: "Ranked run started. The seed and decisions save with this game.",
+    replace: "Replace current progress with a ranked run?", replaceHelp: "Best runs and Career records stay in this browser. Starting needs a connection; you may finish offline and submit after reconnecting with the same account.",
+    keep: "Keep current game", resultAction: "Leaderboard & submit", submit: "Submit ranked result", submitted: "Result submitted",
+    submitHelp: "The server replays your draft and lineups and calculates the result. Your local game and records are kept.",
+    accepted: (mp,rank) => `Result accepted: ${mp} match points, tournament place ${rank}. Your best result enters the leaderboard.`,
+    columns: ["Position","Player","MP","Wins","Place","SB","BP","Format"],
+    order: "Order: match points, wins, tournament place, Sonneborn–Berger, board points. Exact ties keep the earlier result.",
+    empty: "No accepted results for this board.", previous: "Previous", next: "Next", refresh: "Refresh rankings",
+    errors: {
+      unconfigured: "Rankings are unavailable on this site.", configuration: "Rankings are temporarily unavailable. Your local game is kept.",
+      unavailable: "Rankings could not be reached. Reconnect and try again. Your local game is kept.",
+      sign_in: "Sign in to start or submit a ranked run.", display_name: "Use 1–30 characters without control characters or angle brackets.",
+      rate_limit: "Too many requests. Wait before trying again.", version_changed: "The server uses another catalogue or rules version. New ranked runs are unavailable in this copy of the game.",
+      invalid_replay: "The server rejected this run’s decisions. Your local game and records are kept.",
+      duplicate: "This run has already been submitted or rejected. Your local game and records are kept.",
+      not_found: "This run was not found for this account. Sign in with the account that started it.",
+      auth_request: "Sign-in could not be verified. Start sign-in again.", auth_expired: "Sign-in expired. Start sign-in again.",
+      auth_storage: "Sign-in needs session storage in this tab. Allow browser storage and try again.",
+      auth_save: "Download or save your current game before leaving this page to sign in.",
+    },
+  },
   runComparison: {
     title: "Compare runs", back: "← Best runs", close: "Back to the game →",
     help: "Choose two archived tournaments. Each column uses its recorded squad and results.",

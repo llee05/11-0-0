@@ -30,6 +30,8 @@ jobs:
       - name: Test catalogue and game rules
         run: npm run test:full
       - name: Build static release
+        env:
+          LEADERBOARD_API_URL: ${{ vars.LEADERBOARD_API_URL }}
         run: npm run build:pages
       - name: Upload Pages artifact
         uses: actions/upload-pages-artifact@v4
@@ -50,15 +52,16 @@ jobs:
           npx playwright install --with-deps chromium
       - name: Build static releases for QA
         run: |
-          npm run build:pages
+          LEADERBOARD_API_URL=https://leaderboard.test npm run build:pages
           npm run build:cloudflare
       - name: Run browser QA
         run: |
-          PORT=4173 DATABASE_PATH=$(mktemp) node scripts/serve.mjs &
+          PORT=4173 LEADERBOARD_API_URL=https://leaderboard.test DATABASE_PATH=$(mktemp) node scripts/serve.mjs &
           SERVER_PID=$!
           timeout 30 bash -c 'until curl -s http://127.0.0.1:4173/api/catalog >/dev/null; do sleep 0.2; done'
           node scripts/browser-qa.mjs
           node scripts/browser-improvements-qa.mjs
+          node scripts/browser-leaderboard-qa.mjs
           node scripts/browser-reveal-qa.mjs
           node scripts/browser-difficulties-qa.mjs
           node scripts/browser-replay-qa.mjs
@@ -69,6 +72,7 @@ jobs:
           PREVIEW_PID=$!
           timeout 30 bash -c 'until curl -s http://127.0.0.1:4174/11-0-0/ >/dev/null; do sleep 0.2; done'
           QA_URL=http://localhost:4174/11-0-0/ node scripts/browser-pages-qa.mjs
+          QA_URL=http://localhost:4174/11-0-0/ QA_LEADERBOARD_OFFLINE=1 node scripts/browser-leaderboard-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_REVEAL_OFFLINE=1 node scripts/browser-reveal-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_DIFFICULTY_OFFLINE=1 node scripts/browser-difficulties-qa.mjs
           QA_URL=http://localhost:4174/11-0-0/ QA_REPLAY_OFFLINE=1 node scripts/browser-replay-qa.mjs

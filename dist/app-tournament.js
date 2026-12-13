@@ -1,3 +1,4 @@
+import {rankedStamp} from './app-leaderboard.js';
 import {tournamentStamp} from './app-replay.js';
 // Live tournament and results views. Shared report markup lives in app-reports.
 export {runHistory,runDetails} from './app-run-history.js';
@@ -107,7 +108,7 @@ export function renderTournament() {
       done
         ? 'TOURNAMENT TABLE / COMPLETE'
         : `MATCH SHEETS / AFTER ROUND ${t.round} OF 11`
-    }</span><h1>${esc(ui.state.teamName)}</h1>${tournamentStamp()}<div class="tournament-hero-bottom"><p>${
+    }</span><h1>${esc(ui.state.teamName)}</h1>${tournamentStamp()}${rankedStamp()}<div class="tournament-hero-bottom"><p>${
       done
         ? copy.tournament.finalPlace(ordinal(rank), t.teams.length)
         : t.round

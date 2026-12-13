@@ -898,3 +898,16 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .placement-options th:first-child{width:72%}
 .placement-options small{display:block;margin-top:5px;font-size:12px;font-weight:400;color:var(--muted)}
 .placement-estimate{font-variant-numeric:tabular-nums}
+
+/* Optional global rankings use the same paper, ink and native controls. */
+.ranked-stamp { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1.2rem; padding:1rem; border:1px solid var(--line); margin:1rem auto; max-width:1240px; }
+.leaderboard-controls,.leaderboard-account,.leaderboard-start { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; margin:1rem 0; }
+.leaderboard-controls select,.leaderboard-account input,.leaderboard-start select { max-width:100%; min-width:0; padding:.6rem; font:inherit; color:var(--ink); background:var(--paper); border:1px solid var(--line); }
+.leaderboard-controls label,.leaderboard-account label,.leaderboard-start label { font-weight:600; }
+.leaderboard-versions p { overflow-wrap:anywhere; }
+.leaderboard-scroll { overflow-x:auto; max-width:100%; margin:1rem 0; }
+.leaderboard-table { border-collapse:collapse; width:100%; white-space:nowrap; }
+.leaderboard-table th,.leaderboard-table td { text-align:left; padding:.6rem; border-bottom:1px solid var(--line); }
+.leaderboard-table tbody th { max-width:15rem; overflow-wrap:anywhere; white-space:normal; }
+.leaderboard-pages { display:flex; flex-wrap:wrap; gap:.6rem; }
+@media (max-width:580px) { .leaderboard-controls,.leaderboard-account,.leaderboard-start { align-items:stretch; flex-direction:column; } .ranked-stamp { margin:1rem; } }
