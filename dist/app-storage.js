@@ -1,4 +1,4 @@
-import {readCareer,writeCareer,careerRecord,addCareerRecord,CAREER_KEY} from './career.js';
+import {readCareer,writeCareer,careerRecord,addCareerRecord,CAREER_KEY,LEGACY_CAREER_KEY} from './career.js';
 // Browser saves, best-run persistence and portable backup controls.
 import { copy } from './content.js';
 import {
@@ -238,7 +238,7 @@ export async function loadLatest() {
 }
 export function downloadBackup(game = ui.state, runs = ui.bestRuns) {
   try {
-    const blob = new Blob([serializeBackup(game, runs)], {
+    const blob = new Blob([serializeBackup(game, runs, new Date().toISOString(), ui.career)], {
         type: 'application/json',
       }),
       url = URL.createObjectURL(blob),
@@ -258,8 +258,8 @@ export function dataDialog() {
   modal(
     `<h2 id="dialog-title">${copy.storage.title}</h2>` +
       `<p class="dialog-lead">${copy.storage.help}</p><div class="data-actions">` +
-      `<button class="primary-button" data-action="export-backup">Download game &amp; reports</button>` +
-      `<button class="secondary-button" data-action="export-reports">Download Best runs only</button></div>` +
+      `<button class="primary-button" data-action="export-backup">${copy.storage.downloadAll}</button>` +
+      `<button class="secondary-button" data-action="export-reports">${copy.storage.downloadRecords}</button></div>` +
       `<label class="input-label" for="backup-file">IMPORT A BACKUP OR REPORT FILE</label>` +
       `<input id="backup-file" type="file" accept="application/json,.json">` +
       `<p class="planning-note">${copy.storage.backupHelp}</p><div id="backup-preview" role="status"></div><div id="offline-controls">${
@@ -284,18 +284,18 @@ export async function previewBackup(file) {
           }`
           : p.hasGame
             ? 'The active game uses another catalogue or rules version. Your current game will stay in place.'
-            : 'Completed reports only.'
-      }</p><p>${p.runs.length} completed ${
+            : copy.storage.recordsOnly
+      }</p><p>${p.career ? copy.storage.careerCount(p.career.records.length) + ' · ' : ''}${p.runs.length} completed ${
         p.runs.length === 1 ? 'report' : 'reports'
       } · exported ${esc(new Date(p.exportedAt).toLocaleDateString())}</p>${
         p.game
-          ? '<button class="primary-button" data-action="import-game">Replace current game &amp; merge reports</button>'
+          ? `<button class="primary-button" data-action="import-game">${copy.storage.replaceAll}</button>`
           : ''
       }${
-        p.runs.length
-          ? '<button class="secondary-button" data-action="import-reports">Merge reports only</button>'
+        (p.runs.length || p.career?.records.length)
+          ? `<button class="secondary-button" data-action="import-reports">${copy.storage.mergeRecords}</button>`
           : ''
-      }<p class="planning-note">The current browser save and reports are backed up before replacement.</p>`;
+      }<p class="planning-note">${copy.storage.preserveBeforeImport}</p>`;
   } catch (error) {
     $('#backup-preview').textContent = error.message || 'This file could not be read.';
   }
@@ -307,7 +307,8 @@ export async function importBackup(includeGame) {
     await ui.saveStore?.flush();
     if (includeGame && !canMutate()) return;
     const oldGame = localStorage.getItem(SAVE_KEY),
-      oldHistory = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(LEGACY_HISTORY_KEY);
+      oldHistory = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(LEGACY_HISTORY_KEY),
+      oldCareer = localStorage.getItem(CAREER_KEY) ?? localStorage.getItem(LEGACY_CAREER_KEY);
     if (oldGame)
       localStorage.setItem(
         `${SAVE_KEY}:backup`,
@@ -318,6 +319,7 @@ export async function importBackup(includeGame) {
         `${HISTORY_KEY}:backup`,
         oldHistory,
       );
+    if (oldCareer) localStorage.setItem(`${CAREER_KEY}:backup`, oldCareer);
     if (includeGame) {
       if (!ui.saveStore)
         throw new Error('Browser storage is unavailable. Import left your game unchanged.');
@@ -334,20 +336,26 @@ export async function importBackup(includeGame) {
       ui.swapSlot = null;
     }
     await persistRuns([...ui.bestRuns, ...p.runs]);
+    if (p.career) await withBrowserLock('career', () => {
+      // Back up inside the merge lock too, preserving any concurrent completion.
+      const raw = localStorage.getItem(CAREER_KEY) ?? localStorage.getItem(LEGACY_CAREER_KEY);
+      if (raw) localStorage.setItem(`${CAREER_KEY}:backup`, raw);
+      ui.career = writeCareer(localStorage, p.career.records);
+    });
     pendingBackup = null;
     $('#dialog').close();
     render();
     toast(
       includeGame
-        ? 'Game imported and Best runs merged.'
-        : 'Best runs merged. Your active game is unchanged.',
+        ? copy.storage.importedAll
+        : copy.storage.importedRecords,
     );
   } catch (error) {
     if (includeGame && ui.state === p.game) {
       $('#dialog').close();
       render();
       toast(
-        'The game was imported, but browser storage could not merge its reports. Keep the backup file.',
+        copy.storage.partialImport,
       );
     } else toast(error.message || 'Import could not be saved. Your game is unchanged.');
   }
