@@ -1,6 +1,6 @@
 import {validDifficulty,difficultyId,validOpponentPolicy} from './tournament-difficulties.js';
 import {formatById,roundRobinPairs} from './tournament-formats.js';
-import {validChallenge} from './daily-challenge.js';
+import {snapshotRun} from './run-history.js';
 // Active-save compatibility and temporal report validation. No browser storage.
 import { ROUND_COUNT, SAVE_VERSION, RULES_VERSION } from './engine-rules.js';
 import {
@@ -42,13 +42,20 @@ export function restoreSave(saved) {
   const legacy=saved.difficulty===undefined;
   const compatible=saved.catalogueRelease===CATALOGUE.release || legacy && CATALOGUE.compatibleReleases?.includes(saved.catalogueRelease);
   if(!compatible)return null;
-  const restored=legacy ? {...saved,difficulty:'grandmaster',catalogueRelease:CATALOGUE.release,recordCatalogueRelease:saved.catalogueRelease,
+  let restored=legacy ? {...saved,difficulty:'grandmaster',catalogueRelease:CATALOGUE.release,recordCatalogueRelease:saved.catalogueRelease,
     ...(saved.tournament ? {tournament:{...saved.tournament,difficulty:'grandmaster',opponentPolicy:'legacy-alltime-3'}} : {})} : saved;
-  return validSave(restored) ? restored : null;
+  if (!validSave(restored)) return null;
+  if (Object.hasOwn(restored, 'challenge')) {
+    // Preserve completed report identity before discarding retired mode metadata.
+    const completedRunId = restored.phase === 'results' ? snapshotRun(restored).id : undefined;
+    const {challenge, ...game} = restored;
+    restored = {...game, ...(completedRunId ? {completedRunId} : {})};
+  }
+  return restored;
 }
 function validateSave(s) {
   if (
-    !s || !validDifficulty(s.difficulty) || !formatById(s.format) || (s.challenge !== undefined && (!validChallenge(s.challenge) || difficultyId(s.challenge.difficulty)!==difficultyId(s.difficulty) || s.format !== undefined && s.format !== 'swiss')) || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
+    !s || !validDifficulty(s.difficulty) || !formatById(s.format) || Object.hasOwn(s, 'captain') || s.version !== SAVE_VERSION ||
     s.rulesVersion !== RULES_VERSION || s.catalogueRelease !== CATALOGUE.release ||
     !['draft', 'tournament', 'results'].includes(s.phase) ||
     !['classic', 'expert'].includes(s.mode) || !Array.isArray(s.squad) || s.squad.length !== 5 ||
@@ -58,9 +65,10 @@ function validateSave(s) {
     !validTraits(s.squad.filter(Boolean), s.traits, playerById) ||
     !validProfiles(s.squad.filter(Boolean), s.profiles, playerById) ||
     !Number.isInteger(s.rerolls) || s.rerolls < 0 || s.rerolls > 2 ||
-    typeof s.teamName !== 'string' || s.teamName.length > 30)
+    typeof s.teamName !== 'string' || s.teamName.length > 30 ||
+    (s.completedRunId !== undefined && (s.phase !== 'results' || typeof s.completedRunId !== 'string' ||
+      !new RegExp(`^${s.tournament?.seed}-[0-9a-f]{2,16}$`).test(s.completedRunId))))
     return false;
-  if (s.challenge && s.challenge.roll !== s.squad.filter(Boolean).length + (2 - s.rerolls) + (s.offer ? 1 : 0)) return false;
   return s.phase === 'draft' ? validateDraft(s) : validateTournament(s);
 }
 function validateDraft(s) {
@@ -81,7 +89,6 @@ function validateTournament(s) {
   const field=tournamentOpponents(difficultyId(t.difficulty),teamCount-1,t.seed,legacy,t.opponentPolicy);
   if (
     s.offer || s.squad.some(id => !id) || !t || !Number.isInteger(t.seed) || !formatById(t.format) || formatById(t.format).id !== format.id ||
-    (s.challenge && t.seed !== s.challenge.seed) ||
     !Number.isInteger(t.round) || t.round < 0 || t.round > ROUND_COUNT ||
     (s.phase === 'results' ? t.round !== ROUND_COUNT : t.round >= ROUND_COUNT) ||
     !Array.isArray(t.teams) || t.teams.length !== teamCount ||
@@ -234,7 +241,11 @@ function validateRounds(t, same) {
               return false;
           const probabilities = boardProbabilities(
             board.a.rating, board.b.rating, board.white, board.a.drawShift + board.b.drawShift);
-          if (!['win', 'draw', 'loss'].every(k => board.probabilities?.[k] === probabilities[k]))
+          // V8 versions can differ by an ulp in the Elo power. Accept only
+          // machine roundoff in stored probabilities; simulation stays exact.
+          if (!['win', 'draw', 'loss'].every(k => Number.isFinite(board.probabilities?.[k]) &&
+            board.probabilities[k] >= 0 && board.probabilities[k] <= 1 &&
+            Math.abs(board.probabilities[k] - probabilities[k]) <= 4 * Number.EPSILON))
             return false;
           for (const [p, team, score, expected] of [
                  [board.a, a, board.score, probabilities.win + probabilities.draw / 2],

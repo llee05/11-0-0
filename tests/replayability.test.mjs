@@ -2,36 +2,11 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
-import {configureCatalogue,initialState,dailyState,drawOffer,selectPlayer,completeDraft,quickSim,random,validSave,restoreSave,standings,pairTeams,startTournament,simulateRound} from '../dist/engine.js';
-import {dailyDate,dailySeed,validDailyDate} from '../dist/daily-challenge.js';
+import {configureCatalogue,initialState,completeDraft,quickSim,random,validSave,restoreSave,standings,pairTeams,startTournament,simulateRound} from '../dist/engine.js';
 import {roundRobinPairs} from '../dist/tournament-formats.js';
 import {snapshotRun,validRun} from '../dist/run-history.js';
 const db=openDatabase(':memory:');configureCatalogue(await readCatalogue(db));db.close();
 
-test('daily dates use UTC and reject impossible dates; seeds are fixed and date-specific',()=>{
-  assert.equal(dailyDate(new Date('2026-12-12T00:30:00+10:00')),'2026-12-11');
-  assert.equal(dailySeed('2026-12-11'),17724380);
-  assert.notEqual(dailySeed('2026-12-11'),dailySeed('2026-12-12'));
-  for(const date of ['2026-02-30','2026-2-01','invalid',null])assert.equal(validDailyDate(date),false);
-});
-test('daily manual offers, reload and Quick Draft share numbered streams and retain assignments',()=>{
-  const draft=dailyState('2026-12-11'), before=structuredClone(draft);
-  let a=drawOffer(draft),b=drawOffer(restoreSave(JSON.parse(JSON.stringify(draft))));
-  assert.deepEqual(a,b);assert.deepEqual(draft,before);assert.ok(validSave(a));
-  const divergent=selectPlayer(b,b.offer.players[1],0);
-  const picked=a.offer.players[0];
-  a=selectPlayer(a,picked,0);b=selectPlayer(b,picked,0);
-  assert.deepEqual(drawOffer(a),drawOffer(b));
-  assert.deepEqual(drawOffer(a).offer,drawOffer(divergent).offer);
-  const completed=completeDraft(a,()=>0.01),again=completeDraft(b,()=>0.99);
-  assert.deepEqual(completed,again);assert.deepEqual(completed.profiles[picked],a.profiles[picked]);
-  const one=quickSim(completed,1),two=quickSim(again,999);
-  assert.deepEqual(one,two);assert.equal(one.tournament.seed,dailySeed('2026-12-11','normal'));
-  assert.ok(validSave(one));assert.ok(validRun(snapshotRun(one)));
-  for(const mutate of [s=>s.challenge.seed++,s=>s.challenge.roll=8,s=>s.challenge.roll=0,s=>s.challenge.date='2026-02-30',s=>s.tournament.seed++]){
-    const corrupt=structuredClone(one);mutate(corrupt);assert.equal(validSave(corrupt),false);
-  }
-});
 test('circle schedule plays every opponent exactly once, with no byes, regardless of scores',()=>{
   const ids=Array.from({length:12},(_,i)=>String(i)),pairs=[];
   assert.deepEqual(roundRobinPairs(['A','B','C','D'],0),[['A','D'],['B','C']]);

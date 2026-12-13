@@ -4,7 +4,6 @@ import { ui } from './app-state.js';
 import {
   initialState,
   drawOffer,
-  dailyState,
   completeDraft,
   quickSim,
   ROUND_COUNT,
@@ -18,10 +17,9 @@ import { count, esc } from './app-markup.js';
 import { canMutate } from './app-storage.js';
 import { ordinal } from './app-reports.js';
 import { beginMatchReveal, endMatchReveal } from './app-reveal.js';
-import { dailyLinkForGame, encodeDailyLink } from './daily-links.js';
-export function newDraft(date = null, difficulty = 'normal') {
+export function newDraft() {
   endMatchReveal();
-  ui.state = date ? dailyState(date,difficulty) : initialState();
+  ui.state = initialState();
   ui.selectedSlot = 0;
   ui.swapSlot = null;
   ui.selectedRound = null;
@@ -158,10 +156,7 @@ export async function share() {
   const t = ui.state.tournament,
     me = t.teams.find((x) => x.id === 'YOU'),
     rank = standings(t).findIndex((x) => x.id === 'YOU') + 1;
-  const challenge = dailyLinkForGame(ui.state);
-  const link = challenge
-    ? `${copy.replay.dailyLabel(challenge.date,t.seed)} · ${copy.difficulty.names[challenge.difficulty]}\n${copy.replay.dailyLink.play} ${encodeDailyLink(location.href,challenge)}`
-    : `${copy.actions.shareLink} ${location.origin}${location.pathname}`;
+  const link = `${copy.actions.shareLink} ${location.origin}${location.pathname}`;
   const result =
     `11–0–0 · Fantasy Chess Olympiad\n${ui.state.teamName}: ${me.w}–${me.d}–${me.l} | ${
       ordinal(rank)
@@ -172,11 +167,6 @@ export async function share() {
         .join(' · ')
     }\n${link}`;
   await copyShare(result,copy.actions.share,copy.actions.resultToCopy,copy.actions.copied);
-}
-export async function shareDaily(target = dailyLinkForGame(ui.state)) {
-  if (!target) return;
-  await copyShare(encodeDailyLink(location.href,target),copy.replay.dailyLink.copy,
-    copy.replay.dailyLink.toCopy,copy.replay.dailyLink.copied);
 }
 async function copyShare(text,title,label,copied) {
   try {

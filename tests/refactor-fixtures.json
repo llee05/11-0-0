@@ -1,7 +1,7 @@
 {
   "sourceCommit": "6aa3935",
   "observations": {
-    "engine public exports": "93870acfc4f65b93b61f3598a7b301ac429ec1dc6c58712c012ba83cff129523",
+    "engine public exports": "2beb201fe77c0f9536c8c804402a01ce3da7422552cc89eabb7f686f89e298b3",
     "catalogue API including release and source details": "f412f1a58f9c810955beccd5620f85c7963ac10853500cd07a1e06c0c10544e8",
     "catalogue seed rows and metadata": "24e6b64a7c7ff4e76b707b4fbc29f907a621084ede2ee4879a46a4f39a1c18d8",
     "atomic SQL statements and parameters": "789ed07a57f3235170b39d5653f74d646c26e996a5d42bc51585b15fe44dbb26",
@@ -74,10 +74,10 @@
     "Quick Sim fixed-seed result": "844445b95a5c4359da16d65eebda60a17d811b1d6334300e563603d8159561cd",
     "catalogue live exports and lookups after reconfiguration": "1cc1f75a0007d39beff5dad6ba536182964370bb98e040f35b1d27478191305a",
     "planner after catalogue reconfiguration": "e17e1de5f8441bd19fcac2b9379cf72294913d96546996fd4af4c36cc74a12f4",
-    "draft markup classic": "eeed4317c4cffb5eff1b1645e8ad00fefb3ded94a719e2a8df4e94effba816c7",
+    "draft markup classic": "827f668f3b9142e59bc8836a2d087bc5b43a9bfad6f0f63097eda65f979edfde",
     "draft comparison markup classic": "a1b1a3db8d8ec1993208693b0ea3dc2a1638125ec978bf55ad4bbe8a682015cc",
     "profiles markup classic": "160621af42e274b89650095486e550e94b383efb9779c218c9715e302f65a693",
-    "draft markup expert": "fc62ffbd24a17d51382cbf3762168e5722bb7829ca44965700700a4af2fb8a9e",
+    "draft markup expert": "3982cf2528989d157e2111c19e5e44a588fe5035b1d20e10105208edeae0a682",
     "draft comparison markup expert": "b1ee876d5733ff18d079172e7390e88b569dcf1b3453579ae16e1b71bd452b1f",
     "profiles markup expert": "601bf957743f1beb995a473c2fffc3dbe1d4553891566d6c971dc0a2c79b479e",
     "ratingGuide markup": "3585599f839e2bbed2530103f73c7fa4500943ca4db25a8565f6ede36567e258",
@@ -99,11 +99,12 @@
     "active tournament markup matches": "9fc78160f639c75c586172982cf073d9c699abd53b0e8a688378becaa91ffe84",
     "active tournament markup standings": "6187ffb9a2de33053a5751914493218f2666e215ac567e3e38b98972958f115a",
     "active opponent markup": "3233c32ff146d6e4787d05e753a7034c45f2745c9316e4ad5362bfe02389531a",
-    "results markup": "8e0ac3f88d1a2b0cd9140f745470785203c5e20e18920e1891453efbb9bea7be",
+    "results markup": "096cbf06856e301b699b2d4753d9edfb8edb4703b9747ff9a82b0c5ae081b648",
     "archived report markup matches": "689a5f71feaf368e56d131ba22230c96f49d2f8037147d0c722d9235b9129e12",
     "archived report markup story": "6cd1acbb9c7acbbd1625f1b0ce5b1008ba5a453e61beee46cc3b00c5d705f1e5",
     "archived report markup standings": "97e06247a4be11ef5f9845a106408f094399f5b5ace1d00dc16683795a1ca4c0",
     "archived report markup squad": "fb075399b68a64125c252f4e08847bb8300285a2f5871dfd71811c73b6f83409"
   },
-  "difficultyUpdate": "Explicit difficulty, historical opponent fields, migrated records and selection controls."
+  "difficultyUpdate": "Explicit difficulty, historical opponent fields, migrated records and selection controls.",
+  "dailyRemovalUpdate": "Remove the daily API and entry points; ordinary drafts, simulations, reports and ranking observations remain unchanged."
 }

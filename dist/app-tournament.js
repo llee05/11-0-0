@@ -129,7 +129,7 @@ export function renderTournament() {
       t.round * 4 || 44
     }</small></strong></div></section>${
       tournamentActions(done, rank, perfect)
-    }${done ? `<div class="result-career"><button class="secondary-button" data-action="career">${copy.replay.career} ↗</button><button class="text-button" data-action="daily">${copy.replay.daily} ↗</button></div>${storyPanel(snapshotRun(ui.state))}` : ''}${
+    }${done ? `<div class="result-career"><button class="secondary-button" data-action="career">${copy.replay.career} ↗</button></div>${storyPanel(snapshotRun(ui.state))}` : ''}${
       eraNotice()
     }<div class="tournament-layout"><div class="tournament-main"><section class="match-panel">` +
     `<div class="match-panel-toolbar"><div class="view-tabs" role="group" aria-label="Tournament view">` +

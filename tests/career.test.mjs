@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
-import {configureCatalogue,initialState,quickSim,dailyState} from '../dist/engine.js';
+import {configureCatalogue,initialState,quickSim} from '../dist/engine.js';
 import {snapshotRun} from '../dist/run-history.js';
 import {CAREER_KEY,emptyCareer,careerRecord,achievementTriggers,addCareerRecord,careerStats,parseCareer,readCareer,writeCareer} from '../dist/career.js';
 const db=openDatabase(':memory:');configureCatalogue(await readCatalogue(db));db.close();
@@ -35,13 +35,6 @@ test('career totals accumulate every match and board, retain best finish and ded
   assert.deepEqual(parseCareer(JSON.stringify(career)),career);assert.deepEqual(run,before);
   assert.deepEqual(parseCareer(null),emptyCareer());
 });
-test('daily results record the first completion once per UTC date, even after a different replay',()=>{
-  const daily=careerRecord(snapshotRun(quickSim(dailyState('2026-12-11'))));
-  const one=addCareerRecord(emptyCareer(),daily);
-  assert.strictEqual(addCareerRecord(one,{...daily,id:'different-rotation',rank:1}),one);
-  const stored=memory();writeCareer(stored,[daily]);writeCareer(stored,[{...daily,id:'replay'}]);
-  assert.equal(readCareer(stored).records.length,1);assert.equal(readCareer(stored).records[0].id,daily.id);
-});
 test('existing best reports migrate once; independent saves remain untouched and unknown data is preserved',()=>{
   const storage=memory();storage.setItem('11-0-0:save:v4','existing game');
   assert.deepEqual(writeCareer(storage,[record,record]).records,[record]);
@@ -63,7 +56,7 @@ test('locked read-merge-write preserves other tabs and avoids unchanged writes',
   writeCareer(storage,[record]);assert.equal(writes,2);
 });
 test('malformed career summaries and unknown versions reject before rendering',()=>{
-  for(const change of [r=>r.boards.w++,r=>r.summary.mp++,r=>r.rank=0,r=>r.format='missing',r=>delete r.format,r=>r.achievements=['invented'],r=>r.daily={date:'2026-02-30',seed:1}]){
+  for(const change of [r=>r.boards.w++,r=>r.summary.mp++,r=>r.rank=0,r=>r.format='missing',r=>delete r.format,r=>r.achievements=['invented']]){
     const bad=structuredClone(record);change(bad);assert.throws(()=>parseCareer(JSON.stringify({version:1,records:[bad]})));
   }
   assert.throws(()=>parseCareer('{"version":3,"records":[]}'));

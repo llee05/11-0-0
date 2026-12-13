@@ -56,18 +56,6 @@ try {
     await page.locator('[data-action="reset"]').first().click();
   }
   await page.locator('[data-action="confirm-reset"]').click();
-  // Three daily streams; selecting one never changes the active game.
-  await page.locator('.replay-links [data-action="daily"]').click();
-  const seeds=[];
-  for(const d of ['normal','master','grandmaster']){
-    await page.locator('#daily-difficulty').selectOption(d);
-    seeds.push(await page.locator('#dialog .daily-stamp').textContent());
-  }
-  assert.equal(new Set(seeds).size,3);
-  await page.locator('#daily-difficulty').selectOption('master');
-  await page.locator('[data-action="daily-confirm"]').click();
-  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).challenge?.difficulty==='master');
-  assert.equal(await page.locator('#tournament-difficulty').count(),0);
   const legacy=await page.evaluate(()=>{
     const run=JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.find(r=>r.difficulty==='grandmaster');
     const record=JSON.parse(localStorage.getItem('11-0-0:career:v2')).records.find(r=>r.id===run.id);
@@ -88,5 +76,5 @@ try {
   assert.equal(await migrated.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v1')),legacy.history);
   assert.equal(await migrated.evaluate(()=>localStorage.getItem('11-0-0:career:v1')),legacy.career);
   await migration.close();
-  console.log(`Difficulty QA passed: ${home}; all six fields, saved selection, records, daily streams and mobile widths.`);
+  console.log(`Difficulty QA passed: ${home}; all six fields, saved selection, records and mobile widths.`);
 }finally{await browser.close();}
