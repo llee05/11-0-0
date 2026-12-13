@@ -28,7 +28,6 @@ function overview(run, side) {
       [text.metadata.format, esc(copy.replay.formats[run.format])],
       [text.metadata.seed, run.seed], [text.metadata.fieldSize, run.fieldSize],
       [text.metadata.mode, text.modes[run.mode]], [text.recorded, esc(date(run.completedAt))],
-      ...(run.dailyDate ? [[copy.replay.daily, esc(run.dailyDate)]] : []),
       [text.finish, esc(text.place(run.rank, run.fieldSize))],
       [text.matchRecord, esc(text.record(run.summary))],
       [text.matchPoints, `${run.summary.mp} / 22`], [text.boardPoints, `${label(run.summary.bp)} / 44`],

@@ -1,7 +1,8 @@
 import {validDifficulty,difficultyId} from './tournament-difficulties.js';
 import {formatById} from './tournament-formats.js';
-import {validDailyDate,dailySeed} from './daily-challenge.js';
-import {ROUND_COUNT,standings,playerById,nationById} from './engine.js';
+import {ROUND_COUNT} from './engine-rules.js';
+import {standings} from './engine-fixtures.js';
+import {playerById,nationById} from './engine-catalogue.js';
 import {careerProfile,traitLabel,traitById} from './traits.js';
 import {FORM_ELO} from './player-profile.js';
 import {RATING_RULESET} from './rating-rules.js';
@@ -20,6 +21,7 @@ export function snapshotRun(game,completedAt=new Date().toISOString()){
   const rows=standings(t),own=rows.find(team=>team.id==='YOU');
   const run={version:HISTORY_VERSION,completedAt,teamName:game.teamName,mode:game.mode,seed:t.seed,difficulty:difficultyId(t.difficulty),
     ...(t.format ? {format:t.format} : {}),
+    // Legacy metadata participates only in the old content ID, never the report.
     ...(game.challenge ? {daily:{date:game.challenge.date,seed:game.challenge.seed,...(game.challenge.difficulty ? {difficulty:game.challenge.difficulty} : {})}} : {}),
     catalogueRelease:t.opponentPolicy==='legacy-alltime-3'||!t.opponentPolicy?game.recordCatalogueRelease??game.catalogueRelease:game.catalogueRelease,rulesVersion:game.rulesVersion,ratingRules:RATING_RULESET,formElo:FORM_ELO,rank:rows.indexOf(own)+1,
     summary:Object.fromEntries(['w','d','l','mp','bp','sb'].map(key=>[key,own[key]])),
@@ -38,7 +40,8 @@ export function snapshotRun(game,completedAt=new Date().toISOString()){
   const content=JSON.stringify({...run,difficulty:t.opponentPolicy==='legacy-alltime-3'||!t.opponentPolicy?undefined:run.difficulty,completedAt:undefined});
   let a=2166136261,b=5381;
   for(let i=0;i<content.length;i++){a=Math.imul(a^content.charCodeAt(i),16777619);b=Math.imul(b,33)^content.charCodeAt(i);}
-  return structuredClone({...run,id:`${t.seed}-${(a>>>0).toString(16)}${(b>>>0).toString(16)}`});
+  const {daily, ...report} = run;
+  return structuredClone({...report,id:game.completedRunId ?? `${t.seed}-${(a>>>0).toString(16)}${(b>>>0).toString(16)}`});
 }
 
 export const compareRuns=(a,b)=>b.summary.mp-a.summary.mp||b.summary.w-a.summary.w||a.rank-b.rank||b.summary.sb-a.summary.sb||b.summary.bp-a.summary.bp||a.completedAt.localeCompare(b.completedAt)||a.id.localeCompare(b.id);
@@ -66,8 +69,7 @@ export function validRun(run){
   try{
     const teamCount=run?.standings?.length;
     if(![32,50].includes(teamCount) && !(run.format === 'round-robin' && teamCount === 12))return false;
-    if(!validDifficulty(run.difficulty)||!formatById(run.format) || (run.format === 'round-robin' && teamCount !== 12) ||
-      (run.daily !== undefined && (!validDailyDate(run.daily?.date) || run.daily.seed !== dailySeed(run.daily.date,run.daily.difficulty) || run.seed !== run.daily.seed || run.format !== undefined && run.format !== 'swiss' || difficultyId(run.daily.difficulty)!==difficultyId(run.difficulty))))return false;
+    if(!validDifficulty(run.difficulty)||!formatById(run.format) || (run.format === 'round-robin' && teamCount !== 12))return false;
     if(!run||run.version!==HISTORY_VERSION||!text(run.id)||!text(run.teamName)||!['classic','expert'].includes(run.mode)||
       !text(run.completedAt)||!Number.isFinite(Date.parse(run.completedAt))||!integer(run.seed,0,4294967295)||
       !text(run.catalogueRelease)||!text(run.rulesVersion)||(run.ratingRules!==undefined&&!text(run.ratingRules))||!number(run.formElo,0,1000)||!integer(run.rank,1,teamCount)||!record(run.summary))return false;
@@ -110,6 +112,6 @@ export function parseRunHistory(raw){
   const history=JSON.parse(raw);
   if(history?.version!==HISTORY_VERSION||!Array.isArray(history.runs)||history.runs.length>HISTORY_LIMIT*3||
     new Set(history.runs.map(run=>run.id)).size!==history.runs.length||!history.runs.every(validRun)||['normal','master','grandmaster'].some(d=>history.runs.filter(r=>difficultyId(r.difficulty)===d).length>HISTORY_LIMIT))throw new Error('Invalid run history.');
-  return history.runs.sort(compareRuns);
+  return history.runs.map(({daily, ...run}) => run).sort(compareRuns);
 }
 export const serializeRunHistory=runs=>JSON.stringify({version:HISTORY_VERSION,runs});

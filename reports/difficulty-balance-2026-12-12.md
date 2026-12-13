@@ -56,4 +56,4 @@ node scripts/audit-difficulties.mjs --pool 10000 --runs 1000 --overall 200 --wor
 
 This runs 7,200 complete tournaments. `--formats`, `--difficulties` and `--offset` support focused or fresh cohorts. The recorded baseline used eight workers; the round-robin rerun used four with `--formats round-robin --difficulties normal,master`. Worker count does not change results.
 
-Existing tournaments keep their registered selection policy and opponents. Pre-difficulty saves and reports count as Grandmaster; v1 browser records remain intact while new records use v2 keys. Daily challenges are one Modern Swiss challenge per UTC date and difficulty; the original Grandmaster seed stream and recorded results remain valid.
+Existing tournaments keep their registered selection policy and opponents. Pre-difficulty saves and reports count as Grandmaster; v1 browser records remain intact while new records use v2 keys. For retired daily-challenge saves and records, see [the README compatibility notes](../README.md#architecture).

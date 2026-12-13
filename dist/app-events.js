@@ -1,5 +1,5 @@
 import {validDifficulty} from './tournament-difficulties.js';
-import {careerView,dailyView,confirmDaily,openDailyLink} from './app-replay.js';
+import {careerView} from './app-replay.js';
 import {formatById} from './tournament-formats.js';
 // Delegated browser events; game changes use the existing engine functions.
 import { biographyDialog, biographyMarkup } from './player-biography.js';
@@ -40,7 +40,6 @@ import {
   reset,
   newDraft,
   share,
-  shareDaily,
 } from './app-actions.js';
 import {
   selectPlayer,
@@ -52,7 +51,6 @@ import {
   rotateReserve,
 } from './engine.js';
 export function registerEvents() {
-  window.addEventListener('hashchange',openDailyLink);
   const showBiography = biographyDialog($('#player-dialog'), $('#player-dialog-content'), value =>
     typeof value === 'object' ? value : playerById(value), p => biographyMarkup(p, recordEditions));
   document.addEventListener('click', async (event) => {
@@ -89,8 +87,6 @@ export function registerEvents() {
       'plan-play',
       'plan-reveal',
       'import-game',
-      'daily-confirm',
-      'daily-start',
     ];
     if (ui.reveal && changesGame.includes(action)) return;
     if (changesGame.includes(action) && !canMutate()) return;
@@ -121,13 +117,6 @@ export function registerEvents() {
     if (action === 'history') runHistory();
     if (action === 'compare-runs') runComparison(target.dataset.id);
     if (action === 'career') careerView();
-    if (action === 'daily') dailyView();
-    if (action === 'daily-confirm' || action === 'daily-start') {
-      const challenge = confirmDaily(action === 'daily-start');
-      if (challenge) newDraft(challenge.date,challenge.difficulty);
-    }
-    if (action === 'share-daily') await shareDaily();
-    if (action === 'share-daily-view') await shareDaily(ui.dailyTarget);
     if (action === 'run-details') {
       ui.runRound = 11;
       ui.runView = 'matches';
@@ -255,7 +244,7 @@ export function registerEvents() {
       ui.state.tournament = startTournament(
         ui.state.squad,
         ui.state.teamName,
-        ui.state.challenge?.seed,
+        undefined,
         ui.state.traits,
         ui.state.profiles,
         ui.state.format,
@@ -385,19 +374,18 @@ export function registerEvents() {
       return;
     }
     if (event.target.id === 'tournament-difficulty') {
-      if(ui.state.phase==='draft'&&!ui.busy&&!ui.state.challenge&&validDifficulty(event.target.value)&&canMutate()) {
+      if(ui.state.phase==='draft'&&!ui.busy&&validDifficulty(event.target.value)&&canMutate()) {
         ui.state.difficulty=event.target.value;render();$('#tournament-difficulty')?.focus({preventScroll:true});
       }
       return;
     }
-    if(['career-difficulty','history-difficulty','daily-difficulty'].includes(event.target.id)&&validDifficulty(event.target.value)) {
+    if(['career-difficulty','history-difficulty'].includes(event.target.id)&&validDifficulty(event.target.value)) {
       const id=event.target.id;
-      if(id==='daily-difficulty')dailyView(event.target.value);
-      else {ui.recordDifficulty=event.target.value;if(id==='career-difficulty')careerView();else runHistory();}
+      ui.recordDifficulty=event.target.value;if(id==='career-difficulty')careerView();else runHistory();
       $(`#${id}`)?.focus({preventScroll:true});return;
     }
     if (event.target.id === 'tournament-format') {
-      if (ui.state.phase === 'draft' && !ui.busy && !ui.state.challenge && formatById(event.target.value) && canMutate()) {
+      if (ui.state.phase === 'draft' && !ui.busy && formatById(event.target.value) && canMutate()) {
         ui.state.format = event.target.value;
         render();
         $('#tournament-format')?.focus({preventScroll:true});
@@ -441,7 +429,6 @@ export function registerEvents() {
     }
   });
   $('#dialog').addEventListener('close', () => {
-    ui.dailyConfirmation = null;
     if (ui.boardOrderDialogActive) {
       ui.boardOrderDialogActive = false;
       document

@@ -135,7 +135,7 @@ test('recovery planning can deliberately accept a lower current-round expectatio
   assert.equal(t.loads[recovery[4]], own.loads[recovery[4]]);
 });
 
-test('new read-only consequences preserve in-progress, completed and daily saves byte for byte', () => {
+test('new read-only consequences preserve in-progress and completed saves byte for byte', () => {
   for (const format of ['swiss', 'round-robin']) {
     let state = {...draft, format, phase: 'tournament', tournament: engine.startTournament(draft.squad, draft.teamName, 41, draft.traits, draft.profiles, format)};
     for (let round = 0; round < 11; round++) {
@@ -152,8 +152,8 @@ test('new read-only consequences preserve in-progress, completed and daily saves
     assert.ok(engine.validSave(state));
     assert.equal(JSON.stringify(engine.restoreSave(JSON.parse(saved))), saved);
   }
-  const daily = engine.quickSim(engine.dailyState('2026-12-11'), 1), saved = JSON.stringify(daily);
-  boardPlacementOptions(daily.tournament);
-  assert.ok(engine.validSave(daily));
+  const completed = engine.quickSim(engine.initialState(), 1), saved = JSON.stringify(completed);
+  boardPlacementOptions(completed.tournament);
+  assert.ok(engine.validSave(completed));
   assert.equal(JSON.stringify(engine.restoreSave(JSON.parse(saved))), saved);
 });

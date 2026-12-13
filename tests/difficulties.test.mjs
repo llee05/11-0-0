@@ -7,7 +7,6 @@ import {readCatalogue} from '../server/catalog.mjs';
 import * as g from '../dist/engine.js';
 import {tournamentOpponents} from '../dist/engine-catalogue.js';
 import {DIFFICULTIES,OPPONENT_POLICY,PREVIOUS_OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
-import {dailySeed} from '../dist/daily-challenge.js';
 import {snapshotRun,validRun,keepBestRuns,parseRunHistory,serializeRunHistory} from '../dist/run-history.js';
 import {careerRecord,emptyCareer,addCareerRecord,careerStats,parseCareer,writeCareer,readCareer,LEGACY_CAREER_KEY,CAREER_KEY} from '../dist/career.js';
 import {parseBackup,serializeBackup} from '../dist/portable-save.js';
@@ -55,15 +54,6 @@ for(const format of ['swiss','round-robin'])for(const difficulty of DIFFICULTIES
   assert.equal(result.tournament.difficulty,difficulty);assert.equal(result.tournament.opponentPolicy,OPPONENT_POLICY);
   assert.deepEqual(result.tournament.teams.slice(1).map(t=>t.id),tournamentOpponents(difficulty,format==='swiss'?49:11,724).map(t=>t.id));
   const forged=structuredClone(result);forged.difficulty=difficulty==='normal'?'master':'normal';assert.equal(g.validSave(forged),false);
-});
-
-test('daily challenges are reproducible per date and difficulty and retain the original Grandmaster stream',()=>{
-  const seeds=DIFFICULTIES.map(d=>dailySeed('2026-12-11',d));assert.equal(new Set(seeds).size,3);assert.equal(seeds[2],17724380);
-  for(const difficulty of DIFFICULTIES){
-    const a=g.dailyState('2026-12-11',difficulty),b=g.restoreSave(JSON.parse(JSON.stringify(a)));
-    assert.deepEqual(g.drawOffer(a).offer,g.drawOffer(b).offer);assert.equal(a.challenge.seed,dailySeed(a.challenge.date,difficulty));
-    const wrong=structuredClone(a);wrong.challenge.difficulty=difficulty==='normal'?'master':'normal';assert.equal(g.validSave(wrong),false);
-  }
 });
 
 test('legacy saves resume the exact original field and archived completion identity',()=>{
@@ -140,19 +130,6 @@ test('the opponent pool retains every audited complete source top five and its r
     assert.deepEqual(players.map(p=>p.rawRating),expected.get(nation.id),nation.id);
     assert.equal(new Set(players.map(p=>p.personId)).size,5,nation.id);
   }
-});
-
-
-test('one daily result per UTC date and difficulty survives replays and legacy Grandmaster attribution',()=>{
-  let career=emptyCareer();
-  for(const difficulty of DIFFICULTIES){
-    const run=snapshotRun(g.quickSim(g.dailyState('2026-12-11',difficulty)));
-    if(difficulty==='grandmaster'){delete run.difficulty;delete run.daily.difficulty;}
-    const record=careerRecord(run);career=addCareerRecord(career,record);
-    assert.strictEqual(addCareerRecord(career,{...record,id:'replay-'+difficulty}),career);
-  }
-  assert.equal(career.records.length,3);assert.equal(parseCareer(JSON.stringify(career)).records.length,3);
-  for(const difficulty of DIFFICULTIES)assert.equal(careerStats(career,difficulty).played,1);
 });
 
 

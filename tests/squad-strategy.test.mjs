@@ -6,7 +6,7 @@ import {resolveBoard} from '../dist/engine-match.js';
 import {playerFit, candidateFit, squadFit, reserveOptions} from '../dist/squad-strategy.js';
 import {configureCatalogue, initialState, completeDraft, random, startTournament, simulateRound,
   previewRound, rotateReserve, setBoardOrder, roundFixtures, validSave, restoreSave,
-  dailyState, drawOffer, selectPlayer, quickSim, canDraft, playerById} from '../dist/engine.js';
+  drawOffer, selectPlayer, quickSim, canDraft, playerById} from '../dist/engine.js';
 import {nextFatigue} from '../dist/player-profile.js';
 
 const db = openDatabase(':memory:');
@@ -109,10 +109,11 @@ test('strategy notes and reserve previews leave existing version-four saves unch
   }
 });
 
-test('reading fit notes throughout a daily draft and after reload keeps offers and results deterministic', () => {
-  let a = dailyState('2026-12-11'), b = restoreSave(JSON.parse(JSON.stringify(a)));
+test('reading fit notes throughout a seeded draft and after reload keeps offers and results deterministic', () => {
+  let a = initialState(), b = restoreSave(JSON.parse(JSON.stringify(a)));
+  const rngA = random(731), rngB = random(731);
   for (let slot = 0; slot < 5; slot++) {
-    a = drawOffer(a);b = drawOffer(b);
+    a = drawOffer(a, rngA);b = drawOffer(b, rngB);
     assert.deepEqual(a.offer, b.offer);
     const before = structuredClone(a);
     for (const id of a.offer.players) candidateFit(a.offer.traits[id], a.offer.profiles[id], a.squad, a.traits, a.profiles);
@@ -122,6 +123,6 @@ test('reading fit notes throughout a daily draft and after reload keeps offers a
     a = restoreSave(JSON.parse(JSON.stringify(a)));
     assert.deepEqual(a, b);
   }
-  const one = quickSim(a, 1), two = quickSim(b, 2);
+  const one = quickSim(a, 1), two = quickSim(b, 1);
   assert.deepEqual(one, two);assert.ok(validSave(one));
 });

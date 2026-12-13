@@ -53,7 +53,7 @@ export function summarizeRun(run) {
   return {
     id: run.id, teamName: run.teamName, completedAt: run.completedAt,
     difficulty: difficultyId(run.difficulty), format: run.format ?? 'swiss', mode: run.mode,
-    seed: run.seed, dailyDate: run.daily?.date ?? null, fieldSize: run.standings.length,
+    seed: run.seed, fieldSize: run.standings.length,
     rulesVersion: run.rulesVersion, catalogueRelease: run.catalogueRelease,
     ratingRules: run.ratingRules ?? null, rank: run.rank, summary: { ...run.summary },
     players, rounds,

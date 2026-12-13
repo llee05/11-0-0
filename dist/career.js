@@ -1,7 +1,6 @@
 // Compact independent completion records. No game bonuses and no browser APIs.
 import {validDifficulty,difficultyId} from './tournament-difficulties.js';
 import {validRun} from './run-history.js';
-import {validDailyDate,dailySeed} from './daily-challenge.js';
 export const LEGACY_CAREER_KEY = '11-0-0:career:v1';
 export const CAREER_KEY = '11-0-0:career:v2';
 export const ACHIEVEMENTS = ['champion-swiss','champion-round-robin','perfect-match','upset','historic-squad','unbeaten'];
@@ -24,11 +23,12 @@ export function careerRecord(run) {
   return {id: run.id, completedAt: run.completedAt, format: run.format ?? 'swiss', difficulty: difficultyId(run.difficulty),
     seed: run.seed, rank: run.rank, teams: run.standings.length, summary: {...run.summary},
     boards: {w: scores.filter(s=>s===1).length, d: scores.filter(s=>s===0.5).length, l: scores.filter(s=>s===0).length},
-    achievements: achievementTriggers(run), ...(run.daily ? {daily: {...run.daily}} : {})};
+    achievements: achievementTriggers(run)};
 }
 export function addCareerRecord(career, record) {
-  if (career.records.some(r => r.id === record.id || record.daily && r.daily?.date === record.daily.date && difficultyId(r.difficulty) === difficultyId(record.difficulty))) return career;
-  return {...career, records: [...career.records, structuredClone(record)]};
+  if (career.records.some(r => r.id === record.id)) return career;
+  const {daily, ...completed} = record;
+  return {...career, records: [...career.records, structuredClone(completed)]};
 }
 export function careerStats(career, difficulty = null) {
   const stats = {played: 0, won: 0, matches: {w:0,d:0,l:0}, boards: {w:0,d:0,l:0}, best: {}, achievements: {}};
@@ -53,16 +53,14 @@ function validRecord(r) {
     ['w','d','l'].every(k=>integer(r.summary?.[k],11) && integer(r.boards?.[k],44)) &&
     r.summary.w+r.summary.d+r.summary.l === 11 && r.summary.mp === 2*r.summary.w+r.summary.d &&
     r.boards.w+r.boards.d+r.boards.l === 44 && r.summary.bp === r.boards.w+r.boards.d/2 && half(r.summary.sb,968) &&
-    Array.isArray(r.achievements) && new Set(r.achievements).size === r.achievements.length && r.achievements.every(id=>ACHIEVEMENTS.includes(id)) &&
-    (r.daily === undefined || validDailyDate(r.daily?.date) && r.daily.seed === dailySeed(r.daily.date,r.daily.difficulty) && r.seed === r.daily.seed && r.format === 'swiss' && difficultyId(r.daily.difficulty) === difficultyId(r.difficulty));
+    Array.isArray(r.achievements) && new Set(r.achievements).size === r.achievements.length && r.achievements.every(id=>ACHIEVEMENTS.includes(id));
 }
 export function parseCareer(raw) {
   if (raw === null) return emptyCareer();
   const career = JSON.parse(raw);
   if (![1,2].includes(career?.version) || !Array.isArray(career.records) || !career.records.every(validRecord) ||
-    new Set(career.records.map(r=>r.id)).size !== career.records.length ||
-    new Set(career.records.filter(r=>r.daily).map(r=>`${difficultyId(r.difficulty)}:${r.daily.date}`)).size !== career.records.filter(r=>r.daily).length) throw new Error('Invalid career records.');
-  return {...career,version:2,records:career.records.map(r=>({...r,difficulty:difficultyId(r.difficulty)}))};
+    new Set(career.records.map(r=>r.id)).size !== career.records.length) throw new Error('Invalid career records.');
+  return {...career,version:2,records:career.records.map(({daily, ...r})=>({...r,difficulty:difficultyId(r.difficulty)}))};
 }
 // Preserve unreadable data before replacement. A failed backup prevents writes.
 export function readCareer(storage) {

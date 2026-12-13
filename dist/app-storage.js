@@ -201,7 +201,7 @@ export function rememberCompletedRun() {
     ui.career = writeCareer(localStorage, [...ui.career.records, record]);
     ui.careerNotice = '';
   }).catch(() => {
-    if (!ui.career.records.some(r=>r.id === record.id || record.daily && r.daily?.date === record.daily.date && r.difficulty === record.difficulty)) ui.career.records.push(record);
+    if (!ui.career.records.some(r=>r.id === record.id)) ui.career.records.push(record);
     ui.careerNotice = copy.replay.storageFailure;
     toast(ui.careerNotice);
   });
