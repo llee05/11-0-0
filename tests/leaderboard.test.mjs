@@ -61,6 +61,14 @@ test('every run is issued a server seed and account best follows the existing ti
   assert.equal(row.mp,best.mp);
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM leaderboard_runs WHERE account_id=?').get('account').n,2);
 });
+test('a failed D1 publication leaves the same offline-finished run retryable',async()=>{
+  const ticket=await issue(),game=finishRankedRun(rankedState(ticket)),payload={actions:game.ranked.actions};
+  const request=new Request(`https://example.workers.dev/v1/runs/${ticket.id}/submissions`,{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${session}`,'Content-Type':'application/json'},body:JSON.stringify(payload)});
+  const failed=await leaderboardFetch(request,{...env,LEADERBOARD_DB:{...db,batch:async()=>{throw new Error('temporary D1 failure');}}},{now,log:()=>{}});
+  assert.equal(failed.status,503);assert.equal(sqlite.prepare('SELECT status FROM leaderboard_runs WHERE id=?').get(ticket.id).status,'issued');
+  assert.equal((await call(`/runs/${ticket.id}/submissions`,{method:'POST',body:payload})).status,200);
+  const versions=await(await call('/boards/versions',{auth:false})).json();assert.ok(versions.versions.some(v=>boardKey(v)===boardKey(ticket)));
+});
 test('atomic best-result SQL matches every existing ranking tiebreak and retains exact ties',()=>{
   const baseline={summary:{mp:16,w:7,sb:350,bp:26},rank:4,completedAt:'2026-12-13T00:00:00Z',id:'first'};
   const candidates=[{mp:17,w:6,rank:9,sb:300,bp:20},{mp:16,w:8,rank:9,sb:300,bp:20},

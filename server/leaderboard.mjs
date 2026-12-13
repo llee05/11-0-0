@@ -12,13 +12,13 @@ export const BEST_UPSERT_SQL=`INSERT INTO leaderboard_best(board,account_id,run_
       (excluded.mp=mp AND excluded.wins=wins AND excluded.rank=rank AND excluded.sb>sb) OR
       (excluded.mp=mp AND excluded.wins=wins AND excluded.rank=rank AND excluded.sb=sb AND excluded.bp>bp)`;
 const identifier=value=>typeof value==='string'&&/^[a-z0-9][a-z0-9._/-]{0,255}$/i.test(value);
-export const boardKey=identity=>JSON.stringify([identity.difficulty,identity.catalogueRelease,identity.rulesVersion,identity.opponentPolicy,RANKED_VERSION]);
+export const boardKey=identity=>JSON.stringify([identity.difficulty,identity.catalogueRelease,identity.rulesVersion,identity.opponentPolicy,identity.version??RANKED_VERSION]);
 export const currentBoard=difficulty=>({difficulty,catalogueRelease:CATALOGUE.release,rulesVersion:RULES_VERSION,opponentPolicy:OPPONENT_POLICY});
 export async function rateLimit(db,key,limit,seconds,now){
   const bucket=`${key}:${Math.floor(now/seconds)}`;
   const row=await statements(db,`INSERT INTO leaderboard_rate_limits VALUES (?,1,?) ON CONFLICT(key)
     DO UPDATE SET count=count+1 RETURNING count`,bucket,(Math.floor(now/seconds)+1)*seconds).first();
-  if(row.count>limit)throw new ApiError('rate_limit',429);
+  if(row.count>limit){const error=new ApiError('rate_limit',429);error.retryAfter=(Math.floor(now/seconds)+1)*seconds-now;throw error;}
 }
 async function jsonBody(request){
   if(!request.headers.get('Content-Type')?.startsWith('application/json'))throw new ApiError('json_required',415);
@@ -58,9 +58,13 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
     const body=['POST','PATCH'].includes(request.method)?await jsonBody(request):null;
     const auth=await authRoute(path,request,env,now,body,fetcher);if(auth)return respond(auth);
     if(path==='/config'&&request.method==='GET')return respond(Response.json({version:RANKED_VERSION,...currentBoard('normal'),provider:env.OAUTH_LABEL??'GitHub'}));
+    if(path==='/boards/versions'&&request.method==='GET'){
+      const rows=await statements(db,'SELECT DISTINCT board FROM leaderboard_best ORDER BY board LIMIT 100').all();
+      return respond(Response.json({versions:rows.results.map(({board})=>{const [difficulty,catalogueRelease,rulesVersion,opponentPolicy,version]=JSON.parse(board);return {difficulty,catalogueRelease,rulesVersion,opponentPolicy,version};})}));
+    }
     if(path==='/boards'&&request.method==='GET'){
-      const identity={difficulty:url.searchParams.get('difficulty'),catalogueRelease:url.searchParams.get('catalogue'),rulesVersion:url.searchParams.get('rules'),opponentPolicy:url.searchParams.get('field')};
-      if(!DIFFICULTIES.includes(identity.difficulty)||!['catalogueRelease','rulesVersion','opponentPolicy'].every(k=>identifier(identity[k])))throw new ApiError('board');
+      const identity={version:Number(url.searchParams.get('replay')??RANKED_VERSION),difficulty:url.searchParams.get('difficulty'),catalogueRelease:url.searchParams.get('catalogue'),rulesVersion:url.searchParams.get('rules'),opponentPolicy:url.searchParams.get('field')};
+      if(!Number.isInteger(identity.version)||identity.version<1||identity.version>9999||!DIFFICULTIES.includes(identity.difficulty)||!['catalogueRelease','rulesVersion','opponentPolicy'].every(k=>identifier(identity[k])))throw new ApiError('board');
       const offset=Number(url.searchParams.get('offset')??0);if(!Number.isInteger(offset)||offset<0||offset>1000)throw new ApiError('board');
       const rows=await statements(db,`SELECT a.display_name AS displayName,b.run_id AS id,b.mp,b.wins AS wins,b.rank,b.sb,b.bp,b.completed_at AS completedAt,r.format
         FROM leaderboard_best b JOIN leaderboard_accounts a ON a.id=b.account_id JOIN leaderboard_runs r ON r.id=b.run_id
@@ -94,28 +98,32 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
     if(row.status!=='issued')throw new ApiError('duplicate',409);
     if(row.catalogue_release!==CATALOGUE.release||row.rules_version!==RULES_VERSION||row.opponent_policy!==OPPONENT_POLICY||row.replay_version!==RANKED_VERSION)throw new ApiError('version_changed',409);
     await rateLimit(db,`submit:${account.id}`,20,3600,now);
-    const claimed=await statements(db,"UPDATE leaderboard_runs SET status='validating' WHERE id=? AND status='issued' RETURNING id",row.id).first();
-    if(!claimed)throw new ApiError('duplicate',409);
     const start=performance.now();let replay;
     planningCache.clear();outlookCache.clear();
     try{replay=replayRankedRun(ticketFor(row),body?.actions);}catch{
-      await statements(db,"UPDATE leaderboard_runs SET status='rejected' WHERE id=?",row.id).run();throw new ApiError('invalid_replay',422);
+      await statements(db,"UPDATE leaderboard_runs SET status='rejected' WHERE id=? AND status='issued'",row.id).run();throw new ApiError('invalid_replay',422);
     }finally{planningCache.clear();outlookCache.clear();}
     const replayWallMs=performance.now()-start,completedAt=new Date(now*1000).toISOString();
     // Existing report arithmetic and tiebreaks: MP, wins, place, SB, BP, earlier tie.
     const scored=snapshotRun(replay,completedAt),s=scored.summary,key=boardKey(ticketFor(row));
 
-    await db.batch([
-      statements(db,"UPDATE leaderboard_runs SET status='accepted',completed_at=?,mp=?,wins=?,rank=?,sb=?,bp=?,replay_wall_ms=?,decisions=? WHERE id=?",completedAt,s.mp,s.w,scored.rank,s.sb,s.bp,replayWallMs,JSON.stringify(body.actions),row.id),
-      statements(db,BEST_UPSERT_SQL,key,account.id,row.id,completedAt,s.mp,s.w,scored.rank,s.sb,s.bp),
+    const decisions=JSON.stringify(body.actions);
+    const guardedBest=BEST_UPSERT_SQL.replace('VALUES (?,?,?,?,?,?,?,?,?)',
+      "SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM leaderboard_runs WHERE id=? AND decisions=? AND status='accepted')");
+    const written=await db.batch([
+      statements(db,"UPDATE leaderboard_runs SET status='accepted',completed_at=?,mp=?,wins=?,rank=?,sb=?,bp=?,replay_wall_ms=?,decisions=? WHERE id=? AND status='issued'",completedAt,s.mp,s.w,scored.rank,s.sb,s.bp,replayWallMs,decisions,row.id),
+      statements(db,guardedBest,key,account.id,row.id,completedAt,s.mp,s.w,scored.rank,s.sb,s.bp,row.id,decisions),
     ]);
+    if(Number(written[0]?.meta?.changes??written[0]?.changes)!==1)throw new ApiError('duplicate',409);
+    // An interrupted replay or failed publication leaves an issued run retryable. Only this
+    // atomic compare-and-swap can publish a result, including concurrent calls.
     // Wall timing may be zero in Workers (clock advances on I/O). CPU must be
     // measured with runtime metrics/profiling; this log never labels wall as CPU.
     log(JSON.stringify({event:'ranked_replay',runId:row.id,decisions:body.actions.length,replayWallMs}));
     return respond(Response.json({id:row.id,status:'accepted',summary:s,rank:scored.rank}));
   }catch(error){
     const status=error instanceof ApiError?error.status:503,code=error instanceof ApiError?error.code:'unavailable';
-    const response=Response.json({error:code},{status,headers:status===429?{'Retry-After':'60'}:{}});
+    const response=Response.json({error:code},{status,headers:status===429?{'Retry-After':String(error.retryAfter??60)}:{}});
     return respond(response);
   }
 }

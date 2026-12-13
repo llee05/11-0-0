@@ -1,6 +1,6 @@
 # Release on Cloudflare Pages
 
-The Cloudflare release runs the complete game in the browser. Build-time SQLite exports the canonical catalogue to `catalog.json`; visitors need no API, Worker, D1 database or application account. This is separate from the existing Sites deployment.
+The Cloudflare release runs the complete game in the browser. Build-time SQLite exports the canonical catalogue to `catalog.json`; visitors need no API, Worker, D1 database or application account. This is separate from the existing Sites deployment. The optional [global leaderboard Worker/D1 API](leaderboard.md) also works with GitHub Pages; enabling it does not move the website to Cloudflare Pages.
 
 ## Build and preview
 
@@ -79,7 +79,7 @@ These commands may install Wrangler temporarily. Deployment requires an existing
 
 After the Pages URL works, add your purchased domain in that project's **Custom domains** settings and follow Cloudflare's DNS instructions. For an apex domain such as `11-0-0.com`, Cloudflare requires the zone to use its nameservers; a subdomain can use an external DNS provider. Registering a domain and connecting it are separate steps. No domain is hardcoded into this release. See [Cloudflare's custom domain guide](https://developers.cloudflare.com/pages/configuration/custom-domains/).
 
-Saves, appearance preferences and best-run records remain in browser local storage. Each origin has separate storage: the existing Sites URL, `pages.dev`, `www` and an apex domain do not share saves. Moving domains does not change game rules or the save format, but existing games do not transfer automatically. Choose the final public domain before inviting regular players.
+Saves, appearance preferences, Best runs and Career records remain in browser local storage. Before changing the website origin, export **Saves & offline → Download game & records** on the old site, then import on the new one; see the [leaderboard origin-transfer instructions](leaderboard.md#future-custom-domains-and-origin-transfers). Each origin has separate storage: the existing Sites URL, `pages.dev`, `www` and an apex domain do not share saves. Moving domains does not change game rules or the save format, but existing games do not transfer automatically. Choose the final public domain before inviting regular players.
 
 ## Release behavior and checks
 

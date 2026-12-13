@@ -4,6 +4,7 @@ import {tmpdir} from 'node:os';
 import {resolve,dirname,join} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {createHash} from 'node:crypto';
+import {execFileSync} from 'node:child_process';
 import {build} from '../backend/node_modules/esbuild/lib/main.js';
 import {Miniflare,convertV4MiniflareOptions} from '../backend/node_modules/miniflare/dist/src/index.js';
 import {openDatabase} from '../server/sqlite.mjs';
@@ -40,21 +41,28 @@ try{
   ws.onmessage=event=>{const message=JSON.parse(event.data);if(message.id){pending.get(message.id)?.(message);pending.delete(message.id);}};
   const command=(method,params={})=>new Promise((res,rej)=>{const id=++sequence;pending.set(id,message=>message.error?rej(new Error(message.error.message)):res(message.result));ws.send(JSON.stringify({id,method,params}));});
   await command('Profiler.enable');await command('Profiler.setSamplingInterval',{interval:100});
+  const clockTicksPerSecond=Number(execFileSync('/usr/bin/getconf',['CLK_TCK'],{encoding:'utf8'}).trim());
+  const children=(await readFile(`/proc/${process.pid}/task/${process.pid}/children`,'utf8')).trim().split(/\s+/).filter(Boolean);
+  let workerdPid;
+  for(const pid of children)if((await readFile(`/proc/${pid}/comm`,'utf8')).trim()==='workerd')workerdPid=pid;
+  if(!workerdPid)throw new Error('Cannot find this audit process’s local workerd child for CPU accounting.');
+  const cpuTicks=async()=>{const stat=await readFile(`/proc/${workerdPid}/stat`,'utf8');const fields=stat.slice(stat.lastIndexOf(')')+2).split(' ');return Number(fields[11])+Number(fields[12]);};
   const measurements=[];
   for(const scenario of scenarios){
-    await command('Profiler.start');const start=performance.now();
+    const beforeCpu=await cpuTicks();await command('Profiler.start');const start=performance.now();
     const response=await mf.dispatchFetch('http://localhost/replay',{method:'POST',body:JSON.stringify(scenario)});
     if(!response.ok)throw new Error(`Replay failed: ${response.status} ${await response.text()}`);
     const score=await response.json(),wallMs=performance.now()-start,{profile}=await command('Profiler.stop');
     const idle=new Set(profile.nodes.filter(node=>node.callFrame.functionName==='(idle)').map(node=>node.id));
     const sampledActiveMs=profile.timeDeltas.reduce((sum,delta,i)=>sum+(idle.has(profile.samples[i])?0:delta),0)/1000;
-    const row={difficulty:scenario.ticket.difficulty,seed:scenario.ticket.seed,decisions:scenario.actions.length,sampledActiveMs,wallMs,...score};
+    const workerdProcessCpuMs=((await cpuTicks())-beforeCpu)*1000/clockTicksPerSecond;
+    const row={workerdProcessCpuMs,difficulty:scenario.ticket.difficulty,seed:scenario.ticket.seed,decisions:scenario.actions.length,sampledActiveMs,wallMs,...score};
     measurements.push(row);console.log(JSON.stringify(row));
   }
   await mkdir(dirname(output),{recursive:true});
   const miniflare=JSON.parse(await readFile(new URL('../backend/node_modules/miniflare/package.json',import.meta.url),'utf8'));
   await writeFile(output,JSON.stringify({measuredAt:new Date().toISOString(),catalogueRelease:catalogue.metadata.release,rulesVersion:RULES_VERSION,
     opponentPolicy:OPPONENT_POLICY,replayVersion:RANKED_VERSION,bundleSha256,node:process.version,miniflare:miniflare.version,
-    method:'Local workerd V8 CPU profiler, 100 microsecond samples, exclude only idle. Includes replay and snapshot scoring. Not Cloudflare metered CPU; wall includes local transport/profiler overhead. Client transcript generation excluded.',measurements},null,2)+'\n');
+    clockTicksPerSecond,method:'Linux workerd child-process user+system CPU ticks (includes profiler/transport overhead, excludes descheduled wall time), plus local workerd V8 CPU profiler, 100 microsecond samples, exclude only idle. Includes replay and snapshot scoring. Not Cloudflare metered CPU; wall includes local transport/profiler overhead. Client transcript generation excluded. Linux /proc is required for actual process CPU accounting.',measurements},null,2)+'\n');
   console.log(`Saved ${output}`);
 }finally{ws?.close();await mf?.dispose();await rm(scratch,{recursive:true,force:true});}

@@ -28,3 +28,4 @@ cloudflare/leaderboard/.generated/
 cloudflare/leaderboard/.dev.vars*
 cloudflare/leaderboard/.wrangler/
 !cloudflare/leaderboard/.dev.vars.example
+cloudflare/leaderboard/*.local.json
