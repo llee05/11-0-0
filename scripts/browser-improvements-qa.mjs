@@ -98,8 +98,8 @@ try{
   for(let i=0;i<2;i++){
     await page.getByRole('button',{name:'Saves & offline'}).click();
     await page.locator('#backup-file').setInputFiles({name:'old-backup.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(file))});
-    await page.getByRole('button',{name:'Merge reports only'}).waitFor();assert.equal(await page.locator('[data-action="import-game"]').count(),0);
-    await page.getByRole('button',{name:'Merge reports only'}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
+    await page.getByRole('button',{name:'Merge records only'}).waitFor();assert.equal(await page.locator('[data-action="import-game"]').count(),0);
+    await page.getByRole('button',{name:'Merge records only'}).click();await page.getByRole('dialog').waitFor({state:'hidden'});
   }
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),activeBeforeReports);
   assert.equal(await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length),1);
