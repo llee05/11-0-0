@@ -35,6 +35,8 @@ test('all starter swaps match the played forecast, retaining fixture, other boar
           assert.deepEqual(played.boards.map(b => b.probabilities), forecast.boards.map(b => b.probabilities));
           assert.ok(Math.abs(choice.change - (total(played) - total(current))) < 1e-12);
           assert.equal(choice.score, boardScore(played.boards[slot], us));
+          assert.equal(choice.here, boardScore(played.boards[slot], us) - boardScore(current.boards[slot], us));
+          assert.equal(choice.there, boardScore(played.boards[choice.from], us) - boardScore(current.boards[choice.from], us));
           assert.deepEqual(choice.player, us ? forecast.boards[slot].a : forecast.boards[slot].b);
           assert.deepEqual(choice.opponent, us ? forecast.boards[slot].b : forecast.boards[slot].a);
           for (let i = 0; i < 4; i++) if (i !== slot && i !== choice.from) assert.deepEqual(played.boards[i].probabilities, current.boards[i].probabilities);

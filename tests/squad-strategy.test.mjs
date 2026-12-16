@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
 import {resolveBoard} from '../dist/engine-match.js';
-import {playerFit, candidateFit, squadFit, reserveOptions} from '../dist/squad-strategy.js';
+import {playerFit, candidateFit, squadFit, reserveOptions, restTradeoff} from '../dist/squad-strategy.js';
 import {configureCatalogue, initialState, completeDraft, random, startTournament, simulateRound,
   previewRound, rotateReserve, setBoardOrder, roundFixtures, validSave, restoreSave,
   drawOffer, selectPlayer, quickSim, canDraft, playerById} from '../dist/engine.js';
@@ -83,6 +83,15 @@ test('reserve alternatives match played forecasts and exact-slot recovery in bot
       assert.equal(played.id, option.incoming);assert.equal(played.rating, option.player.rating);
       assert.deepEqual(match.boards[option.slot].probabilities, forecast.boards[option.slot].probabilities);
       assert.equal(option.change, option.score - priorScore);
+      const trade = restTradeoff(own, option.rest);
+      assert.equal(trade.playLoad, baseline.loads[option.rest]);
+      assert.equal(trade.restLoad, result.loads[option.rest]);
+      for (const [next, penalty] of [[baseline, trade.playPenalty], [rotateReserve(result, option.slot), trade.restPenalty]]) {
+        const future = previewRound(next);
+        const returning = future.boards[option.slot][future.a === 'YOU' ? 'a' : 'b'];
+        assert.equal(returning.id, option.rest);
+        assert.equal(returning.fatigue, penalty);
+      }
       assert.equal(result.loads[option.rest], nextFatigue(t.loads[option.rest], false, own.profiles[option.rest]));
       assert.equal(result.loads[option.incoming], nextFatigue(t.loads[option.incoming], true, own.profiles[option.incoming]));
       for (let i = 0; i < 4; i++) if (i !== option.slot) assert.deepEqual(match.boards[i], userMatch(baseline.rounds.at(-1)).boards[i]);
@@ -125,4 +134,15 @@ test('reading fit notes throughout a seeded draft and after reload keeps offers 
   }
   const one = quickSim(a, 1), two = quickSim(b, 1);
   assert.deepEqual(one, two);assert.ok(validSave(one));
+});
+
+test('rest costs compare the next round after playing or sitting, including grinders and caps', () => {
+  const team = {profiles: {a: {stamina: 3}, b: {stamina: 5}, c: {stamina: 1}},
+    traits: {a: null, b: 'grinder', c: null}, loads: {a: 47, b: 60, c: 6}};
+  assert.deepEqual(restTradeoff(team, 'a'), {restLoad: 17, playLoad: 58, restPenalty: 0, playPenalty: 17});
+  assert.deepEqual(restTradeoff(team, 'b'), {restLoad: 30, playLoad: 69, restPenalty: 1.5, playPenalty: 11.25});
+  assert.deepEqual(restTradeoff(team, 'c'), {restLoad: 0, playLoad: 19, restPenalty: 0, playPenalty: 0});
+  team.loads.c = 99;
+  assert.deepEqual(restTradeoff(team, 'c'), {restLoad: 69, playLoad: 100, restPenalty: 22.5, playPenalty: 38});
+  assert.equal(team.loads.c, 99);
 });

@@ -23,7 +23,7 @@ import {
 } from './engine.js';
 import { contextLabel, traitLabel } from './traits.js';
 import { styleById, nextFatigue } from './player-profile.js';
-import { reserveOptions, boardPlacementOptions, matchupStatus } from './squad-strategy.js';
+import { reserveOptions, boardPlacementOptions, matchupStatus, restTradeoff } from './squad-strategy.js';
 
 function matchupNote(player, opponent, context) {
   const notes = copy.planning, status = matchupStatus(player, opponent, context);
@@ -43,20 +43,42 @@ function placementComparison(options, context) {
       const status = matchupStatus(option.player, option.opponent, context);
       return `<tr><th scope="row">${esc(playerById(option.id).name)}<small>${notes.fromBoard(option.from + 1)}</small>
       <small>${notes.condition[status.condition]}</small><small>${expert ? esc(status.opponentEffect > 0 ? notes.opponentFavour : status.opponentEffect < 0 ? notes.opponentHinder : notes.opponentNeutral) :
-        esc(notes.placementEffect(signed(option.player.styleBonus), signed(option.player.traitBonus)))}</small></th>
+        esc(notes.placementEffect(signed(option.player.styleBonus), signed(option.player.traitBonus)))}</small>
+      ${expert ? '' : `<small>${notes.swapScores(option.slot + 1, signed(+option.here.toFixed(2)),
+        option.from + 1, signed(+option.there.toFixed(2)))}</small>`}</th>
       ${expert ? '' : `<td class="placement-estimate">${signed(Number(option.change.toFixed(2)))}</td>`}</tr>`;
     }).join('')}</tbody></table></details>`;
 }
 
 function reserveComparison(tournament, own) {
   const notes = copy.strategy, reserve = playerById(tournament.squad[4]);
+  const more = tournament.round + 1 < ROUND_COUNT;
+  const incoming = restTradeoff(own, reserve.id);
   return `<details class="reserve-options"><summary>${notes.alternatives}</summary><p>${notes.alternativesHelp}</p>
-    <p><strong>${esc(notes.incoming(reserve.name))}</strong></p><table><thead><tr>
+    <p><strong>${esc(notes.incoming(reserve.name))}</strong></p>
+    ${more ? `<p>${esc(copy.planning.reserveCost(reserve.name, incoming.restPenalty, incoming.playPenalty))}</p>` : ''}
+    <table><thead><tr>
     <th scope="col">${notes.board}</th><th scope="col">${notes.rest}</th><th scope="col">${notes.score}</th><th scope="col">${notes.delta}</th>
-    </tr></thead><tbody>${reserveOptions(tournament).map(option => `<tr><td>${option.slot + 1}</td>
-      <th scope="row">${esc(playerById(option.rest).name)}<small>${notes.restLoad(own.loads[option.rest], Math.max(0, own.loads[option.rest] - 30))}</small><small>${notes.reserveEffect(signed(option.player.styleBonus), signed(option.player.traitBonus))}</small></th>
-      <td>${option.score.toFixed(2)}</td><td>${signed(Number(option.change.toFixed(2)))}</td></tr>`).join('')}</tbody></table>
+    </tr></thead><tbody>${reserveOptions(tournament).map(option => {
+      const cost = restTradeoff(own, option.rest);
+      return `<tr><td>${option.slot + 1}</td>
+      <th scope="row">${esc(playerById(option.rest).name)}<small>${notes.restLoad(own.loads[option.rest], cost.restLoad)}</small>
+      ${more ? `<small>${copy.planning.nextCost(cost.restPenalty, cost.playPenalty)}</small>` : ''}
+      <small>${notes.reserveEffect(signed(option.player.styleBonus), signed(option.player.traitBonus))}</small></th>
+      <td>${option.score.toFixed(2)}</td><td>${signed(Number(option.change.toFixed(2)))}</td></tr>`;
+    }).join('')}</tbody></table>
     <p>${notes.scoreHelp}</p></details>`;
+}
+function rotationAdvice(own, rest, horizon, currentMP, recommendedMP) {
+  const notes = copy.planning, slot = own.lineup.indexOf(rest.id);
+  const move = slot === 4 ? notes.keep : notes.substitution(playerById(own.lineup[4]).name, slot + 1);
+  const {restLoad, restPenalty, playPenalty} = restTradeoff(own, rest.id);
+  const now = currentMP.toFixed(2), proposed = recommendedMP.toFixed(2);
+  const outlook = now === proposed ? notes.unchanged(now) : notes.current(now, proposed);
+  const recovery = horizon === 1 ? notes.lastRound :
+    `${notes.recovery(own.loads[rest.id], restLoad, horizon)} ${notes.nextCost(restPenalty, playPenalty)}`;
+  const cost = horizon > 1 && +proposed < +now ? ` ${notes.sacrifice}` : '';
+  return `<p>${esc(move)} ${recovery}</p><p>${outlook}${cost}</p>`;
 }
 function forecastPlayer(p, white, opponent, context) {
   return `<div class="forecast-player"><span class="piece-colour"><i class="color-dot ${
@@ -161,16 +183,8 @@ export function matchPreparation(focusBoard = null, message = '') {
       }</select><p>The incoming reserve takes the vacated board. A round of rest removes 30 load and moves ` +
       `form toward neutral.</p></div>${reserveComparison(t, own)}
     <aside class="lineup-advice"><h3>${copy.planning.advice}</h3>` +
-      `<strong>Rest: ${playerName(rest)}</strong><p>Load ${own.loads[rest.id]} → ${
-        Math.max(0, own.loads[rest.id] - 30)
-      } after this round. The planner weighs matchups and recovery over ${
-        horizon
-      } remaining ${
-        horizon === 1 ? 'round' : 'rounds'
-      }.</p><p>Current-round planner expectation: ${currentMP.toFixed(2)} → ${
-        recommendedMP.toFixed(2)
-      } / 2 match points. This uses neutral daily performance; recovery can favour a lower immediate ` +
-      `score.</p><button class="secondary-button" data-action="recommend-lineup">Use recommended lineup ${
+      `<strong>Rest: ${playerName(rest)}</strong>${rotationAdvice(own, rest, horizon, currentMP, recommendedMP)}
+      <button class="secondary-button" data-action="recommend-lineup">Use recommended lineup ${
         icons.spin
       }</button></aside>
     <p id="board-order-help" class="planning-note">Swap starters using a board ` +
