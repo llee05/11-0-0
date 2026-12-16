@@ -378,6 +378,9 @@ try {
     return boardPlacementOptions(t)[0].map(option=>{const n=Number(option.change.toFixed(2));return `${n>0?'+':''}${n}`;});
   });
   assert.deepEqual(await placement.locator('.placement-estimate').allTextContents(),expectedChanges);
+  assert.equal(await placement.locator('.swap-scores').count(), 3);
+  for (const line of await placement.locator('.swap-scores').allTextContents())
+    assert.match(line, /^Board 1 [+-]?[\d.]+ · Board [234] [+-]?[\d.]+$/);
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:844});
     assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`swap comparison at ${width}px`);
@@ -585,6 +588,7 @@ try {
   const expertPlanningSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   assert.equal(await page.locator('.placement-options').count(),4);
   assert.equal(await page.locator('.placement-estimate').count(),0);
+  assert.equal(await page.locator('.swap-scores').count(),0);
   const expertPlacement=page.locator('.placement-options').first();
   await expertPlacement.locator('summary').focus();await page.keyboard.press('Enter');
   assert.equal(await expertPlacement.evaluate(el=>el.open),true);
@@ -748,6 +752,7 @@ try {
   await corruptPage.goto(url);await corruptPage.getByRole('button',{name:'Complete my team'}).waitFor();
   assert.equal(await corruptPage.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v2:backup')),'{broken-history');
   await corruptPage.locator('[data-action="quick-sim"]').click();await corruptPage.getByRole('button',{name:'Copy result'}).waitFor();
+  await corruptPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')||'{}')?.runs?.length===1);
   assert.equal(await corruptPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length),1);
   await corruptContext.close();
   const quotaContext=await browser.newContext();
@@ -757,7 +762,10 @@ try {
   });
   const quotaPage=await quotaContext.newPage();quotaPage.on('pageerror',error=>errors.push(error.message));
   await quotaPage.goto(url);await quotaPage.locator('[data-action="quick-sim"]').click();await quotaPage.getByRole('button',{name:'Copy result'}).waitFor();
+  // The result renders before the independent Best runs and active-save locks settle.
+  await quotaPage.locator('#toast.visible').filter({hasText:'browser storage could not save it'}).waitFor();
   assert.ok((await quotaPage.locator('#toast').textContent()).includes('browser storage could not save it'));
+  await quotaPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results');
   assert.equal(await quotaPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).phase),'results');
   await quotaPage.getByRole('button',{name:'Best runs',exact:true}).click();assert.equal(await quotaPage.locator('.run-card').count(),1);
   await quotaContext.close();

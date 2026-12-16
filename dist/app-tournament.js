@@ -60,7 +60,7 @@ function finalRoundNote(tournament, rows) {
   if (tournament.round !== ROUND_COUNT - 1) return '';
   const pair = pairTeams(tournament).find(ids => ids.includes('YOU'));
   const target = finalRoundTarget(rows, pair.find(id => id !== 'YOU'));
-  return `<div class="planning-note"><strong>${esc(finalRoundStakes(target))}</strong></div>`;
+  return `<div class="planning-note round-stakes"><strong>${esc(finalRoundStakes(target))}</strong></div>`;
 }
 
 function tournamentActions(done, rows) {

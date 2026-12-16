@@ -23,6 +23,10 @@ try {
   await page.locator('[data-action="board-order"]').first().click();
   await page.locator('.reserve-options summary').click();
   assert.equal(await page.locator('.reserve-options tbody tr').count(),4);
+  assert.deepEqual(await page.locator('.reserve-options .rest-board').allTextContents(),
+    ['Board 1','Board 2','Board 3','Board 4']);
+  assert.equal(await page.locator('.reserve-options .next-cost').count(),4);
+  assert.ok(await page.locator('.rotation-outlook').isVisible());
   assert.equal(await page.locator('.matchup-note').count(),8);
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),preparationSave);
   for(const width of [320,390,1440]){

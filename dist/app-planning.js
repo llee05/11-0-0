@@ -43,10 +43,10 @@ function placementComparison(options, context) {
     <table><thead><tr><th scope="col">${notes.player}</th>${expert ? '' : `<th scope="col">${notes.teamChange}</th>`}</tr></thead>
     <tbody>${options.map(option => {
       const status = matchupStatus(option.player, option.opponent, context);
-      return `<tr><th scope="row">${esc(playerById(option.id).name)}<small>${notes.fromBoard(option.from + 1)}</small>
+      return `<tr><th scope="row">${esc(playerById(option.id).name)}<small class="from-board">${notes.fromBoard(option.from + 1)}</small>
       <small>${notes.condition[status.condition]}</small><small>${expert ? esc(status.opponentEffect > 0 ? notes.opponentFavour : status.opponentEffect < 0 ? notes.opponentHinder : notes.opponentNeutral) :
         esc(notes.placementEffect(signed(option.player.styleBonus), signed(option.player.traitBonus)))}</small>
-      ${expert ? '' : `<small>${notes.swapScores(option.slot + 1, signed(+option.here.toFixed(2)),
+      ${expert ? '' : `<small class="swap-scores">${notes.swapScores(option.slot + 1, signed(+option.here.toFixed(2)),
         option.from + 1, signed(+option.there.toFixed(2)))}</small>`}</th>
       ${expert ? '' : `<td class="placement-estimate">${signed(Number(option.change.toFixed(2)))}</td>`}</tr>`;
     }).join('')}</tbody></table></details>`;
@@ -57,15 +57,15 @@ function reserveComparison(tournament, own) {
   const more = tournament.round + 1 < ROUND_COUNT;
   const incoming = restTradeoff(own, reserve.id);
   return `<details class="reserve-options"><summary>${notes.alternatives}</summary><p>${notes.alternativesHelp}</p>
-    <p><strong>${esc(notes.incoming(reserve.name))}</strong></p>
+    <p class="reserve-incoming"><strong>${esc(notes.incoming(reserve.name))}</strong></p>
     ${more ? `<p>${esc(copy.planning.reserveCost(reserve.name, incoming.restPenalty, incoming.playPenalty))}</p>` : ''}
     <table><thead><tr>
-    <th scope="col">${notes.board}</th><th scope="col">${notes.rest}</th><th scope="col">${notes.score}</th><th scope="col">${notes.delta}</th>
+    <th scope="col">${notes.rest}</th><th scope="col">${notes.score}</th><th scope="col">${notes.delta}</th>
     </tr></thead><tbody>${reserveOptions(tournament).map(option => {
       const cost = restTradeoff(own, option.rest);
-      return `<tr><td>${option.slot + 1}</td>
-      <th scope="row">${esc(playerById(option.rest).name)}<small>${notes.restLoad(own.loads[option.rest], cost.restLoad)}</small>
-      ${more ? `<small>${copy.planning.nextCost(cost.restPenalty, cost.playPenalty)}</small>` : ''}
+      return `<tr><th scope="row"><span class="rest-board">${notes.board} ${option.slot + 1}</span>
+      ${esc(playerById(option.rest).name)}<small>${notes.restLoad(own.loads[option.rest], cost.restLoad)}</small>
+      ${more ? `<small class="next-cost">${copy.planning.nextCost(cost.restPenalty, cost.playPenalty)}</small>` : ''}
       <small>${notes.reserveEffect(signed(option.player.styleBonus), signed(option.player.traitBonus))}</small></th>
       <td>${option.score.toFixed(2)}</td><td>${signed(Number(option.change.toFixed(2)))}</td></tr>`;
     }).join('')}</tbody></table>
@@ -80,7 +80,7 @@ function rotationAdvice(own, rest, horizon, currentMP, recommendedMP) {
   const recovery = horizon === 1 ? notes.lastRound :
     `${notes.recovery(own.loads[rest.id], restLoad, horizon)} ${notes.nextCost(restPenalty, playPenalty)}`;
   const cost = horizon > 1 && +proposed < +now ? ` ${notes.sacrifice}` : '';
-  return `<p>${esc(move)} ${recovery}</p><p>${outlook}${cost}</p>`;
+  return `<p class="rotation-move">${esc(move)}</p><p>${recovery}</p><p class="rotation-outlook">${outlook}${cost}</p>`;
 }
 function forecastPlayer(p, white, opponent, context) {
   return `<div class="forecast-player"><span class="piece-colour"><i class="color-dot ${
@@ -164,7 +164,7 @@ export function matchPreparation(focusBoard = null, message = '') {
       }</strong></div><span class="matchup-versus">vs</span><div><span>${
         esc(opponent.flag)
       } OPPOSITION</span><strong>${esc(opponent.name)}</strong></div></div>
-    ${horizon === 1 ? `<p class="planning-note"><strong>${esc(finalRoundStakes(finalRoundTarget(standings(t), opponent.id)))}</strong></p>` : ''}<div class="preparation-summary"><div aria-live="polite"><strong>${
+    ${horizon === 1 ? `<p class="planning-note round-stakes"><strong>${esc(finalRoundStakes(finalRoundTarget(standings(t), opponent.id)))}</strong></p>` : ''}<div class="preparation-summary"><div aria-live="polite"><strong>${
         expected.toFixed(2)
       } / 4</strong><span>projected board points</span><small>${
         signed(Number(difference.toFixed(2)))

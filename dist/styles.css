@@ -282,6 +282,7 @@ dialog.history-dialog{width:min(900px,calc(100% - 32px))}.run-detail>.text-butto
 .reveal-matchup strong:first-child{text-align:right}
 .reveal-score{white-space:nowrap;font:700 44px/1.15 var(--display);color:var(--emphasis)}
 .reveal-commentary{padding:12px 18px;border-block:1px solid var(--line);background:var(--surface-inset);overflow-wrap:anywhere}
+.reveal-standing:not(:empty){display:block;margin-top:5px;color:var(--emphasis);font-weight:600}
 .reveal-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px}
 .reveal-controls button{min-height:44px;margin:0;padding:8px;line-height:1.25}
 .match-reveal>.planning-note{padding:12px 18px;line-height:1.45}
@@ -291,13 +292,15 @@ dialog.history-dialog{width:min(900px,calc(100% - 32px))}.run-detail>.text-butto
 .reveal-boards li>div:first-of-type{text-align:right}
 .reveal-boards strong{font:500 21px/1.25 var(--display)}
 .reveal-boards small,.reveal-board-number{display:block;font-size:14px;color:var(--muted)}
+.reveal-boards small b:not(:empty){display:block;font-size:15px;line-height:1.25;color:var(--emphasis);margin-top:3px}
+.reveal-boards li:has(small b:not(:empty)){background:var(--warm-surface);border-block:1px solid var(--warm-line)}
 .reveal-boards .board-score{font-size:16px;white-space:nowrap;padding:4px;text-align:center}
 .reveal-boards li.revealed .board-score{background:var(--forest);color:var(--on-forest);font-size:18px}
 @media(max-width:760px){
   .reveal-wrap{padding-block:12px}
   .match-reveal .match-heading{padding:10px}
-  .match-reveal h1{font-size:21px}
-  .reveal-progress{font-size:14px}
+  .match-reveal h1{font-size:20px}
+  .reveal-progress{font-size:13px}
   .reveal-matchup{gap:10px;padding:12px 8px}
   .reveal-matchup strong{font-size:19px}
   .reveal-score{font-size:29px}
@@ -310,6 +313,8 @@ dialog.history-dialog{width:min(900px,calc(100% - 32px))}.run-detail>.text-butto
   .reveal-boards li>div:last-of-type{grid-column:3}
   .reveal-boards strong{font-size:17px}
   .reveal-boards small,.reveal-board-number{font-size:13px}
+  .reveal-boards small b:not(:empty){font-size:14px}
+  .reveal-controls button:focus-visible{outline-offset:1px}
   .reveal-board-number{grid-area:1/2;align-self:end;text-align:center}
   .reveal-boards .board-score{grid-area:2/2;align-self:start;font-size:14px}
   .match-reveal>.planning-note{padding:10px}
@@ -423,6 +428,7 @@ footer{font-size:13px;border-top:2px solid var(--ink)}footer>button,footer>span{
 .candidate .profile-levels{order:1;line-height:1.4}
 .candidate-notes{font-size:14px}
 .candidate-notes summary{min-height:30px}
+.candidate-notes summary:focus-visible{outline-offset:-2px;padding-inline:5px}
 .candidate .trait-description{font-size:14px;line-height:1.45;margin:0}
 .entry-action{font-size:16px;font-weight:600;min-height:44px;padding:6px;border:1px solid var(--emphasis);color:var(--emphasis)}
 .entry-action:enabled:hover,.entry-action:focus-visible{background:var(--forest);color:var(--on-forest)}
@@ -539,6 +545,9 @@ footer{font-size:13px;border-top:2px solid var(--ink)}footer>button,footer>span{
 .crosstable caption{text-align:left;font-size:13px;color:var(--muted);padding:14px 12px;line-height:1.5;background:var(--paper)}
 .crosstable th,.crosstable td{border:1px solid var(--line);padding:9px 6px;text-align:center;overflow-wrap:anywhere}
 .crosstable thead{background:var(--surface-inset);font-size:12px;letter-spacing:.3px}
+.crosstable .match-points{border-left:2px solid var(--muted);color:var(--emphasis)}
+.crosstable tbody .match-points{font-size:1.12em}
+.crosstable td{font-variant-numeric:tabular-nums}
 .crosstable th:first-child{width:36px}.crosstable .team-column{width:30%;text-align:left}.crosstable tbody th{text-align:left;font-weight:400}
 .crosstable .table-flag{font-size:16px;margin-right:6px}.crosstable small{display:block;font-size:11px;color:var(--muted)}
 .crosstable .round-cell sup{display:block;font-size:11px;color:var(--muted);position:static;line-height:1.4}
@@ -618,6 +627,9 @@ dialog.planning-dialog{padding:24px 28px}
 .preparation-reserve p,.lineup-advice p{margin:8px 0;line-height:1.45}
 .lineup-advice h3{margin-bottom:6px;font-size:21px}
 .lineup-advice .secondary-button{margin-top:6px}
+.lineup-advice .rotation-move{font-weight:500;color:var(--ink);margin-top:2px}
+.lineup-advice .rotation-outlook{border-top:1px solid var(--warm-line);padding-top:8px;color:var(--ink)}
+.lineup-advice .player-name{padding:0}
 .reserve-options:not([open]){padding-block:0}
 .planning-dialog .piece-colour{font-size:14px;font-weight:600}
 .board-order-row select,.preparation-reserve select,.board-move-controls button,.lineup-advice .secondary-button,.preparation-summary .secondary-button{border-color:var(--muted)}
@@ -652,6 +664,23 @@ dialog.planning-dialog{padding:24px 28px}
 .next-round-label{font-size:14px;font-weight:600;color:var(--muted)}
 .round-intro>strong{font-size:28px;line-height:1.2;margin-top:0}
 .round-actions .text-button{font-size:15px;justify-content:center}
+.round-stakes{border-left:3px solid var(--warm-line);padding:8px 12px;background:var(--warm-surface);margin-top:6px}
+.round-stakes strong{display:block;font:600 17px/1.4 var(--sans);color:var(--ink);text-wrap:balance}
+.next-round:has(.round-stakes) .round-actions{flex:1 1 55%}
+.next-round:has(.round-stakes) .round-intro{flex:1 1 45%}
+.title-result{display:flex;align-items:center;gap:16px;overflow-wrap:anywhere}
+.title-mark{font:44px/1 var(--sans);color:var(--emphasis)}
+.title-result strong{display:block;font:600 34px/1.15 var(--sans);margin:2px 0 5px}
+.title-result .planning-note{font:16px/1.4 var(--sans);color:var(--ink)}
+.title-result .planning-note span{display:block;font-weight:500}
+.title-result .next-round-label{font:600 14px/1.4 var(--sans);letter-spacing:1px;color:var(--emphasis)}
+.archived-title{padding:12px 0;margin-bottom:16px;border-block:1px solid var(--line)}
+.perfect-result{background:var(--warm-surface);border-block:4px double var(--warm-line);padding:14px 18px}
+.perfect-result .title-mark{font-size:56px;color:var(--warm-text)}
+.perfect-result strong{font-size:40px}
+.perfect-result .next-round-label{color:var(--warm-text)}
+.next-round:has(.perfect-result){gap:16px}
+.next-round:has(.perfect-result) .round-intro{flex:auto}
 .round-actions .secondary-button,.reveal-controls .secondary-button{border-color:var(--muted)}
 .round-tabs button.active>span{color:var(--on-forest)}
 .view-tabs button{padding-block:11px}
@@ -677,6 +706,13 @@ dialog.planning-dialog{padding:24px 28px}
 }
 @media(max-width:650px){
   .tournament-hero{padding-block:12px;gap:2px 12px}
+  .title-result{gap:10px;align-items:flex-start}
+  .title-result .title-mark{font-size:33px;margin-top:4px}
+  .title-result .next-round-label{font-size:13px;letter-spacing:.6px}
+  .title-result strong{font-size:28px}
+  .perfect-result{padding:10px}
+  .perfect-result strong{font-size:31px}
+  .title-result .planning-note,.round-stakes strong{font-size:15px}
   .tournament-hero h1{font-size:30px;width:100%}
   .tournament-stats{grid-template-columns:1fr 1fr;row-gap:8px}
   .tournament-stats>div:nth-child(3){border:0}
@@ -700,6 +736,7 @@ dialog.planning-dialog{padding:24px 28px}
   .match-score>div>strong{font-size:19px}
   .match-score>strong{letter-spacing:0;padding-inline:2px;font-size:27px}
   .crosstable .optional{width:40px}
+  .crosstable .match-points{border-left-color:var(--line)}
   .crosstable th,.crosstable td{padding:6px 2px}
   .crosstable .team-column{width:29%}
   .crosstable .round-cell b{font-size:15px}
@@ -724,15 +761,11 @@ dialog.planning-dialog{padding:24px 28px}
 .squad-options dl>div{border-top:1px solid var(--line);padding:7px 0}
 .squad-options dt{font-weight:600}.squad-options dd{margin:2px 0 0;overflow-wrap:anywhere}
 .reserve-options{padding:16px;border:1px solid var(--line);border-top:0}
-.reserve-options summary{cursor:pointer;font-weight:600;min-height:44px;align-content:center}
-.reserve-options p{font-size:14px;line-height:1.6}
-.reserve-options table{width:100%;border-collapse:collapse;table-layout:fixed;font-size:14px}
-.reserve-options th,.reserve-options td{text-align:left;padding:10px 5px;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
-.reserve-options th:first-child{width:12%}.reserve-options th:nth-child(2){width:44%}
-.reserve-options th small{display:block;font-size:12px;font-weight:400;color:var(--muted);margin-top:5px}
+.reserve-options p{font-size:15px;line-height:1.45}
+.reserve-options .reserve-incoming{margin:8px 0 2px;color:var(--ink)}
 .matchup-note{font-size:14px;line-height:1.6;border-left:2px solid var(--emphasis);padding-left:10px}
 
-@media(max-width:650px){.reserve-options{padding:12px}.reserve-options table{font-size:12px}.reserve-options th,.reserve-options td{padding:8px 3px}}
+@media(max-width:650px){.reserve-options{padding:10px}}
 
 /* Reference material keeps the same reading sizes as the match arithmetic. */
 dialog .player-profile,dialog .profile-levels,dialog .style-chip,dialog .form-chip,dialog .trait-badge{font-size:13px}
@@ -894,13 +927,26 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 
 /* Swap comparisons stay optional within the existing match sheet. */
 .placement-options{border-top:1px solid var(--line);margin-top:16px;padding-top:8px;min-width:0}
-.placement-options summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600}
 .placement-options p,.matchup-status,.forecast-load{font-size:14px!important;line-height:1.6}
-.placement-options table{width:100%;table-layout:fixed;border-collapse:collapse;font-size:14px}
-.placement-options th,.placement-options td{text-align:left;vertical-align:top;overflow-wrap:anywhere;padding:10px 5px;border-bottom:1px solid var(--line)}
-.placement-options th:first-child{width:72%}
-.placement-options small{display:block;margin-top:5px;font-size:12px;font-weight:400;color:var(--muted)}
-.placement-estimate{font-variant-numeric:tabular-nums}
+:is(.reserve-options,.placement-options) summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600;color:var(--emphasis)}
+:is(.reserve-options,.placement-options) table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}
+:is(.reserve-options,.placement-options) :is(th,td){vertical-align:top;overflow-wrap:anywhere;padding:10px 6px;text-align:left;border-bottom:1px solid var(--line)}
+:is(.reserve-options,.placement-options) thead{font-size:14px;line-height:1.3;background:var(--surface-inset)}
+:is(.reserve-options,.placement-options) th[scope="row"]{font-weight:600;line-height:1.35}
+:is(.reserve-options,.placement-options) th:not(:first-child){width:18%;text-align:right}
+:is(.reserve-options,.placement-options) td{text-align:right}
+:is(.reserve-options,.placement-options) td:last-child{font-size:17px;line-height:1.3;color:var(--emphasis);font-weight:600}
+:is(.reserve-options,.placement-options) small{display:block;margin-top:3px;font-size:14px;font-weight:400;color:var(--muted)}
+.placement-options .from-board{display:inline-block;margin:0 0 0 5px}
+.placement-options .swap-scores,.reserve-options .next-cost{color:var(--ink);font-weight:500}
+.rest-board{color:var(--emphasis);display:block;font-size:13px}
+@media(max-width:650px){
+  :is(.reserve-options,.placement-options) :is(th,td){padding:8px 3px}
+  :is(.reserve-options,.placement-options) th:not(:first-child){width:54px}
+  .placement-options th:not(:first-child){width:68px}
+  :is(.reserve-options,.placement-options) thead{font-size:13px}
+  :is(.reserve-options,.placement-options) small{font-size:13px}
+}
 
 /* Optional global rankings use the same paper, ink and native controls. */
 .ranked-stamp { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem 1.2rem; padding:1rem; border:1px solid var(--line); margin:1rem auto; max-width:1240px; }

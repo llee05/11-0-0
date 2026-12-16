@@ -50,6 +50,12 @@ try {
     assert.equal(await page.locator('#reveal-score').textContent(), `${label(points)} – ${label(count - points)}`);
     assert.equal(await page.locator('#reveal-progress').textContent(), `${count} of 4 boards revealed`);
     const commentary = await page.locator('#reveal-commentary').textContent();
+    const standing = page.locator('#reveal-commentary .reveal-standing');
+    assert.equal(await standing.isVisible(), count === 4);
+    if (count === 4) {
+      assert.match(await standing.textContent(), /#\d+ in the standings/);
+      assert.equal(commentary.match(/in the standings/g).length, 1);
+    }
     assert.ok(commentary.endsWith(`Match score: ${label(points)} to ${label(count - points)}.`));
     if (count) assert.match(commentary, new RegExp(`Board ${count}[: ]`));
     if (count > 0 && count < 3) {
@@ -152,9 +158,11 @@ try {
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.reload();
   const stakes = await page.locator('.next-round .planning-note').innerText();
+  assert.ok(await page.locator('.next-round .round-stakes').isVisible());
   await page.getByRole('button', {name: 'Match sheet'}).click();
   assert.ok((await page.locator('#dialog').textContent()).includes(stakes));
   assert.match(await page.locator('.lineup-advice').textContent(), /no weight to recovery/);
+  assert.equal(await page.locator('.reserve-options .next-cost').count(), 0);
   await page.keyboard.press('Escape');
   await page.getByRole('button', {name: 'Reveal boards', exact: true}).click();
   await page.locator('.match-reveal').waitFor();

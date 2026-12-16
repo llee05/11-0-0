@@ -13,18 +13,18 @@ export function beginMatchReveal(match, context) {
 }
 
 function boardNote(board, opponent) {
-  return board.highlight && board.opponentHighlight === opponent ? ` · ${board.highlight}` : '';
+  return board.highlight && board.opponentHighlight === opponent ? board.highlight : '';
 }
 
 export function matchRevealMarkup() {
-  const view = revealView(ui.reveal.state);
+  const view = revealView(ui.reveal.state), message = announcement(view);
   return `<div class="content-wrap reveal-wrap"><section class="match-panel match-reveal" aria-labelledby="reveal-title">
     <div class="match-heading"><h1 id="reveal-title" tabindex="-1">${copy.reveal.title(ui.reveal.state.round)}</h1>
       <p class="reveal-progress" id="reveal-progress">${copy.reveal.progress(ui.reveal.state.revealed)}</p></div>
     <div class="reveal-matchup"><strong>${esc(ui.state.teamName)}</strong>
       <p class="reveal-score" id="reveal-score">${scoreLabel(view.points, view.otherPoints)}</p>
       <strong>${esc(ui.revealOpponent)}</strong></div>
-    <p id="reveal-commentary" class="reveal-commentary" role="status" aria-atomic="true">${esc(announcement(view))}</p>
+    <p id="reveal-commentary" class="reveal-commentary" role="status" aria-atomic="true"><span class="reveal-message">${esc(message.play)}</span> <strong class="reveal-standing">${esc(message.standing)}</strong> <span class="sr-only">${esc(message.score)}</span></p>
     <div class="reveal-controls"><button class="primary-button" data-action="reveal-next" ${view.complete ? 'disabled' : ''}>${copy.reveal.next}</button>
     <button class="secondary-button" data-action="reveal-pause" ${view.complete ? 'disabled' : ''}>${ui.reveal.paused ? copy.reveal.resume : copy.reveal.pause}</button>
     <button class="secondary-button" data-action="reveal-skip" ${view.complete ? 'disabled' : ''}>${copy.reveal.skip}</button>
@@ -37,7 +37,12 @@ export function matchRevealMarkup() {
 }
 
 function announcement(view) {
-  return `${view.commentary} ${copy.reveal.score(label(view.points), label(view.otherPoints))}`;
+  // Only the last board may disclose rank. Keep the running score in speech
+  // without repeating the large score above the commentary on screen.
+  const standing = view.complete ? ui.reveal.state.finish : '';
+  const play = standing && view.commentary.endsWith(standing)
+    ? view.commentary.slice(0, -standing.length).trimEnd() : view.commentary;
+  return {play, standing, score: copy.reveal.score(label(view.points), label(view.otherPoints))};
 }
 
 export function updateMatchReveal() {
@@ -48,7 +53,12 @@ export function updateMatchReveal() {
   root.querySelector('#reveal-progress').textContent = copy.reveal.progress(ui.reveal.state.revealed);
   // Keep the live region and controls mounted across updates for speech and focus.
   const live = root.querySelector('#reveal-commentary'), message = announcement(view);
-  if (live.textContent !== message) live.textContent = message;
+  for (const [selector, text] of [
+    ['.reveal-message', message.play], ['.reveal-standing', message.standing], ['.sr-only', message.score],
+  ]) {
+    const part = live.querySelector(selector);
+    if (part.textContent !== text) part.textContent = text;
+  }
   for (const board of view.boards) {
     const row = root.querySelector(`[data-reveal-board="${board.number}"]`);
     row.classList.toggle('revealed', board.score !== null);
