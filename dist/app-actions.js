@@ -126,6 +126,7 @@ export async function advance(all = false, reveal = false) {
   await new Promise((r) => setTimeout(r, all ? 650 : 400));
   try {
     if (!canMutate()) return;
+    const before = reveal && !all ? standings(ui.state.tournament) : null;
     do {
       if (all) ui.state.tournament = applyRecommendedLineup(ui.state.tournament);
       if(ui.state.ranked)ui.state=rankedAction(ui.state,{type:'play',lineup:ui.state.tournament.squad});
@@ -139,7 +140,7 @@ export async function advance(all = false, reveal = false) {
       const match = t.rounds.at(-1).find(match => match.a === 'YOU' || match.b === 'YOU');
       ui.revealOpponent = t.teams.find(team => team.id === (match.a === 'YOU' ? match.b : match.a)).name;
       beginMatchReveal(match, {
-        round: t.round,
+        round: t.round, before, after: rows,
         tiedOnMatchPoints: rows.some(team => team.id !== 'YOU' && team.mp === own.mp),
       });
     }

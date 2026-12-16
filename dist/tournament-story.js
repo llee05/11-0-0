@@ -1,3 +1,44 @@
+import {copy} from './content.js';
+
+// The head-to-head opponent can only take the match points we leave them.
+// All other teams can earn two. Never promise a tiebreak before play.
+export function finalRoundTarget(rows, opponentId) {
+  const own = rows.find(team => team.id === 'YOU'), rivals = rows.filter(team => team !== own);
+  const required = [0, 1, 2].find(points => rivals.every(team =>
+    own.mp + points > team.mp + (team.id === opponentId ? 2 - points : 2)));
+  return {required, perfect: own.w === 10, mp: own.mp, gap: rows[0].mp - own.mp};
+}
+
+export function finalRoundStakes({required, perfect, mp, gap}) {
+  const notes = copy.tournament;
+  const race = required !== undefined ? notes.guarantee[required] :
+    gap > 2 ? notes.outOfReach(gap) : notes.chase(mp + 2);
+  return perfect ? `${race} ${notes.tenWins}` : race;
+}
+
+// Read the recorded finish. The first unequal field explains a points tie.
+export function titleDetails([winner, second]) {
+  if (winner.id !== 'YOU') return null;
+  const margin = winner.mp - second.mp;
+  const breaker = margin ? null : ['sb', 'bp', 'seedingRating', 'id'].find(key => winner[key] !== second[key]);
+  return {perfect: winner.w === 11, margin, runnerUp: second.name, breaker,
+    first: winner[breaker], second: second[breaker]};
+}
+
+// The first board to take either side past two points in reveal order.
+// If neither reaches that mark, the fourth board settles the draw.
+export function decidingBoard(match, revealed = match.boards.length) {
+  let points = 0;
+  for (let i = 0; i < revealed; i++) {
+    points += match.boards[i].score;
+    if (points > 2 || i + 1 - points > 2 || i === 3) {
+      const own = match.a === 'YOU' ? points : i + 1 - points;
+      return {number: i + 1, result: own > 2 ? 'win' : own === 2 ? 'draw' : 'loss'};
+    }
+  }
+  return null;
+}
+
 // Derive a report from archived scores, independently of the current catalogue.
 // Forecast totals describe only the boards actually encountered on this Swiss path.
 export function tournamentStory(run){

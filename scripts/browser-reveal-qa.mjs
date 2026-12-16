@@ -44,6 +44,7 @@ try {
       assert.equal(await row.locator('.reveal-board-number').textContent(), `Board ${i + 1}`);
       assert.equal(await row.locator('.board-score').textContent(), i < count
         ? `${label(scores[i])} – ${label(1 - scores[i])}` : 'Pending');
+      if (i >= count) assert.deepEqual(await row.locator('[data-own-note],[data-other-note]').allTextContents(), ['', '']);
       if (i < count) points += scores[i];
     }
     assert.equal(await page.locator('#reveal-score').textContent(), `${label(points)} – ${label(count - points)}`);
@@ -56,9 +57,15 @@ try {
         : points > count / 2 ? 'Your team leads.' : 'Your team trails.'));
     }
     if (count < 4) {
+      assert.doesNotMatch(commentary, /#\d+|champions/);
       assert.equal(await page.locator('.tournament-story,.tournament-stats,.round-tabs,.mini-leaderboard,.board-result').count(), 0);
       assert.equal(await page.getByRole('button', {name: 'View match report'}).isDisabled(), true);
       assert.doesNotMatch(commentary, /Two match points for your team|One match point each|No match points this round|Tiebreaks separate/);
+    } else {
+      const early = scores[0] + scores[1] + scores[2];
+      const deciding = early > 2 || early < 1 ? 3 : 4;
+      assert.match(await page.locator(`[data-reveal-board="${deciding}"]`).textContent(), /match win|match draw|for the opposition/);
+      assert.match(commentary, /#\d+ in the standings/);
     }
   }
   await assertVisibleBoards(0);
@@ -138,13 +145,21 @@ try {
   });
   await page.emulateMedia({reducedMotion: 'reduce'});
   await page.reload();
+  const stakes = await page.locator('.next-round .planning-note').innerText();
+  await page.getByRole('button', {name: 'Match sheet'}).click();
+  assert.ok((await page.locator('#dialog').textContent()).includes(stakes));
+  assert.match(await page.locator('.lineup-advice').textContent(), /no weight to recovery/);
+  await page.keyboard.press('Escape');
   await page.getByRole('button', {name: 'Reveal boards', exact: true}).click();
   await page.locator('.match-reveal').waitFor();
   await page.waitForFunction(() => JSON.parse(localStorage.getItem('11-0-0:save:v4')).phase === 'results'
     && JSON.parse(localStorage.getItem('11-0-0:best-runs:v2'))?.runs.length === 1);
   assert.deepEqual(await page.evaluate(() => JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament), finalExpected);
   assert.equal(await page.locator('.tournament-story,.tournament-stats').count(), 0);
+  assert.ok((await page.locator('#reveal-commentary').textContent()).includes(stakes));
   await page.getByRole('button', {name: 'Skip to end'}).click();
+  const rank = await page.evaluate(() => JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs[0].rank);
+  assert.ok((await page.locator('#reveal-commentary').textContent()).includes(`#${rank} `));
   await page.getByRole('button', {name: 'View match report'}).click();
   await page.getByRole('button', {name: 'Copy result'}).waitFor();
   await page.reload();

@@ -78,3 +78,9 @@ Identical picks can conceal the effect of a choice. Looking only at the 24 seeds
 Keep the existing rules. The evidence supports showing how a specialist affects both sides of a board swap and what a rest costs now and saves next round. It gives no reliable target for changing trait bonuses, daily swings or stamina. Increasing variability to force different picks could penalise a favourite and reward an underdog. The coverage heuristic is one way to choose among close candidates, and the outcomes do not establish that all composition strategies are equivalent.
 
 The catalogue release is `6ca89d23a277f6b2c28ff9a82e2e4933913fd185917e719d0af49ebbfdffad40`. The rules are `career-traits-6/squad-profiles-4/olympiad-8/competitive-draft-1/era-balanced-1`. The SHA256 of `JSON.stringify(trials.map(t => t.results))` in seed order is `efc2ced624595f9db6e1ef7c3a24318eaff2a4788d5453132eedbd0505e236a7`.
+
+## After the gameplay presentation changes
+
+Replayed the same 256 draft and tournament seeds in eight batches of 32. All 4,608 policy observations in the table above are also the after results. The exact draft assignments, pick IDs, ratings passed up and per-seed outcomes compared equal, including wins, match and board points, placing, reserve changes and average fatigue cost. The result hash above matched. The SHA256 of `JSON.stringify(trials.map(t => t.picks))` was `4ebf1f191723cd30d497c368fc6ec46300e1be6714d2070185d2f381c1f43b46` both times.
+
+Only `content.js` and `squad-strategy.js` changed in the audit's frozen graph. The changes expose the separate board gains and losses, the cost of playing versus resting, the actual stakes of the last match and the recorded title margin. The reveal marks a decisive upset when the winner had at most a one-in-five chance and was less likely to win than the opponent. This is a presentation threshold. The historical records, automatic draft order, simulation, saved rules and ranked transcripts are unchanged.

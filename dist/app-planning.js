@@ -20,7 +20,9 @@ import {
   ROUND_COUNT,
   roundFixtures,
   lineupExpectation,
+  standings,
 } from './engine.js';
+import { finalRoundStakes, finalRoundTarget } from './tournament-story.js';
 import { contextLabel, traitLabel } from './traits.js';
 import { styleById, nextFatigue } from './player-profile.js';
 import { reserveOptions, boardPlacementOptions, matchupStatus, restTradeoff } from './squad-strategy.js';
@@ -162,7 +164,7 @@ export function matchPreparation(focusBoard = null, message = '') {
       }</strong></div><span class="matchup-versus">vs</span><div><span>${
         esc(opponent.flag)
       } OPPOSITION</span><strong>${esc(opponent.name)}</strong></div></div>
-    <div class="preparation-summary"><div aria-live="polite"><strong>${
+    ${horizon === 1 ? `<p class="planning-note"><strong>${esc(finalRoundStakes(finalRoundTarget(standings(t), opponent.id)))}</strong></p>` : ''}<div class="preparation-summary"><div aria-live="polite"><strong>${
         expected.toFixed(2)
       } / 4</strong><span>projected board points</span><small>${
         signed(Number(difference.toFixed(2)))

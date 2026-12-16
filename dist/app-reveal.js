@@ -12,6 +12,10 @@ export function beginMatchReveal(match, context) {
   });
 }
 
+function boardNote(board, opponent) {
+  return board.highlight && board.opponentHighlight === opponent ? ` · ${board.highlight}` : '';
+}
+
 export function matchRevealMarkup() {
   const view = revealView(ui.reveal.state);
   return `<div class="content-wrap reveal-wrap"><section class="match-panel match-reveal" aria-labelledby="reveal-title">
@@ -26,8 +30,8 @@ export function matchRevealMarkup() {
     <button class="primary-button" data-action="reveal-report" ${view.complete ? '' : 'disabled'}>${copy.reveal.report}</button></div>
     <p class="planning-note">${copy.reveal.help}</p>
     <ol class="reveal-boards">${view.boards.map(board => `<li data-reveal-board="${board.number}" class="${board.score === null ? '' : 'revealed'}"><span class="reveal-board-number">${copy.reveal.boardLabel(board.number)}</span>
-      <div><strong>${esc(board.player)}</strong><small>${board.white ? copy.reveal.white : copy.reveal.black}</small></div>
-      <span class="board-score">${board.score === null ? copy.reveal.pending : scoreLabel(board.score, 1 - board.score)}</span><div><strong>${esc(board.opponent)}</strong><small>${board.white ? copy.reveal.black : copy.reveal.white}</small></div></li>`).join('')}</ol>
+      <div><strong>${esc(board.player)}</strong><small>${board.white ? copy.reveal.white : copy.reveal.black}<b data-own-note>${esc(boardNote(board, false))}</b></small></div>
+      <span class="board-score">${board.score === null ? copy.reveal.pending : scoreLabel(board.score, 1 - board.score)}</span><div><strong>${esc(board.opponent)}</strong><small>${board.white ? copy.reveal.black : copy.reveal.white}<b data-other-note>${esc(boardNote(board, true))}</b></small></div></li>`).join('')}</ol>
     </section></div>`;
 }
 
@@ -47,6 +51,8 @@ export function updateMatchReveal() {
   for (const board of view.boards) {
     const row = root.querySelector(`[data-reveal-board="${board.number}"]`);
     row.classList.toggle('revealed', board.score !== null);
+    row.querySelector('[data-own-note]').textContent = boardNote(board, false);
+    row.querySelector('[data-other-note]').textContent = boardNote(board, true);
     row.querySelector('.board-score').textContent = board.score === null
       ? copy.reveal.pending : scoreLabel(board.score, 1 - board.score);
   }

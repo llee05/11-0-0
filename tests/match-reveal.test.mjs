@@ -250,3 +250,70 @@ test('updates show scores and commentary and move focus from a completed control
     assert.equal(node('[data-reveal-board="4"] .board-score').textContent, '1 – 0');
   } finally {endMatchReveal(); Object.assign(ui, previous); globalThis.document = oldDocument;}
 });
+
+test('forecast upsets and the clinching board stay on the sheet with no spoilers in either orientation', () => {
+  for (const side of ['a', 'b']) {
+    const report = match([1, 1, 0.5, 0], side);
+    report.boards[0].probabilities = side === 'a' ? {win: 0.14, draw: 0.46, loss: 0.4} : {win: 0.4, draw: 0.46, loss: 0.14};
+    const initial = createMatchReveal(report);
+    assert.ok(revealView(initial).boards.every(b => !b.highlight));
+    const one = revealView(nextReveal(initial));
+    assert.match(one.commentary, /14%/);
+    assert.match(one.boards[0].highlight, /Upset.*14%/);
+    assert.ok(one.boards.slice(1).every(b => !b.highlight));
+    const end = revealView(skipReveal(initial));
+    assert.equal(end.boards[0].highlight, one.boards[0].highlight);
+    assert.match(end.boards[2].highlight, /match win/i);
+    assert.equal(end.boards[3].highlight, '');
+    assert.doesNotMatch(end.commentary, /last board settles/);
+  }
+});
+
+test('only the completed reveal reports a rise into first place or a title', () => {
+  const before = [{id: 'OTHER', mp: 18}, {id: 'YOU', mp: 17, w: 8}, {id: 'B', mp: 16}];
+  const after = [{id: 'YOU', mp: 19, w: 9}, {id: 'OTHER', mp: 18}, {id: 'B', mp: 18}];
+  const start = createMatchReveal(match([1, 0.5, 0.5, 0.5]), {round: 11, before, after});
+  const alternate = createMatchReveal(match([1, 0.5, 0.5, 0]), {round: 11, before, after: before});
+  assert.match(revealView(start).commentary, /win guarantees first/i);
+  for (let revealed = 0; revealed < 4; revealed++)
+    assert.deepEqual(revealView({...start, revealed}), revealView({...alternate, revealed}));
+  assert.match(revealView({...start, revealed: 3}).commentary, /draw on board 4 guarantees first place/i);
+  const final = revealView(skipReveal(start));
+  assert.match(final.commentary, /#2 to #1.*19 match points/);
+  assert.match(final.commentary, /champions/i);
+  assert.match(final.boards[3].highlight, /match win/i);
+});
+
+test('a favourite winning with a large draw chance is not an upset and a loss can clinch for the opponent', () => {
+  const report = match([0, 0, 0.5, 1]);
+  report.boards[0].probabilities = {win: 0.12, draw: 0.7, loss: 0.18};
+  report.boards[1].probabilities = {win: 0.41, draw: 0.4, loss: 0.19};
+  const view = revealView(skipReveal(createMatchReveal(report)));
+  assert.equal(view.boards[0].highlight, '');
+  assert.match(view.boards[1].highlight, /Upset.*19%/);
+  assert.match(view.boards[2].highlight, /opposition/i);
+  assert.equal(view.boards[3].highlight, '');
+});
+
+test('a perfect run needs a match win, including when a draw would guarantee the title', () => {
+  const before = [{id: 'YOU', mp: 20, w: 10}, {id: 'OTHER', mp: 19}, {id: 'B', mp: 18}];
+  const start = createMatchReveal(match([1, 0, 0.5, 1]), {round: 11, before});
+  assert.match(revealView(start).commentary, /draw guarantees first place.*11–0–0/);
+  assert.match(revealView({...start, revealed: 3}).commentary, /win on board 4 completes an 11–0–0/);
+  const lostChance = createMatchReveal(match([0, 0, 1, 1]), {round: 11, before});
+  assert.doesNotMatch(revealView({...lostChance, revealed: 3}).commentary, /11–0–0/);
+});
+
+test('the first board to secure either side survives skipping, for every four-board scoreline', () => {
+  for (let sequence = 0; sequence < 81; sequence++) {
+    const scores = Array.from({length: 4}, (_, index) => Math.floor(sequence / 3 ** index) % 3 / 2);
+    const final = scores.reduce((a, b) => a + b, 0);
+    const expected = scores[0] + scores[1] + scores[2];
+    const early = expected > 2 || expected < 1;
+    const view = revealView(skipReveal(createMatchReveal(match(scores, 'b'))));
+    const highlights = view.boards.filter(b => b.highlight);
+    assert.equal(highlights.length, 1);
+    assert.equal(highlights[0].number, early ? 3 : 4);
+    assert.match(highlights[0].highlight, final === 2 ? /draw/ : final > 2 ? /match win/ : /opposition/);
+  }
+});

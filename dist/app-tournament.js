@@ -16,8 +16,9 @@ import {
   fatigueMarkup,
   eraNotice,
 } from './app-markup.js';
-import { userMatch, matchReport, standingsTable, storyPanel, ordinal } from './app-reports.js';
-import { standings, playerById } from './engine.js';
+import { userMatch, matchReport, standingsTable, storyPanel, ordinal, victoryMarkup } from './app-reports.js';
+import { ROUND_COUNT, standings, playerById, pairTeams } from './engine.js';
+import { finalRoundTarget, finalRoundStakes } from './tournament-story.js';
 import { snapshotRun } from './run-history.js';
 import { matchRevealMarkup } from './app-reveal.js';
 function tournamentSquad() {
@@ -55,22 +56,24 @@ function tournamentSquad() {
     }</div></div>`
   );
 }
-function tournamentActions(done, rank, perfect) {
+function finalRoundNote(tournament, rows) {
+  if (tournament.round !== ROUND_COUNT - 1) return '';
+  const pair = pairTeams(tournament).find(ids => ids.includes('YOU'));
+  const target = finalRoundTarget(rows, pair.find(id => id !== 'YOU'));
+  return `<div class="planning-note"><strong>${esc(finalRoundStakes(target))}</strong></div>`;
+}
+
+function tournamentActions(done, rows) {
   const round = ui.state.tournament.round;
   return `<section class="next-round" aria-label="${
     done ? 'Tournament result actions' : 'Next round actions'
   }"><div class="round-intro">${
     done
-      ? `<span class="next-round-label">TOURNAMENT COMPLETE</span><strong>${
-        perfect
-          ? copy.tournament.perfect
-          : rank === 1
-            ? copy.tournament.champion
-            : copy.tournament.finished
-      }</strong>`
+      ? victoryMarkup(rows, userMatch(round)) ||
+        `<span class="next-round-label">TOURNAMENT COMPLETE</span><strong>${copy.tournament.finished}</strong>`
       : `<div class="next-round-label"><span class="mint-dot"></span> NEXT UP / ROUND ${
         String(round + 1).padStart(2, '0')
-      }</div>`
+      }</div>${finalRoundNote(ui.state.tournament, rows)}`
   }</div><div class="round-actions">${
     done
       ? `<button class="primary-button" data-action="share">Copy result <span>↗</span></button>` +
@@ -99,14 +102,14 @@ export function renderTournament() {
   const t = ui.state.tournament,
     done = ui.state.phase === 'results',
     me = t.teams.find((x) => x.id === 'YOU'),
-    rank = standings(t).findIndex((x) => x.id === 'YOU') + 1,
-    perfect = me.w === 11;
+    rows = standings(t),
+    rank = rows.findIndex((x) => x.id === 'YOU') + 1;
   const round = ui.selectedRound || t.round;
   return (
     `<div class="tournament-hero"><div class="content-wrap"><span class="eyebrow">` +
     `<span class="tiny-diamond">✦</span> ${
       done
-        ? 'TOURNAMENT TABLE / COMPLETE'
+        ? rank === 1 ? copy.tournament.honours : 'TOURNAMENT TABLE / COMPLETE'
         : `MATCH SHEETS / AFTER ROUND ${t.round} OF 11`
     }</span><h1>${esc(ui.state.teamName)}</h1>${tournamentStamp()}${rankedStamp()}<div class="tournament-hero-bottom"><p>${
       done
@@ -129,7 +132,7 @@ export function renderTournament() {
     `<strong>${label(me.bp)}<small> / ${
       t.round * 4 || 44
     }</small></strong></div></section>${
-      tournamentActions(done, rank, perfect)
+      tournamentActions(done, rows)
     }${done ? `<div class="result-career"><button class="secondary-button" data-action="career">${copy.replay.career} ↗</button></div>${storyPanel(snapshotRun(ui.state))}` : ''}${
       eraNotice()
     }<div class="tournament-layout"><div class="tournament-main"><section class="match-panel">` +
