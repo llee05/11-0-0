@@ -475,8 +475,18 @@ try {
   await page.getByRole('button',{name:'Play round 3'}).waitFor();
   await page.getByRole('group',{name:'Select round',exact:true}).getByRole('button',{name:/^01/}).click();
   assert.ok((await page.locator('.match-heading').textContent()).includes('ROUND 01'));
+  assert.equal(await page.locator('.round-tabs [aria-pressed=true]').getAttribute('data-round'),'1');
+  await page.locator('.mini-leaderboard [data-view="standings"]').focus();
+  await page.keyboard.press('Enter');
+  assert.ok(await page.locator('.view-tabs [data-view="standings"][aria-pressed=true]').evaluate(el=>el===document.activeElement));
+  await page.getByRole('button',{name:'Match reports',exact:true}).click();
   await page.getByRole('button',{name:'Full standings',exact:true}).click();
   assert.equal(await page.locator('.crosstable tbody tr').count(),50);
+  for (const width of [320,390,1440]) {
+    await page.setViewportSize({width,height:1000});
+    assert.ok(await page.locator('.crosstable th.optional').isVisible(),`SB is visible at ${width}px`);
+    assert.ok(await page.locator('.crosstable').evaluate(t=>t.scrollWidth<=t.clientWidth+1));
+  }
   await page.getByRole('button',{name:'Match reports',exact:true}).click();
   await page.screenshot({path:`${artifacts}/desktop-tournament.png`,fullPage:true});
   await page.reload();
@@ -486,6 +496,7 @@ try {
   await page.getByRole('button',{name:'Auto-rotate & finish'}).click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')||'{}')?.runs?.length===1);
+  assert.ok(await page.locator('.tournament-hero h1').evaluate(el=>el===document.activeElement));
   assert.equal(await page.locator('.round-tabs button:not([disabled])').count(),11);
   const completedSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   const firstRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs[0]);
@@ -536,6 +547,11 @@ try {
     for(const view of ['matches','standings','squad']){
       await page.locator(`[data-action="run-view"][data-view="${view}"]`).click();
       assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`saved ${view} at ${width}px`);
+      if(view==='matches'){
+        const rounds=page.locator('#dialog .round-tabs button');
+        assert.equal(await rounds.count(),11);
+        assert.ok(await rounds.evaluateAll(buttons=>buttons.every(button=>button.getBoundingClientRect().width>=24)));
+      }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
     }
   }

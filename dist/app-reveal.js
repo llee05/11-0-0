@@ -19,19 +19,20 @@ function boardNote(board, opponent) {
 export function matchRevealMarkup() {
   const view = revealView(ui.reveal.state);
   return `<div class="content-wrap reveal-wrap"><section class="match-panel match-reveal" aria-labelledby="reveal-title">
-    <div class="match-heading"><h1 id="reveal-title" tabindex="-1">${copy.reveal.title(ui.reveal.state.round)}</h1></div>
-    <div class="reveal-matchup"><strong>${esc(ui.state.teamName)}</strong><span>${copy.reveal.versus}</span><strong>${esc(ui.revealOpponent)}</strong></div>
-    <p class="reveal-score" id="reveal-score">${scoreLabel(view.points, view.otherPoints)}</p>
-    <p class="reveal-progress" id="reveal-progress">${copy.reveal.progress(ui.reveal.state.revealed)}</p>
+    <div class="match-heading"><h1 id="reveal-title" tabindex="-1">${copy.reveal.title(ui.reveal.state.round)}</h1>
+      <p class="reveal-progress" id="reveal-progress">${copy.reveal.progress(ui.reveal.state.revealed)}</p></div>
+    <div class="reveal-matchup"><strong>${esc(ui.state.teamName)}</strong>
+      <p class="reveal-score" id="reveal-score">${scoreLabel(view.points, view.otherPoints)}</p>
+      <strong>${esc(ui.revealOpponent)}</strong></div>
     <p id="reveal-commentary" class="reveal-commentary" role="status" aria-atomic="true">${esc(announcement(view))}</p>
     <div class="reveal-controls"><button class="primary-button" data-action="reveal-next" ${view.complete ? 'disabled' : ''}>${copy.reveal.next}</button>
     <button class="secondary-button" data-action="reveal-pause" ${view.complete ? 'disabled' : ''}>${ui.reveal.paused ? copy.reveal.resume : copy.reveal.pause}</button>
     <button class="secondary-button" data-action="reveal-skip" ${view.complete ? 'disabled' : ''}>${copy.reveal.skip}</button>
     <button class="primary-button" data-action="reveal-report" ${view.complete ? '' : 'disabled'}>${copy.reveal.report}</button></div>
-    <p class="planning-note">${copy.reveal.help}</p>
     <ol class="reveal-boards">${view.boards.map(board => `<li data-reveal-board="${board.number}" class="${board.score === null ? '' : 'revealed'}"><span class="reveal-board-number">${copy.reveal.boardLabel(board.number)}</span>
       <div><strong>${esc(board.player)}</strong><small>${board.white ? copy.reveal.white : copy.reveal.black}<b data-own-note>${esc(boardNote(board, false))}</b></small></div>
       <span class="board-score">${board.score === null ? copy.reveal.pending : scoreLabel(board.score, 1 - board.score)}</span><div><strong>${esc(board.opponent)}</strong><small>${board.white ? copy.reveal.black : copy.reveal.white}<b data-other-note>${esc(boardNote(board, true))}</b></small></div></li>`).join('')}</ol>
+    <p class="planning-note">${copy.reveal.help}</p>
     </section></div>`;
 }
 

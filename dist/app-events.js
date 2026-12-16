@@ -257,6 +257,7 @@ export function registerEvents() {
       ui.state.phase = 'tournament';
       ui.selectedRound = null;
       render();
+      $('.tournament-hero h1')?.focus({preventScroll: true});
       window.scrollTo({
         top: 0,
         behavior: 'smooth',
@@ -297,6 +298,10 @@ export function registerEvents() {
     if (action === 'view') {
       ui.view = target.dataset.view;
       render();
+      if (target.closest('.mini-leaderboard')) {
+        $('.match-panel').scrollIntoView({block: 'start'});
+        $('.view-tabs [aria-pressed="true"]').focus({preventScroll: true});
+      }
     }
     if (action === 'board-order') arrangeBoards(0);
     if (action === 'board-move' && ui.state.phase === 'tournament' && !ui.busy) {

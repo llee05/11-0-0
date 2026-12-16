@@ -172,6 +172,7 @@ export function matchPreparation(focusBoard = null, message = '') {
       `<button class="primary-button" data-action="plan-play">Play round ${
         t.round + 1
       } →</button><button class="secondary-button" data-action="plan-reveal">${copy.reveal.choice}</button></div>
+    <div class="preparation-lineup"><div class="reserve-selection">
     <div class="preparation-reserve">` +
       `<label class="input-label" for="rest-player">REST THIS ROUND</label><select id="rest-player">${
         own.players
@@ -183,12 +184,12 @@ export function matchPreparation(focusBoard = null, message = '') {
           )
           .join('')
       }</select><p>The incoming reserve takes the vacated board. A round of rest removes 30 load and moves ` +
-      `form toward neutral.</p></div>${reserveComparison(t, own)}
+      `form toward neutral.</p></div>${reserveComparison(t, own)}</div>
     <aside class="lineup-advice"><h3>${copy.planning.advice}</h3>` +
       `<strong>Rest: ${playerName(rest)}</strong>${rotationAdvice(own, rest, horizon, currentMP, recommendedMP)}
       <button class="secondary-button" data-action="recommend-lineup">Use recommended lineup ${
         icons.spin
-      }</button></aside>
+      }</button></aside></div>
     <p id="board-order-help" class="planning-note">Swap starters using a board ` +
       `selector or move buttons. Changes save immediately. Opponents, colours, conditions and each player's ` +
       `daily performance stay fixed.</p>
@@ -201,13 +202,10 @@ export function matchPreparation(focusBoard = null, message = '') {
               white = us ? b.white : !b.white,
               id = t.squad[i];
             return (
-              `<article><div class="forecast-board-heading"><h3>Board ${i + 1}</h3><span>${
+              `<article><div class="forecast-board-heading"><h3><label for="board-order-${i}">Board ${i + 1}</label></h3><span>${
                 esc(contextLabel(b.context))
               }</span></div>
-        <div class="board-order-row"><div class="board-order-position">` +
-              `<label for="board-order-${i}">Board ${
-                i + 1
-              }</label></div><div class="board-order-player"><select id="board-order-${
+        <div class="board-order-row"><div class="board-order-player"><select id="board-order-${
                 i
               }" data-board-order="${i}" aria-describedby="board-order-help">${
                 own.players

@@ -79,7 +79,7 @@ function tournamentActions(done, rows) {
       ? `<button class="primary-button" data-action="share">Copy result <span>↗</span></button>` +
         `<button class="secondary-button" data-action="reset">Build another team ${
           icons.spin
-        }</button>`
+        }</button><button class="text-button" data-action="career">${copy.replay.career} ↗</button>`
       : `<button class="secondary-button preview-button" data-action="preview" ${
         ui.busy ? 'disabled' : ''
       }>Match sheet ↗</button><button class="primary-button" data-action="next" ${
@@ -106,20 +106,11 @@ export function renderTournament() {
     rank = rows.findIndex((x) => x.id === 'YOU') + 1;
   const round = ui.selectedRound || t.round;
   return (
-    `<div class="tournament-hero"><div class="content-wrap"><span class="eyebrow">` +
-    `<span class="tiny-diamond">✦</span> ${
-      done
-        ? rank === 1 ? copy.tournament.honours : 'TOURNAMENT TABLE / COMPLETE'
-        : `MATCH SHEETS / AFTER ROUND ${t.round} OF 11`
-    }</span><h1>${esc(ui.state.teamName)}</h1>${tournamentStamp()}${rankedStamp()}<div class="tournament-hero-bottom"><p>${
-      done
-        ? copy.tournament.finalPlace(ordinal(rank), t.teams.length)
-        : t.round
-          ? copy.tournament.progress(ordinal(rank), t.round)
-          : copy.tournament.beforeStart
-    }</p><span class="live-tag"><i></i> ${
-      done ? 'TOURNAMENT COMPLETE' : 'TOURNAMENT IN PROGRESS'
-    }</span></div></div></div><div class="content-wrap tournament-content">` +
+    `<div class="tournament-hero content-wrap"><h1 tabindex="-1">${esc(ui.state.teamName)}</h1>
+      ${tournamentStamp()}<p class="tournament-progress">${
+        done ? copy.tournament.finalPlace(ordinal(rank), t.teams.length)
+          : t.round ? copy.tournament.progress(ordinal(rank), t.round) : copy.tournament.beforeStart
+      }</p></div>${rankedStamp()}<div class="content-wrap tournament-content">` +
     `<section class="tournament-stats"><div><span>MATCH RECORD</span><strong>${me.w}<i>–</i>${
       me.d
     }<i>–</i>${
@@ -133,15 +124,14 @@ export function renderTournament() {
       t.round * 4 || 44
     }</small></strong></div></section>${
       tournamentActions(done, rows)
-    }${done ? `<div class="result-career"><button class="secondary-button" data-action="career">${copy.replay.career} ↗</button></div>${storyPanel(snapshotRun(ui.state))}` : ''}${
-      eraNotice()
-    }<div class="tournament-layout"><div class="tournament-main"><section class="match-panel">` +
+    }${done ? storyPanel(snapshotRun(ui.state)) : ''}` +
+    `<div class="tournament-layout"><div class="tournament-main"><section class="match-panel">` +
     `<div class="match-panel-toolbar"><div class="view-tabs" role="group" aria-label="Tournament view">` +
     `<button class="${
       ui.view === 'matches' ? 'active' : ''
-    }" data-action="view" data-view="matches">${copy.tournament.reports}</button><button class="${
+    }" data-action="view" data-view="matches" aria-pressed="${ui.view === 'matches'}">${copy.tournament.reports}</button><button class="${
       ui.view === 'standings' ? 'active' : ''
-    }" data-action="view" data-view="standings">Full standings</button></div><div class="match-tools">` +
+    }" data-action="view" data-view="standings" aria-pressed="${ui.view === 'standings'}">Full standings</button></div><div class="match-tools">` +
     `<button class="text-button" data-action="explorer">Player explorer ↗</button>` +
     `<button class="text-button" data-action="traits">Player traits ↗</button>` +
     `<button class="text-button" data-action="field">All-time field ↗</button></div></div>${
@@ -154,7 +144,7 @@ export function renderTournament() {
             },
             (_, i) => {
               const m = userMatch(i + 1);
-              return `<button data-action="round" data-round="${i + 1}" class="${
+              return `<button data-action="round" data-round="${i + 1}" aria-pressed="${round === i + 1}" class="${
                 round === i + 1 ? 'active' : ''
               } ${m ? (m.ourPoints > 2 ? 'won' : m.ourPoints === 2 ? 'drawn' : 'lost') : ''}" ${
                 i >= t.round ? 'disabled' : ''
@@ -181,7 +171,7 @@ export function renderTournament() {
           } teams ↗</button></div>${standingsTable()}</div>`
     }</div><aside class="tournament-aside">${
       tournamentSquad()
-    }</aside></div><div class="reset-row"><span><span class="mint-dot"></span> ${
+    }</aside></div>${eraNotice()}<div class="reset-row"><span><span class="mint-dot"></span> ${
       done
         ? copy.tournament.finishedSave
         : copy.tournament.saved

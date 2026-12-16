@@ -76,6 +76,12 @@ try {
   for (const width of [320, 390, 1440]) {
     await page.setViewportSize({width, height: 1000});
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Reveal fits ${width}px`);
+    for (const row of await page.locator('.reveal-boards li').all()) {
+      const [player, score, opponent] = await row.locator(':scope > div, .board-score').evaluateAll(nodes =>
+        nodes.map(node => node.getBoundingClientRect().toJSON()));
+      assert.ok(player.right <= score.left && score.right <= opponent.left, `Opposing players flank score at ${width}px`);
+      assert.ok(Math.max(player.top, opponent.top) < Math.min(player.bottom, opponent.bottom));
+    }
   }
   const next = page.getByRole('button', {name: 'Next board', exact: true});
   const live = await page.locator('#reveal-commentary').elementHandle();

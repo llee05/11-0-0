@@ -152,6 +152,11 @@ export async function advance(all = false, reveal = false) {
     if (ui.reveal) {
       $('#reveal-title')?.focus({preventScroll: true});
       window.scrollTo({top: 0, behavior: 'auto'});
+    } else if (ui.state.phase === 'results') {
+      $('.tournament-hero h1')?.focus({preventScroll: true});
+      window.scrollTo({top: 0, behavior: 'auto'});
+    } else {
+      $('.round-actions [data-action="next"]')?.focus();
     }
   }
 }

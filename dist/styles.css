@@ -104,21 +104,6 @@ footer{margin-top:auto;display:flex;align-items:center;gap:22px;padding:20px max
 .fatigue-meter::-webkit-meter-optimum-value{background:var(--meter-good)}.fatigue-meter::-webkit-meter-suboptimum-value{background:var(--meter-warm)}.fatigue-meter::-webkit-meter-even-less-good-value{background:var(--meter-danger)}
 .fatigue-meter::-moz-meter-bar{background:var(--meter-good)}
 
-/* Broadcast graphics make scores and round results the first point of entry. */
-.tournament-hero{position:relative;background:var(--forest);color:var(--on-forest);padding:22px 0 18px;border-bottom:4px double #dfcf9e}
-.tournament-hero::after{content:'';position:absolute;inset:0 0 0 65%;pointer-events:none;background:repeating-conic-gradient(#f1ead00a 0% 25%,transparent 0% 50%) 50%/64px 64px}
-.tournament-hero .content-wrap{position:relative;z-index:1}.tournament-hero .eyebrow{color:#e0d6b7}
-.tournament-hero h1{font-size:48px;margin:12px 0 16px}.tournament-hero h1 em{color:var(--mint)}
-.tournament-hero-bottom{display:flex;align-items:center;justify-content:space-between;gap:20px;border-top:1px solid #adc09a66;padding-top:12px}
-.tournament-hero-bottom p{font-size:12px;color:#e0e2ce}.live-tag{font-size:9px;letter-spacing:1px;white-space:nowrap;color:#eadfbd}
-.live-tag>i{display:inline-block;width:6px;height:6px;background:var(--mint);border-radius:50%;margin-right:6px}
-.tournament-content{padding-top:20px}
-.tournament-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:var(--white);border:1px solid var(--line);border-top:3px solid var(--forest);padding:14px 0;margin-bottom:18px;box-shadow:3px 3px 0 #163c3208}
-.tournament-stats>div{padding:0 25px;border-left:1px solid var(--line);min-width:0}.tournament-stats>div:first-child{border:0}
-.tournament-stats>div>span{font-size:9px;letter-spacing:1.3px;color:var(--muted)}
-.tournament-stats strong{display:block;font:700 34px/1.3 var(--display);font-variant-numeric:tabular-nums;letter-spacing:-1.5px;margin:5px 0 3px;color:var(--emphasis);white-space:nowrap}
-.tournament-stats strong i{font-weight:400;font-style:normal;padding:0 3px;color:var(--gold)}.tournament-stats strong small{font:11px var(--sans);letter-spacing:0;color:var(--muted)}
-.tournament-stats>div>small{font-size:8px;letter-spacing:.6px;color:var(--muted)}
 .tournament-layout{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:24px;align-items:start}
 .tournament-main,.tournament-aside{min-width:0}
 .match-panel,.live-squad,.mini-leaderboard{min-width:0;background:var(--white);border:1px solid var(--line)}
@@ -130,7 +115,7 @@ footer{margin-top:auto;display:flex;align-items:center;gap:22px;padding:20px max
 .round-tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;min-height:44px;border:1px solid var(--line);font:600 11px var(--display);color:var(--ink);background:var(--white)}
 .round-tabs button>span{font:700 8px var(--sans);color:var(--success-text)}.round-tabs button.lost>span{color:var(--danger-text)}.round-tabs button.drawn>span{color:var(--gold)}
 .round-tabs button:disabled{color:var(--muted);border-color:var(--line);background:transparent}.round-tabs button:disabled>span{visibility:hidden}
-.round-tabs button.active{background:var(--forest);border-color:var(--emphasis);color:var(--on-forest)}.round-tabs button.active>span{color:var(--mint)}
+.round-tabs button.active{background:var(--forest);border-color:var(--emphasis);color:var(--on-forest)}
 .match-heading{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:19px 22px 0;font-size:9px;letter-spacing:1px;color:var(--muted)}.match-heading-title{margin:0;font:inherit;display:inline}
 .result-pill{border:1px solid var(--success-line);background:var(--success-surface);color:var(--success-text);padding:4px 9px;letter-spacing:.3px;font-size:10px}
 .result-pill.defeat{background:var(--danger-surface);border-color:var(--danger-line);color:var(--danger-text)}.result-pill.draw{background:var(--warm-surface);border-color:var(--warm-line);color:var(--warm-text)}
@@ -159,7 +144,7 @@ footer{margin-top:auto;display:flex;align-items:center;gap:22px;padding:20px max
 .live-squad{padding:19px}.live-squad-title{display:flex;justify-content:space-between;align-items:center;gap:12px;padding-bottom:9px;border-bottom:1px solid var(--line)}
 .live-squad-title .section-number{font-size:8px;letter-spacing:1px}.live-squad-title .text-button{font-size:10px;white-space:nowrap}
 .profile-button{margin:8px 0 0;font-size:10px}
-.board-order-list{display:grid;gap:12px;margin:24px 0}.board-order-row{display:grid;grid-template-columns:74px minmax(0,1fr) 88px;gap:12px;min-width:0;padding:16px;border:1px solid var(--line);background:var(--surface-card);font-size:12px}.board-order-position{display:flex;flex-direction:column;gap:8px}.board-order-position label{font-weight:700}.board-order-player{min-width:0}.board-order-row select{width:100%;min-width:0;min-height:44px;padding:10px 8px;background:var(--white);border:1px solid var(--line);font-size:13px}.lineup-readiness{display:block;margin-top:8px;font-size:11px;color:var(--muted)}.board-move-controls{display:flex;gap:4px}.board-move-controls button{width:42px;height:44px;border:1px solid var(--line);background:var(--white);font-size:22px}.board-move-controls button:hover{background:var(--surface-hover)}.board-move-controls button:disabled{opacity:.3}.board-order-opponent{grid-column:2/-1;font-size:12px;overflow-wrap:anywhere}.board-order-opponent>span{display:block;margin-top:4px;color:var(--muted);font-size:11px}.board-order-status{margin:16px 0;font-size:12px;color:var(--emphasis)}.board-order-status:empty{display:none}
+.board-order-list{display:grid;gap:12px;margin:24px 0}.board-order-row{display:grid;grid-template-columns:minmax(0,1fr) 88px;gap:12px;min-width:0;padding:16px;border:1px solid var(--line);background:var(--surface-card);font-size:12px}.board-order-player{min-width:0}.board-order-row select{width:100%;min-width:0;min-height:44px;padding:10px 8px;background:var(--white);border:1px solid var(--line);font-size:13px}.lineup-readiness{display:block;margin-top:8px;font-size:11px;color:var(--muted)}.board-move-controls{display:flex;gap:4px}.board-move-controls button{width:42px;height:44px;border:1px solid var(--line);background:var(--white);font-size:22px}.board-move-controls button:hover{background:var(--surface-hover)}.board-move-controls button:disabled{opacity:.3}.board-order-opponent{grid-column:1/-1;font-size:12px;overflow-wrap:anywhere}.board-order-opponent>span{display:block;margin-top:4px;color:var(--muted);font-size:11px}.board-order-status{margin:16px 0;font-size:12px;color:var(--emphasis)}.board-order-status:empty{display:none}
 .lineup-reserve{display:flex;align-items:center;gap:16px;background:var(--surface-inset);padding:16px;margin-bottom:18px;border:1px solid var(--line)}.lineup-reserve>span{font:30px var(--serif);color:var(--gold)}.lineup-reserve>div{flex:1;min-width:0}.lineup-reserve small{font-size:9px;letter-spacing:1px;color:var(--muted)}.lineup-reserve strong{display:block;overflow-wrap:anywhere}.lineup-reserve p{font-size:11px;color:var(--muted)}.lineup-reserve button{font-size:11px;min-height:44px}
 .live-player{display:flex;align-items:center;gap:9px;padding:12px 0;border-bottom:1px solid var(--line)}.live-player:last-child{border:0;padding-bottom:0}
 .live-player-position{width:15px;flex-shrink:0;font:15px var(--serif);color:var(--muted)}.live-player>span:nth-child(2){font-size:20px}
@@ -169,7 +154,7 @@ footer{margin-top:auto;display:flex;align-items:center;gap:22px;padding:20px max
 .next-round{display:flex;align-items:center;justify-content:space-between;gap:24px;margin-bottom:20px;padding:16px 20px;background:var(--surface-inset);border:1px solid var(--line);border-top:3px solid var(--forest)}
 .round-intro{min-width:0}.next-round-label{font-size:9px;letter-spacing:1px;color:var(--muted)}
 .round-intro p,.round-intro>strong{display:block;font:25px/1.25 var(--serif);margin:6px 0 0}
-.round-actions{display:flex;align-items:center;gap:12px;flex-shrink:0;flex-wrap:wrap;justify-content:flex-end}
+.round-actions{display:flex;align-items:center;gap:12px;min-width:0;flex-wrap:wrap;justify-content:flex-end}
 .round-actions .primary-button,.round-actions .secondary-button{width:auto;min-width:170px;margin:0}
 .simulate-all{justify-content:center;font-size:11px;white-space:nowrap}
 .secondary-button{display:block;width:100%;padding:12px;border:1px solid var(--line);background:var(--white);margin-top:10px;min-height:44px;font-size:12px}.secondary-button:hover{background:var(--surface-hover)}
@@ -219,7 +204,7 @@ input{width:100%;padding:12px 14px;border:1px solid var(--line);background:var(-
 .match-forecast{display:grid;gap:14px;margin:23px 0}.forecast-pair{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:16px 0}.forecast-pair>div{min-width:0}.forecast-pair strong{font-size:13px;overflow-wrap:anywhere}
 dialog.planning-dialog{width:min(960px,calc(100% - 32px))}.preview-matchup{display:grid;grid-template-columns:minmax(0,1fr) 35px minmax(0,1fr);gap:16px;align-items:center;border-block:1px solid var(--line);padding:20px 0;margin-top:22px}.preview-matchup>div:last-child{text-align:right}.preview-matchup>div>span{font-size:10px;letter-spacing:1px;color:var(--muted)}.preview-matchup strong{display:block;font:28px/1.2 var(--serif);margin-top:8px;overflow-wrap:anywhere}.matchup-versus{font:italic 20px var(--serif);color:var(--muted);text-align:center}.preview-outlook{display:flex;align-items:center;gap:18px;padding:18px 0}.preview-outlook>p{flex:1;font-size:12px}.preview-outlook strong{font-size:18px}.preview-outlook p>span{display:block;color:var(--muted);font-size:11px;margin-top:3px}.preview-outlook .secondary-button{width:auto;min-width:160px;margin:0}
 .forecast-board-heading{display:flex;align-items:center;justify-content:space-between;gap:16px;padding-bottom:12px;border-bottom:1px solid var(--line)}.match-forecast .forecast-board-heading h3{margin:0;font-size:24px;white-space:nowrap}.forecast-board-heading>span{font-size:11px;color:var(--muted);text-align:right}.forecast-player>.piece-colour,.piece-colour{display:flex;align-items:center;gap:7px;font-size:10px;color:var(--muted)}.forecast-player>strong{display:block;margin:8px 0;font:23px/1.25 var(--serif)}.forecast-player>.player-profile{margin-top:8px}.forecast-ratings{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0}.forecast-ratings>span{font-size:22px;line-height:1.3;font-variant-numeric:tabular-nums}.forecast-ratings>span:last-child{font-weight:700;color:var(--emphasis)}.forecast-ratings>span>small{margin-top:3px;font:8px var(--sans);letter-spacing:.3px;color:var(--muted)}.forecast-ratings>b{color:var(--muted);font-weight:400}.rating-calculation{font-size:11px;line-height:1.8;margin-top:12px;padding-top:10px;border-top:1px dashed var(--line);overflow-wrap:anywhere}.forecast-readiness{font-size:10px;color:var(--muted);margin-top:7px}.forecast-odds{padding-top:4px}.odds-bar{display:flex;height:8px;overflow:hidden;background:var(--line)}.odds-bar>span:nth-child(1){background:var(--meter-good)}.odds-bar>span:nth-child(2){background:var(--meter-warm)}.odds-bar>span:nth-child(3){background:var(--meter-danger)}.forecast-odds>p{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:11px;color:var(--muted)}.forecast-odds b{font-size:14px;color:var(--ink)}.planning-note{font-size:11px;color:var(--muted);line-height:1.7}.planning-actions{display:flex;flex-wrap:wrap;align-items:center;gap:12px;padding-top:20px;margin-top:20px;border-top:1px solid var(--line)}.planning-actions>.primary-button,.planning-actions>.secondary-button{flex:1;min-width:180px;width:auto;margin:0}.planning-actions>.text-button{min-height:44px;padding-inline:10px}.preview-reserves>div>span{font-size:9px;letter-spacing:1px;color:var(--muted)}
-@media(max-width:650px){.planning-dialog .forecast-pair{grid-template-columns:1fr}.forecast-player+.forecast-player{border-top:1px solid var(--line);padding-top:16px}.preview-matchup{gap:9px}.preview-matchup strong{font-size:23px}.preview-outlook{align-items:stretch;flex-direction:column}.preview-outlook .secondary-button{width:100%}.forecast-board-heading{gap:10px}.forecast-board-heading>span{font-size:10px}.board-order-row{grid-template-columns:minmax(0,1fr) 88px;padding:12px}.board-order-position{grid-area:1/1;flex-direction:row;align-items:center;gap:12px}.board-order-player{grid-area:2/1/3/3}.board-move-controls{grid-area:1/2}.board-order-opponent{grid-area:3/1/4/3}.lineup-reserve{flex-wrap:wrap;gap:10px}.lineup-reserve button{width:100%;text-align:left}.planning-actions>.primary-button,.planning-actions>.secondary-button{flex-basis:100%;min-width:0}}
+@media(max-width:650px){.planning-dialog .forecast-pair{grid-template-columns:1fr}.forecast-player+.forecast-player{border-top:1px solid var(--line);padding-top:16px}.preview-matchup{gap:9px}.preview-matchup strong{font-size:23px}.preview-outlook{align-items:stretch;flex-direction:column}.preview-outlook .secondary-button{width:100%}.forecast-board-heading{gap:10px}.forecast-board-heading>span{font-size:10px}.board-order-player{grid-column:1/-1}.board-move-controls{grid-area:2/2}.board-order-opponent{grid-area:2/1;align-self:center}.lineup-reserve{flex-wrap:wrap;gap:10px}.lineup-reserve button{width:100%;text-align:left}.planning-actions>.primary-button,.planning-actions>.secondary-button{flex-basis:100%;min-width:0}}
 .catalogue-loading{padding:80px 24px;min-height:50vh}.catalogue-loading h1{font-size:36px;margin-bottom:22px}.catalogue-loading .primary-button{margin-top:24px;max-width:240px}
 
 /* Personal records retain the almanac's scorecards and full match reports. */
@@ -243,7 +228,7 @@ dialog.history-dialog{width:min(900px,calc(100% - 32px))}.run-detail>.text-butto
 }
 @media(max-width:1050px){
 
-  .tournament-layout{grid-template-columns:minmax(0,1fr) 290px}.tournament-stats>div{padding-inline:18px}
+  .tournament-layout{grid-template-columns:minmax(0,1fr) 290px}
   .match-panel-toolbar{padding-inline:15px;gap:0}.view-tabs{gap:18px}.match-tools{gap:15px}.match-tools .text-button{padding:8px 0 13px}
   .round-tabs{padding-inline:12px;gap:4px}.match-score{padding-inline:16px;gap:10px}.match-score>div>strong{font-size:19px}.match-score>strong{font-size:34px;padding-inline:9px}
   .next-round{align-items:flex-start}.round-actions{display:grid;grid-template-columns:1fr 1fr}.simulate-all{padding:0}.round-actions .text-button{min-height:40px;font-size:11px}
@@ -264,8 +249,7 @@ dialog.history-dialog{width:min(900px,calc(100% - 32px))}.run-detail>.text-butto
 .trait-description{font-size:11px}.trait-badge{font-size:10px}.profile-levels{font-size:10px}
 .reset-row{gap:8px;padding-block:4px}
   footer{padding:6px var(--page-gutter);justify-content:space-between;gap:8px}footer>span{font-size:9px}footer>button{padding:5px 0;min-height:44px}
-  .tournament-hero{padding:20px 0 16px}.tournament-hero::after{left:50%}.tournament-hero h1{font-size:36px;letter-spacing:-1.2px;line-height:1.1;margin:12px 0 16px}.tournament-hero .eyebrow{font-size:8px}.tournament-hero-bottom{flex-wrap:wrap;gap:11px;padding-top:14px}.tournament-hero-bottom p{font-size:11px}.live-tag{font-size:8px}
-  .tournament-content{padding-top:21px}.tournament-stats{grid-template-columns:1fr 1fr;row-gap:14px;padding:14px 0;margin-bottom:16px}.tournament-stats>div{padding-inline:18px}.tournament-stats>div:nth-child(3){border:0}.tournament-stats>div>span{font-size:8px;letter-spacing:.7px}.tournament-stats strong{font-size:31px;margin-block:7px 4px}.tournament-stats strong small{font-size:10px}.tournament-stats>div>small{font-size:7px;letter-spacing:.2px}
+
   .match-panel-toolbar{flex-wrap:wrap;padding-inline:15px;gap:0}.view-tabs{gap:24px}.view-tabs button{font-size:12px;padding:16px 0}.match-tools{gap:20px;width:100%}.match-tools .text-button{font-size:10px;padding:9px 0 12px}
   .round-tabs{padding:13px 10px;gap:4px}.round-tabs button{font-size:10px;min-height:41px;padding:3px 0}.round-tabs button>span{font-size:8px}.match-heading{padding:17px 15px 0;font-size:8px;letter-spacing:.4px}.result-pill{font-size:9px}
   .match-score{padding:20px 13px 24px;gap:7px}.match-score>div>strong{font-size:18px;line-height:1.25}.match-score>div>small{font-size:7px;letter-spacing:.2px}.match-score>strong{font-size:32px;letter-spacing:-1.5px;padding-inline:5px}.team-emblem{font-size:28px}
@@ -285,29 +269,50 @@ dialog.history-dialog{width:min(900px,calc(100% - 32px))}.run-detail>.text-butto
 @media(max-width:360px){
   .eyebrow{font-size:7px}
 
-  .tournament-stats>div{padding-inline:14px}.tournament-stats strong{font-size:28px}.tournament-stats>div>small{font-size:6px}.round-tabs{gap:3px;padding-inline:8px}.round-tabs button{font-size:9px}.match-score>div>strong{font-size:16px}.match-score>strong{font-size:29px}.board-result{padding-inline:11px;column-gap:7px;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.board-result .trait-badge,.board-result .style-chip,.board-result .form-chip,.board-result .profile-levels{font-size:8px}.board-result small{font-size:8px}.board-score{font-size:11px}.board-breakdown summary{font-size:9px}.standings-row.full,.standings-table:has(.full) .table-head{gap:5px;padding-inline:11px;grid-template-columns:16px minmax(0,1fr) 20px 25px 30px}.standings-row>strong{font-size:10px}
+  .round-tabs{gap:3px;padding-inline:8px}.round-tabs button{font-size:9px}.match-score>div>strong{font-size:16px}.match-score>strong{font-size:29px}.board-result{padding-inline:11px;column-gap:7px;grid-template-columns:minmax(0,1fr) 40px minmax(0,1fr)}.board-result .trait-badge,.board-result .style-chip,.board-result .form-chip,.board-result .profile-levels{font-size:8px}.board-result small{font-size:8px}.board-score{font-size:11px}.board-breakdown summary{font-size:9px}.standings-row.full,.standings-table:has(.full) .table-head{gap:5px;padding-inline:11px;grid-template-columns:16px minmax(0,1fr) 20px 25px 30px}.standings-row>strong{font-size:10px}
   .archive-grid,.forecast-pair{grid-template-columns:1fr}.source-roster>div{flex-direction:column;gap:8px}.source-roster strong small{display:inline;text-align:left}.source-roster strong{font-size:17px}
 }
-.reveal-wrap{padding-block:32px;max-width:1000px}
-.match-reveal h1{font:500 28px/1.2 var(--serif);margin:0}
-.reveal-matchup{display:flex;justify-content:center;align-items:center;gap:16px;padding:24px 20px 0;text-align:center;overflow-wrap:anywhere}
-.reveal-matchup strong{min-width:0;font:500 24px/1.3 var(--serif)}
-.reveal-score{font:700 42px/1.2 var(--display);text-align:center;margin:18px 0 8px;font-variant-numeric:tabular-nums}
-.reveal-progress{text-align:center;color:var(--muted);margin:0}
-.reveal-commentary{min-height:4.5em;padding:16px 24px;margin:12px 0 0;border-block:1px solid var(--line);line-height:1.5;background:var(--surface-inset)}
-.reveal-controls{display:flex;gap:10px;flex-wrap:wrap;padding:20px 24px 8px}
-.reveal-controls button{width:auto;margin:0;min-height:44px;flex:1 1 160px}
-.match-reveal>.planning-note{padding:0 24px}
-.reveal-boards{list-style:none;margin:20px 0 0;padding:0;border-top:1px solid var(--ink)}
-.reveal-boards li{display:grid;grid-template-columns:65px minmax(0,1fr) 80px minmax(0,1fr);gap:14px;align-items:center;padding:22px;border-bottom:1px solid var(--line)}
-.reveal-boards li>div{min-width:0;overflow-wrap:anywhere}.reveal-boards strong{font:500 23px/1.3 var(--serif)}
-.reveal-boards small{display:block;color:var(--muted);margin-top:6px}.reveal-board-number{color:var(--muted)}
-.reveal-boards .board-score{font-size:17px;text-align:center;white-space:nowrap}.reveal-boards li.revealed{background:var(--surface-inset)}
-@media(max-width:600px){
-  .reveal-wrap{padding-block:16px}.reveal-controls{padding:16px 12px 8px}.reveal-controls button{flex-basis:40%;font-size:14px;padding:12px 8px}
-  .reveal-commentary{padding:14px;min-height:7.5em}.reveal-matchup{gap:10px;padding-inline:12px}.reveal-matchup strong{font-size:22px}
-  .reveal-boards li{grid-template-columns:minmax(0,1fr) auto;padding:16px 14px;gap:12px}.reveal-boards li>div{grid-column:1/-1}
-  .reveal-boards .board-score{grid-column:2;grid-row:1}.reveal-boards strong{font-size:24px}.match-reveal>.planning-note{padding-inline:14px}
+/* Keep the score and both players on the same line of the match sheet. */
+.reveal-wrap{padding-block:20px;max-width:960px}
+.match-reveal .match-heading{flex-wrap:wrap;gap:4px 14px;padding:12px 18px;border-bottom:1px solid var(--line);letter-spacing:0}
+.match-reveal h1{font:600 25px/1.2 var(--display);color:var(--ink);letter-spacing:0}
+.reveal-progress{font-size:16px}
+.reveal-matchup{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);gap:20px;align-items:center;padding:16px 18px;overflow-wrap:anywhere}
+.reveal-matchup strong{font:500 27px/1.2 var(--display)}
+.reveal-matchup strong:first-child{text-align:right}
+.reveal-score{white-space:nowrap;font:700 44px/1.15 var(--display);color:var(--emphasis)}
+.reveal-commentary{padding:12px 18px;border-block:1px solid var(--line);background:var(--surface-inset);overflow-wrap:anywhere}
+.reveal-controls{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;padding:14px 18px}
+.reveal-controls button{min-height:44px;margin:0;padding:8px;line-height:1.25}
+.match-reveal>.planning-note{padding:12px 18px;line-height:1.45}
+.reveal-boards{list-style:none;margin:0;padding:0;border-top:2px solid var(--ink)}
+.reveal-boards li{display:grid;grid-template-columns:68px minmax(0,1fr) 84px minmax(0,1fr) 68px;align-items:center;gap:14px;padding:12px 18px;border-bottom:1px solid var(--line)}
+.reveal-boards li>div{min-width:0;overflow-wrap:anywhere}
+.reveal-boards li>div:first-of-type{text-align:right}
+.reveal-boards strong{font:500 21px/1.25 var(--display)}
+.reveal-boards small,.reveal-board-number{display:block;font-size:14px;color:var(--muted)}
+.reveal-boards .board-score{font-size:16px;white-space:nowrap;padding:4px;text-align:center}
+.reveal-boards li.revealed .board-score{background:var(--forest);color:var(--on-forest);font-size:18px}
+@media(max-width:760px){
+  .reveal-wrap{padding-block:12px}
+  .match-reveal .match-heading{padding:10px}
+  .match-reveal h1{font-size:21px}
+  .reveal-progress{font-size:14px}
+  .reveal-matchup{gap:10px;padding:12px 8px}
+  .reveal-matchup strong{font-size:19px}
+  .reveal-score{font-size:29px}
+  .reveal-controls{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:10px}
+  .reveal-controls button{font-size:14px;padding:4px}
+  .reveal-commentary{padding:10px;font-size:16px;line-height:1.4}
+  .reveal-boards li{grid-template-columns:minmax(0,1fr) 60px minmax(0,1fr);grid-template-rows:auto auto;gap:1px 8px;padding:10px 8px}
+  .reveal-boards li>div{grid-row:1/3;line-height:1.2}
+  .reveal-boards li>div:first-of-type{grid-column:1}
+  .reveal-boards li>div:last-of-type{grid-column:3}
+  .reveal-boards strong{font-size:17px}
+  .reveal-boards small,.reveal-board-number{font-size:13px}
+  .reveal-board-number{grid-area:1/2;align-self:end;text-align:center}
+  .reveal-boards .board-score{grid-area:2/2;align-self:start;font-size:14px}
+  .match-reveal>.planning-note{padding:10px}
 }
 @media(prefers-reduced-motion:reduce){*{animation:none!important;scroll-behavior:auto!important;transition:none!important}}
 @media(max-width:600px){
@@ -320,7 +325,7 @@ dialog.history-dialog{width:min(900px,calc(100% - 32px))}.run-detail>.text-butto
 .source-roster>div>strong>small:last-child{display:block;margin-top:4px}
 
 /* Match preparation keeps controls beside the forecast they change. */
-.preparation-summary{position:sticky;top:0;z-index:2;display:flex;align-items:center;gap:18px;padding:16px;background:var(--surface-card);border:1px solid var(--line);box-shadow:0 4px 12px #0000000a;margin:20px 0}.preparation-summary>div{flex:1;min-width:0}.preparation-summary strong{font:30px var(--serif);color:var(--emphasis)}.preparation-summary span,.preparation-summary small{display:block;font-size:12px;line-height:1.6}.preparation-summary small{color:var(--muted);font-size:10px}.preparation-summary .primary-button{width:auto;min-height:44px;margin:0}.preparation-reserve{padding:16px;border:1px solid var(--line)}.preparation-reserve select{width:100%;min-height:44px;padding:10px;background:var(--white);border:1px solid var(--line);color:var(--ink)}.preparation-reserve p,.lineup-advice p{font-size:12px;line-height:1.7;margin:10px 0}.lineup-advice{padding:16px;margin:16px 0;background:var(--surface-card);border-left:3px solid var(--emphasis)}.lineup-advice>.secondary-button{width:auto;margin:10px 0 0;min-height:44px}.match-forecast .board-order-row{margin-top:16px;padding:12px}.match-forecast .board-order-opponent{margin:0}.match-forecast .board-order-position{justify-content:center}
+.preparation-summary{display:flex;align-items:center;gap:18px;padding:16px;background:var(--surface-card);border:1px solid var(--line);box-shadow:0 4px 12px #0000000a;margin:20px 0}.preparation-summary>div{flex:1;min-width:0}.preparation-summary strong{font:30px var(--serif);color:var(--emphasis)}.preparation-summary span,.preparation-summary small{display:block;font-size:12px;line-height:1.6}.preparation-summary small{color:var(--muted);font-size:10px}.preparation-summary .primary-button{width:auto;min-height:44px;margin:0}.preparation-reserve{padding:16px;border:1px solid var(--line)}.preparation-reserve select{width:100%;min-height:44px;padding:10px;background:var(--white);border:1px solid var(--line);color:var(--ink)}.preparation-reserve p,.lineup-advice p{font-size:12px;line-height:1.7;margin:10px 0}.lineup-advice{padding:16px;margin:16px 0;background:var(--surface-card);border-left:3px solid var(--emphasis)}.lineup-advice>.secondary-button{width:auto;margin:10px 0 0;min-height:44px}.match-forecast .board-order-row{margin-top:16px;padding:12px}.match-forecast .board-order-opponent{margin:0}
 @media(max-width:650px){.preparation-summary{gap:10px;padding:12px}.preparation-summary strong{font-size:24px}.preparation-summary .primary-button{font-size:11px;padding:12px;max-width:125px}.preparation-summary small{font-size:10px}.match-forecast .board-order-row{padding:10px}}
 
 .tournament-story{padding:26px;margin:24px 0;border:1px solid var(--line);background:var(--white)}.tournament-story h2{font:36px var(--serif);margin:10px 0 20px}.tournament-story h3{font:22px var(--serif);margin:24px 0 12px}.story-highlights{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:16px}.story-highlights article{padding:16px;background:var(--surface-card);border-top:2px solid var(--gold);min-width:0}.story-highlights article>span{font-size:9px;letter-spacing:1px;color:var(--muted)}.story-highlights strong{display:block;font:24px/1.3 var(--serif);margin:10px 0;overflow-wrap:anywhere}.story-highlights p{font-size:12px;line-height:1.6;color:var(--muted)}.rank-trail{list-style:none;padding:0;display:grid;grid-template-columns:repeat(11,minmax(0,1fr));gap:6px}.rank-trail button{display:flex;flex-direction:column;gap:7px;align-items:center;width:100%;padding:12px 3px;border:1px solid var(--line);background:var(--surface-card);min-height:44px}.rank-trail button:hover{background:var(--surface-hover)}.rank-trail span,.rank-trail small{font-size:10px;color:var(--muted)}.rank-trail strong{font-size:20px;color:var(--emphasis)}.report-table-wrap{max-width:100%;overflow:auto}.player-scoreboard,.edition-table{width:100%;border-collapse:collapse;font-size:12px;text-align:left}.player-scoreboard caption,.edition-table caption{text-align:left;font:22px var(--serif);padding:20px 0 12px}.player-scoreboard th,.player-scoreboard td,.edition-table th,.edition-table td{padding:12px;border-bottom:1px solid var(--line)}.player-scoreboard thead,.edition-table thead{font-size:10px;text-transform:uppercase;color:var(--muted)}.player-scoreboard td{white-space:nowrap}.run-detail .tournament-story{padding:16px}
@@ -514,14 +519,8 @@ footer{font-size:13px;border-top:2px solid var(--ink)}footer>button,footer>span{
   .game-toolbar .text-button{font-size:14px}
 }
 /* Match sheets: plain calculations and visible written outcome labels. */
-.tournament-hero{background:transparent;color:var(--ink);border-bottom:1px solid var(--line);padding:28px 0 22px}
-.tournament-hero::after{display:none}.tournament-hero .eyebrow{color:var(--muted);font-size:12px}
-.tournament-hero h1{font:600 50px/1.12 var(--sans);letter-spacing:-1px;margin:12px 0}
-.tournament-hero-bottom{border:0;padding-top:4px}.tournament-hero-bottom p{font-size:17px;color:var(--muted)}.live-tag{font-size:12px;color:var(--muted)}
-.tournament-stats{box-shadow:none;background:transparent;border:1px solid var(--line);border-top:2px solid var(--ink);padding:14px 0}
-.tournament-stats>div>span,.tournament-stats>div>small{font-size:12px;letter-spacing:.5px}
-.tournament-stats strong{letter-spacing:-.5px;font-size:36px}.tournament-stats strong small{font-size:14px}
-.next-round{background:transparent;border:1px solid var(--line);border-top:2px solid var(--ink)}.next-round-label{font-size:12px}.round-intro p,.round-intro>strong{font-size:27px}
+
+.next-round-label{font-size:12px}.round-intro p,.round-intro>strong{font-size:27px}
 .match-panel,.mini-leaderboard{background:transparent;border-color:var(--line)}.live-squad{background:var(--surface-inset)}
 .view-tabs button{font-size:16px}.match-tools .text-button{font-size:13px}
 .round-tabs{background:transparent}.round-tabs button{font-size:14px}.round-tabs button>span{font-size:12px}
@@ -563,7 +562,7 @@ dialog .match-score>div>strong{font-size:24px}
 .lineup-advice{background:var(--warm-surface);border:1px solid var(--warm-line);color:var(--ink);padding:20px}
 .lineup-advice h3{font:600 24px var(--sans);margin-bottom:12px}.lineup-advice p,.preparation-reserve p{font-size:16px}
 .preparation-summary{border-block:2px solid var(--ink)}.preparation-summary span{font-size:16px}.preparation-summary small{font-size:13px}
-.board-order-row select,.preparation-reserve select{font-size:16px}.board-order-position{font-size:14px}.forecast-board-heading>span{font-size:14px}
+.board-order-row select,.preparation-reserve select{font-size:16px}.forecast-board-heading>span{font-size:14px}
 .preview-reserves>div>span{font-size:12px}.preview-reserves strong{font-size:22px}.fatigue-status{font-size:13px}
 @media(max-width:1100px){
   html{padding:16px}body{min-height:calc(100vh - 32px);border-left-width:15px}:root{--page-gutter:28px}
@@ -572,18 +571,17 @@ dialog .match-score>div>strong{font-size:24px}
 }
 @media(max-width:850px){
   .tournament-layout{grid-template-columns:1fr}
-  .live-player-list{grid-template-columns:1fr}.tournament-hero h1{font-size:44px}
+  .live-player-list{grid-template-columns:1fr}
   .next-round{display:block}.round-actions{margin-top:16px;justify-content:flex-start}
 }
 @media(max-width:600px){
   html{padding:0}body{min-height:100vh;border-left-width:7px;max-width:100%}body::before{left:8px}:root{--page-gutter:clamp(14px,calc(10vw - 18px),18px)}
 
-  .tournament-hero h1{font-size:39px;letter-spacing:-.5px}
 .rating-notice,.rating-notice>.text-button{font-size:13px}
 .section-number{font-size:11px}
 .reset-row,.reset-row .text-button{font-size:12px}
-  footer{font-size:12px}footer>button,footer>span{font-size:12px}.tournament-hero .eyebrow,.live-tag{font-size:11px}.tournament-hero-bottom p{font-size:16px}
-  .tournament-stats>div{padding-inline:14px}.tournament-stats>div>span,.tournament-stats>div>small{font-size:11px}.tournament-stats strong{font-size:33px}
+  footer{font-size:12px}footer>button,footer>span{font-size:12px}
+
   .next-round{padding:14px}.round-actions .primary-button,.round-actions .secondary-button{font-size:15px}.round-actions .text-button{font-size:13px}
   .match-panel-toolbar{padding-inline:12px}.view-tabs{gap:16px}.view-tabs button{font-size:15px}.match-tools{gap:12px;flex-wrap:wrap}.match-tools .text-button{font-size:12px}
   .round-tabs{padding-inline:8px;gap:3px}.round-tabs button{font-size:12px}.round-tabs button>span{font-size:11px}
@@ -593,7 +591,6 @@ dialog .match-score>div>strong{font-size:24px}
   .board-result>div{grid-column:1/-1}.board-result>div>strong{font-size:24px}.board-score{grid-column:2;grid-row:1;font-size:17px;padding:5px 10px}
   .board-result small,.board-result .trait-badge,.board-result .style-chip,.board-result .form-chip,.board-result .profile-levels{font-size:13px}.board-breakdown summary{font-size:15px;min-height:44px}.effective-rating b{font-size:21px}.board-condition{grid-column:1/-1}
   .live-player>strong{font-size:22px}.live-player small,.live-player .trait-badge,.live-player .style-chip,.live-player .form-chip,.live-player .profile-levels{font-size:13px}
-  .crosstable{font-size:13px}.crosstable caption{font-size:12px;padding:12px 8px}.crosstable th,.crosstable td{padding:8px 3px}.crosstable th:first-child{width:22px}.crosstable .team-column{width:30%}.crosstable .optional{display:none}.crosstable .table-flag{display:none}.crosstable thead{font-size:11px;letter-spacing:0}.crosstable .round-cell sup{font-size:10px}.crosstable .round-cell b{font-size:16px}
   dialog{padding:30px 18px;width:calc(100% - 20px)}dialog h2{font-size:32px}dialog p,dialog .dialog-lead{font-size:16px}dialog .section-number{font-size:11px}
   .forecast-pair{grid-template-columns:1fr;gap:22px}.forecast-player>strong{font-size:27px}.forecast-ratings>span{font-size:28px}.forecast-ratings>span>small{font-size:12px}.match-forecast article{padding:14px}
   .forecast-player .trait-badge,.forecast-player .style-chip,.forecast-player .form-chip,.forecast-player .profile-levels{font-size:13px}.forecast-odds>p{font-size:13px}.forecast-odds b{font-size:16px}
@@ -602,12 +599,122 @@ dialog .match-score>div>strong{font-size:24px}
   .explorer-results>button>span:first-of-type{font-size:14px}.source-roster strong small{font-size:12px!important}
 }
 
-/* Keep every focus target in view in the match sheet. */
-.preparation-summary{position:static}
+/* Keep choice, recovery, and the projection visible together above the boards. */
+dialog.planning-dialog{padding:24px 28px}
+.planning-dialog h2{margin:4px 0;font-size:32px}
+.planning-dialog .dialog-close{top:-14px;right:-14px}
+.preview-matchup{margin-top:10px;padding:8px 0 12px}
+.preview-matchup>div>span{font-size:12px}
+.preview-matchup strong{margin-top:2px;font-weight:500}
+.preparation-summary{position:static;margin:0 0 14px;padding:12px;gap:12px}
+.preparation-summary strong{font-weight:600}
+.preparation-summary span{display:inline;margin-left:10px}
 .preparation-summary>.secondary-button{width:auto;min-height:44px;margin:0}
-@media(max-width:650px){.preparation-summary{flex-wrap:wrap}.preparation-summary>div{flex-basis:100%}.preparation-summary>.primary-button,.preparation-summary>.secondary-button{flex:1;max-width:none;font-size:15px}}
-.tournament-hero h1{overflow-wrap:anywhere}
+.reserve-selection{min-width:0}
+.preparation-lineup{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);align-items:start;gap:14px}
+.preparation-lineup:has(.reserve-options[open]){grid-template-columns:minmax(0,1fr)}
+.preparation-reserve,.lineup-advice{padding:14px;margin:0;overflow-wrap:anywhere}
+.preparation-reserve .input-label{margin:0 0 6px}
+.preparation-reserve p,.lineup-advice p{margin:8px 0;line-height:1.45}
+.lineup-advice h3{margin-bottom:6px;font-size:21px}
+.lineup-advice .secondary-button{margin-top:6px}
+.reserve-options:not([open]){padding-block:0}
+.planning-dialog .piece-colour{font-size:14px;font-weight:600}
+.board-order-row select,.preparation-reserve select,.board-move-controls button,.lineup-advice .secondary-button,.preparation-summary .secondary-button{border-color:var(--muted)}
+.planning-dialog .board-order-row{margin-top:10px;gap:8px;padding:8px}
+.planning-dialog .planning-note{margin:12px 0}
+@media(max-width:750px){
+  dialog.planning-dialog{width:calc(100% - 20px);padding:18px 14px}
+  .planning-dialog .dialog-close{top:-12px;right:-8px}
+  .preparation-lineup{grid-template-columns:minmax(0,1fr);gap:10px}
+  .preparation-summary{flex-wrap:wrap;padding:10px;gap:8px;margin-bottom:10px}
+  .preparation-summary>div{flex-basis:100%}
+  .preparation-summary>.primary-button,.preparation-summary>.secondary-button{flex:1;max-width:none;font-size:15px;padding:8px 4px}
+  .preview-matchup{gap:5px;grid-template-columns:minmax(0,1fr) 22px minmax(0,1fr)}
+  .preview-matchup strong{font-size:21px}
+  .preparation-reserve,.lineup-advice{padding:10px}
+  .preparation-reserve p,.lineup-advice p{font-size:15px}
+}
 
+/* Team, event and running record stay above the next decision. */
+.tournament-hero{display:flex;align-items:baseline;flex-wrap:wrap;gap:4px 18px;padding-block:18px 14px}
+.tournament-hero h1{font:600 42px/1.12 var(--sans);letter-spacing:-.02em;overflow-wrap:anywhere}
+.tournament-progress{margin-left:auto;color:var(--muted)}
+.tournament-stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:10px 0;border-block:1px solid var(--line)}
+.tournament-stats>div{padding:0 20px;border-left:1px solid var(--line)}
+.tournament-stats>div:first-child{border:0}
+.tournament-stats>div>span,.tournament-stats>div>small{display:block;color:var(--muted);font-size:13px;letter-spacing:.03em}
+.tournament-stats strong{display:block;font-size:34px;line-height:1.25;color:var(--emphasis)}
+.tournament-stats strong i{font-weight:400;font-style:normal;padding:0 3px}
+.tournament-stats strong small{font-size:17px;font-weight:400;color:var(--muted)}
+.tournament-layout+.rating-notice{margin:18px 0 0}
+.next-round{padding:12px 0;background:none;border:0;border-bottom:2px solid var(--ink);margin-bottom:16px}
+.next-round-label{font-size:14px;font-weight:600;color:var(--muted)}
+.round-intro>strong{font-size:28px;line-height:1.2;margin-top:0}
+.round-actions .text-button{font-size:15px;justify-content:center}
+.round-actions .secondary-button,.reveal-controls .secondary-button{border-color:var(--muted)}
+.round-tabs button.active>span{color:var(--on-forest)}
+.view-tabs button{padding-block:11px}
+.live-player .player-name,.board-result .player-name,.story-highlights .player-name{padding:0}
+.live-player .player-profile{gap:3px;margin-top:4px}
+.live-player .trait-badge{margin-top:4px}
+.tournament-story{margin:14px 0;padding:18px}
+.tournament-story h2{margin:0 0 12px;font:600 28px/1.2 var(--sans)}
+.story-highlights article>span,.rank-trail span,.rank-trail small{font-size:13px;letter-spacing:0}
+.story-highlights p{font-size:15px}
+.tournament-story h3{margin-top:16px}
+@media(max-width:1050px){
+  .next-round{gap:12px}
+  .round-actions{display:flex;gap:6px 14px}
+  .round-actions .secondary-button,.round-actions .primary-button{min-width:0}
+  .tournament-stats>div{padding-inline:12px}
+}
+@media(max-width:850px){
+  .next-round{padding:10px 0}
+  .round-actions{margin-top:8px}
+  .tournament-hero{font-size:15px}
+  .tournament-hero h1{font-size:34px}
+}
+@media(max-width:650px){
+  .tournament-hero{padding-block:12px;gap:2px 12px}
+  .tournament-hero h1{font-size:30px;width:100%}
+  .tournament-stats{grid-template-columns:1fr 1fr;row-gap:8px}
+  .tournament-stats>div:nth-child(3){border:0}
+  .tournament-stats>div>span,.tournament-stats>div>small{font-size:12px}
+  .tournament-stats strong{font-size:27px}
+  .round-actions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+  .round-actions .primary-button,.round-actions .secondary-button{width:100%;padding:8px 5px;min-height:46px}
+  .round-actions .text-button{min-height:42px;font-size:15px}
+  .round-actions .simulate-all,.round-actions [data-action="career"]{grid-column:1/-1}
+  .round-tabs{padding:10px 5px}
+  .round-tabs button{position:relative;padding:0;min-height:44px}
+  .round-tabs button:focus-visible{outline-offset:-2px}
+  .story-highlights{gap:8px}
+  .story-highlights article{padding:10px}
+  .story-highlights strong{margin:4px 0;font-size:21px}
+  .rank-trail{grid-template-columns:repeat(auto-fit,minmax(48px,1fr));gap:5px}
+  .rank-trail button{gap:2px;padding:6px 2px}
+  .match-tools{width:100%;justify-content:space-between;gap:4px}
+  .match-tools .text-button{font-size:13px}
+  .match-score .team-emblem{font-size:20px}
+  .match-score>div>strong{font-size:19px}
+  .match-score>strong{letter-spacing:0;padding-inline:2px;font-size:27px}
+  .crosstable .optional{width:40px}
+  .crosstable th,.crosstable td{padding:6px 2px}
+  .crosstable .team-column{width:29%}
+  .crosstable .round-cell b{font-size:15px}
+  .crosstable .round-cell sup{font-size:11px}
+  .crosstable .table-flag{display:none}
+  .crosstable thead{font-size:12px;letter-spacing:0}
+  .crosstable th:first-child{width:22px}
+  .crosstable{font-size:13px}
+  .crosstable caption{font-size:13px;padding:10px 8px}
+  .crosstable .team-roster-link{max-width:100%;overflow-wrap:anywhere}
+  .tournament-layout .crosstable .team-roster-link{min-height:32px}
+}
+@media(max-width:379px){
+  .round-tabs{grid-template-columns:repeat(6,minmax(0,1fr))}
+}
 /* Draft notes and reserve comparisons use the scorebook's existing rules. */
 .draft-fit{display:block;border-left:2px solid var(--line);padding-left:10px;margin:12px 0;font-size:13px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
 .draft-fit>span{display:block}
