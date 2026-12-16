@@ -1,6 +1,7 @@
 // Browser dialogs, notifications and the main render boundary.
 // Re-export shared markup for callers of the established UI module.
 export * from './app-markup.js';
+import { copy } from './content.js';
 import { ui } from './app-state.js';
 import { count } from './app-markup.js';
 import { initialState } from './engine.js';
@@ -26,6 +27,7 @@ export function render() {
   name.disabled = ui.state.phase !== 'draft';
   const named = count() || ui.state.teamName !== initialState().teamName;
   name.textContent = named ? ui.state.teamName : 'Name your team';
+  name.setAttribute('aria-label', name.textContent + (name.disabled ? '' : copy.draft.rename));
   name.classList.toggle('empty-name', !named);
   save();
   if (focusAction) {

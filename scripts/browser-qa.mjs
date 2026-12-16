@@ -13,13 +13,128 @@ const waitForSavedSquad=async(targetPage,expected)=>{
 const artifacts=process.env.QA_ARTIFACTS||'/tmp/eleven-zero-zero-qa/screenshots';
 await mkdir(artifacts,{recursive:true});
 const url=process.env.QA_URL||'http://localhost:4173';
+// Ask Chromium which faces actually painted the catalogue and the scorebook.
+// document.fonts.check alone also succeeds for missing glyphs using system fonts.
+async function checkScorebookFonts(page){
+  const session=await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const flagCount=await page.evaluate(async()=>{
+    const response=await fetch(document.querySelector('meta[name="catalogue-url"]').content);
+    const data=JSON.stringify(await response.json());
+    const flags=[...new Set(data.match(/[🇦-🇿]{2}/gu))];
+    const labels='11–0–0 · ±½ ВМавеикнорс←↑→↓↗↺⇅⊞▤◇◎●◷♔♕♖♗♘♙♜♞✎✓✦✧⚑';
+    const probe=document.createElement('div');
+    probe.id='font-probe';
+    probe.style.overflowWrap='anywhere';
+    for(const sample of [Array.from(new Set(data.replace(/[🇦-🇿]/gu,'')+labels)).join(''),flags.join('')]){
+      const row=document.createElement('p');
+      row.textContent=sample;
+      probe.append(row);
+    }
+    document.body.append(probe);
+    await document.fonts.load('17px '+getComputedStyle(probe).fontFamily,probe.textContent);
+    await document.fonts.ready;
+    return flags.length;
+  });
+  const {root}=await session.send('DOM.getDocument');
+  const {nodeIds}=await session.send('DOM.querySelectorAll',{nodeId:root.nodeId,selector:'#font-probe p'});
+  assert.equal(nodeIds.length,2);
+  for(const [i,nodeId] of nodeIds.entries()){
+    const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});
+    assert.ok(fonts.length && fonts.every(f=>f.isCustomFont),JSON.stringify(fonts));
+    if(i===1)assert.equal(fonts.reduce((n,f)=>n+f.glyphCount,0),flagCount,'Each flag renders as one glyph');
+  }
+  await page.locator('#font-probe').evaluate(el=>el.remove());
+  await session.detach();
+}
+// Check real tab stops and rendered text on both paper palettes. All sampled
+// text is normal size, so use the WCAG AA threshold of 4.5:1 throughout.
+async function checkDraftAccess(browser, url) {
+  const page = await browser.newPage({reducedMotion:'reduce'});
+  await page.goto(url);
+  await page.locator('[data-action="spin"]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const tabTo = async selector => {
+    await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(s=>document.activeElement.matches(s),selector), `Tab should reach ${selector}`);
+  };
+  const checkPalette = async selectors => {
+    for (const theme of ['light','dark']) {
+      await page.emulateMedia({colorScheme:theme});
+      await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+      const checks = await page.evaluate(selectors => {
+        const luminance = rgb => rgb.match(/\d+/g).slice(0,3).reduce((total,channel,i)=>{
+          const v = Number(channel)/255;
+          return total + [0.2126,0.7152,0.0722][i]*(v<=0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
+        },0);
+        return selectors.map(selector=>{
+          const el=document.querySelector(selector);
+          let paper=el;
+          while (getComputedStyle(paper).backgroundColor==='rgba(0, 0, 0, 0)') paper=paper.parentElement;
+          const ink=luminance(getComputedStyle(el).color), bg=luminance(getComputedStyle(paper).backgroundColor);
+          return [selector,(Math.max(ink,bg)+0.05)/(Math.min(ink,bg)+0.05)];
+        });
+      }, selectors);
+      for (const [selector,contrast] of checks) assert.ok(contrast>=4.5,`${theme} ${selector} contrast ${contrast}`);
+    }
+  };
+  for (const width of [320,390,1440]) {
+    await page.setViewportSize({width,height:width===1440 ? 960 : 740});
+    const draw=await page.locator('[data-action="spin"]').boundingBox();
+    assert.ok(draw.y>=0 && draw.y+draw.height<=page.viewportSize().height, `Draw fits on first screen at ${width}`);
+    assert.equal(await page.locator('.format-notes').evaluate(el=>el.open),false);
+    await checkPalette(['.nav-item','.draft-pick','.format-notes summary','.mode-switch [aria-pressed=true] span','[data-action="spin"]','.slot-label']);
+  }
+  await page.locator('.skip-link').focus();
+  await page.keyboard.press('Enter');
+  await tabTo('#tournament-format');
+  await tabTo('#tournament-difficulty');
+  await tabTo('.format-notes summary');
+  await page.keyboard.press('Enter');
+  assert.ok(await page.locator('.format-notes a').isVisible());
+  await page.keyboard.press('Space');
+  await tabTo('[data-mode="classic"]');
+  await tabTo('[data-mode="expert"]');
+  await tabTo('[data-action="spin"]');
+  await page.keyboard.press('Enter');
+  await page.locator('.candidate').first().waitFor();
+  assert.ok(await page.locator('.hero h1').evaluate(h=>h===document.activeElement));
+  await page.locator('[data-action="snapshot-source"]').focus();
+  await tabTo('.candidate .player-name');
+  await tabTo('.candidate-notes summary');
+  await page.keyboard.press('Enter');
+  assert.ok(await page.locator('.candidate .draft-fit').first().isVisible());
+  await page.keyboard.press('Enter');
+  await tabTo('.candidate .entry-action');
+  for (const width of [1440,850,600,390,320]) {
+    await page.setViewportSize({width,height:960});
+    await checkPalette(['.candidate .source-rating','.candidate .form-chip','.candidate .trait-badge','.candidate-notes summary','.candidate .entry-action']);
+    const cards = await page.locator('.candidate').evaluateAll(nodes=>nodes.map(node=>{
+      const {x,y}=node.getBoundingClientRect();
+      return {x,y,fits:[node,...node.querySelectorAll('.player-profile,.player-name,.entry-action')].every(el=>el.scrollWidth<=el.clientWidth+1)};
+    }));
+    assert.equal(cards.length,5);
+    assert.ok(cards.every(c=>c.fits),`Draft rows fit at ${width}px`);
+    if(width<=390)assert.ok(cards[0].y===cards[1].y && cards[0].x<cards[1].x && cards[4].y>cards[3].y);
+  }
+  await page.keyboard.press('Enter');
+  await page.locator('.squad-slot.filled').waitFor();
+  assert.ok(await page.locator('[data-action="spin"]').evaluate(el=>el===document.activeElement));
+  await tabTo('[data-action="quick"]');
+  await tabTo('[data-action="quick-sim"]');
+  await tabTo('[data-action="slot"]');
+  await page.close();
+}
 const errors=[];
 try {
+  await checkDraftAccess(browser, url);
   const context=await browser.newContext({viewport:{width:1440,height:1100},colorScheme:'light',permissions:['clipboard-read','clipboard-write']});
   const page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(url);await page.evaluate(()=>document.fonts.ready);
   await page.getByRole('button',{name:'Complete my team'}).waitFor();
+  await checkScorebookFonts(page);
   const themeToggle=page.getByRole('button',{name:'Dark mode',exact:true});
   const savedBeforeTheme=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   assert.equal(await themeToggle.getAttribute('aria-pressed'),'false');
@@ -39,7 +154,6 @@ try {
   for(const width of [320,375,600,768,1050]){
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`Theme toggle fits at ${width}px`);
-    // Every header action must fit the viewport, including Career after catalogue loading.
     for(const button of await page.locator('.header-inner nav button').all()){
       const bounds=await button.boundingBox();
       assert.ok(bounds.x>=0&&bounds.x+bounds.width<=width,`${await button.getAttribute('aria-label')||await button.textContent()} fits at ${width}px`);
@@ -264,6 +378,9 @@ try {
     return boardPlacementOptions(t)[0].map(option=>{const n=Number(option.change.toFixed(2));return `${n>0?'+':''}${n}`;});
   });
   assert.deepEqual(await placement.locator('.placement-estimate').allTextContents(),expectedChanges);
+  assert.equal(await placement.locator('.swap-scores').count(), 3);
+  for (const line of await placement.locator('.swap-scores').allTextContents())
+    assert.match(line, /^Board 1 [+-]?[\d.]+ · Board [234] [+-]?[\d.]+$/);
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:844});
     assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`swap comparison at ${width}px`);
@@ -360,8 +477,18 @@ try {
   await page.getByRole('button',{name:'Play round 3'}).waitFor();
   await page.getByRole('group',{name:'Select round',exact:true}).getByRole('button',{name:/^01/}).click();
   assert.ok((await page.locator('.match-heading').textContent()).includes('ROUND 01'));
+  assert.equal(await page.locator('.round-tabs [aria-pressed=true]').getAttribute('data-round'),'1');
+  await page.locator('.mini-leaderboard [data-view="standings"]').focus();
+  await page.keyboard.press('Enter');
+  assert.ok(await page.locator('.view-tabs [data-view="standings"][aria-pressed=true]').evaluate(el=>el===document.activeElement));
+  await page.getByRole('button',{name:'Match reports',exact:true}).click();
   await page.getByRole('button',{name:'Full standings',exact:true}).click();
   assert.equal(await page.locator('.crosstable tbody tr').count(),50);
+  for (const width of [320,390,1440]) {
+    await page.setViewportSize({width,height:1000});
+    assert.ok(await page.locator('.crosstable th.optional').isVisible(),`SB is visible at ${width}px`);
+    assert.ok(await page.locator('.crosstable').evaluate(t=>t.scrollWidth<=t.clientWidth+1));
+  }
   await page.getByRole('button',{name:'Match reports',exact:true}).click();
   await page.screenshot({path:`${artifacts}/desktop-tournament.png`,fullPage:true});
   await page.reload();
@@ -371,6 +498,7 @@ try {
   await page.getByRole('button',{name:'Auto-rotate & finish'}).click();
   await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results'&&JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')||'{}')?.runs?.length===1);
+  assert.ok(await page.locator('.tournament-hero h1').evaluate(el=>el===document.activeElement));
   assert.equal(await page.locator('.round-tabs button:not([disabled])').count(),11);
   const completedSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   const firstRecord=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs[0]);
@@ -421,6 +549,11 @@ try {
     for(const view of ['matches','standings','squad']){
       await page.locator(`[data-action="run-view"][data-view="${view}"]`).click();
       assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`saved ${view} at ${width}px`);
+      if(view==='matches'){
+        const rounds=page.locator('#dialog .round-tabs button');
+        assert.equal(await rounds.count(),11);
+        assert.ok(await rounds.evaluateAll(buttons=>buttons.every(button=>button.getBoundingClientRect().width>=24)));
+      }
       assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth));
     }
   }
@@ -455,6 +588,7 @@ try {
   const expertPlanningSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   assert.equal(await page.locator('.placement-options').count(),4);
   assert.equal(await page.locator('.placement-estimate').count(),0);
+  assert.equal(await page.locator('.swap-scores').count(),0);
   const expertPlacement=page.locator('.placement-options').first();
   await expertPlacement.locator('summary').focus();await page.keyboard.press('Enter');
   assert.equal(await expertPlacement.evaluate(el=>el.open),true);
@@ -618,6 +752,7 @@ try {
   await corruptPage.goto(url);await corruptPage.getByRole('button',{name:'Complete my team'}).waitFor();
   assert.equal(await corruptPage.evaluate(()=>localStorage.getItem('11-0-0:best-runs:v2:backup')),'{broken-history');
   await corruptPage.locator('[data-action="quick-sim"]').click();await corruptPage.getByRole('button',{name:'Copy result'}).waitFor();
+  await corruptPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')||'{}')?.runs?.length===1);
   assert.equal(await corruptPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:best-runs:v2')).runs.length),1);
   await corruptContext.close();
   const quotaContext=await browser.newContext();
@@ -627,7 +762,10 @@ try {
   });
   const quotaPage=await quotaContext.newPage();quotaPage.on('pageerror',error=>errors.push(error.message));
   await quotaPage.goto(url);await quotaPage.locator('[data-action="quick-sim"]').click();await quotaPage.getByRole('button',{name:'Copy result'}).waitFor();
+  // The result renders before the independent Best runs and active-save locks settle.
+  await quotaPage.locator('#toast.visible').filter({hasText:'browser storage could not save it'}).waitFor();
   assert.ok((await quotaPage.locator('#toast').textContent()).includes('browser storage could not save it'));
+  await quotaPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')||'{}')?.phase==='results');
   assert.equal(await quotaPage.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).phase),'results');
   await quotaPage.getByRole('button',{name:'Best runs',exact:true}).click();assert.equal(await quotaPage.locator('.run-card').count(),1);
   await quotaContext.close();

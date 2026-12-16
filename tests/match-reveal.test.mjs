@@ -237,13 +237,17 @@ test('updates show scores and commentary and move focus from a completed control
   const root = {querySelector: node, contains: element => [...nodes.values()].includes(element)};
   globalThis.document = {querySelector: () => root, activeElement: node('[data-action="reveal-skip"]')};
   try {
-    ui.reveal = playReveal(createMatchReveal(match([1, 0, 0.5, 1])), {automatic: false});
+    const after = [{id: 'YOU', mp: 2, w: 1}, {id: 'B', mp: 0, w: 0}];
+    ui.reveal = playReveal(createMatchReveal(match([1, 0, 0.5, 1]), {after}), {automatic: false});
     const live = node('#reveal-commentary');
     updateMatchReveal();
     assert.equal(node('#reveal-score').textContent, '0 – 0');
+    assert.equal(live.querySelector('.reveal-standing').textContent, '');
     ui.reveal.skip(); updateMatchReveal();
-    assert.match(live.textContent, /Two match points/);
-    assert.match(live.textContent, /2½ to 1½/);
+    assert.match(live.querySelector('.reveal-message').textContent, /Two match points/);
+    assert.doesNotMatch(live.querySelector('.reveal-message').textContent, /standings/);
+    assert.match(live.querySelector('.reveal-standing').textContent, /#1 in the standings with 2 match points/);
+    assert.match(live.querySelector('.sr-only').textContent, /2½ to 1½/);
     assert.equal(node('[data-action="reveal-next"]').disabled, true);
     assert.equal(node('[data-action="reveal-report"]').disabled, false);
     assert.equal(globalThis.document.activeElement, node('[data-action="reveal-report"]'));

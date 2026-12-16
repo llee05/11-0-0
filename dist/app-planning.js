@@ -43,10 +43,10 @@ function placementComparison(options, context) {
     <table><thead><tr><th scope="col">${notes.player}</th>${expert ? '' : `<th scope="col">${notes.teamChange}</th>`}</tr></thead>
     <tbody>${options.map(option => {
       const status = matchupStatus(option.player, option.opponent, context);
-      return `<tr><th scope="row">${esc(playerById(option.id).name)}<small>${notes.fromBoard(option.from + 1)}</small>
+      return `<tr><th scope="row">${esc(playerById(option.id).name)}<small class="from-board">${notes.fromBoard(option.from + 1)}</small>
       <small>${notes.condition[status.condition]}</small><small>${expert ? esc(status.opponentEffect > 0 ? notes.opponentFavour : status.opponentEffect < 0 ? notes.opponentHinder : notes.opponentNeutral) :
         esc(notes.placementEffect(signed(option.player.styleBonus), signed(option.player.traitBonus)))}</small>
-      ${expert ? '' : `<small>${notes.swapScores(option.slot + 1, signed(+option.here.toFixed(2)),
+      ${expert ? '' : `<small class="swap-scores">${notes.swapScores(option.slot + 1, signed(+option.here.toFixed(2)),
         option.from + 1, signed(+option.there.toFixed(2)))}</small>`}</th>
       ${expert ? '' : `<td class="placement-estimate">${signed(Number(option.change.toFixed(2)))}</td>`}</tr>`;
     }).join('')}</tbody></table></details>`;
@@ -57,15 +57,15 @@ function reserveComparison(tournament, own) {
   const more = tournament.round + 1 < ROUND_COUNT;
   const incoming = restTradeoff(own, reserve.id);
   return `<details class="reserve-options"><summary>${notes.alternatives}</summary><p>${notes.alternativesHelp}</p>
-    <p><strong>${esc(notes.incoming(reserve.name))}</strong></p>
+    <p class="reserve-incoming"><strong>${esc(notes.incoming(reserve.name))}</strong></p>
     ${more ? `<p>${esc(copy.planning.reserveCost(reserve.name, incoming.restPenalty, incoming.playPenalty))}</p>` : ''}
     <table><thead><tr>
-    <th scope="col">${notes.board}</th><th scope="col">${notes.rest}</th><th scope="col">${notes.score}</th><th scope="col">${notes.delta}</th>
+    <th scope="col">${notes.rest}</th><th scope="col">${notes.score}</th><th scope="col">${notes.delta}</th>
     </tr></thead><tbody>${reserveOptions(tournament).map(option => {
       const cost = restTradeoff(own, option.rest);
-      return `<tr><td>${option.slot + 1}</td>
-      <th scope="row">${esc(playerById(option.rest).name)}<small>${notes.restLoad(own.loads[option.rest], cost.restLoad)}</small>
-      ${more ? `<small>${copy.planning.nextCost(cost.restPenalty, cost.playPenalty)}</small>` : ''}
+      return `<tr><th scope="row"><span class="rest-board">${notes.board} ${option.slot + 1}</span>
+      ${esc(playerById(option.rest).name)}<small>${notes.restLoad(own.loads[option.rest], cost.restLoad)}</small>
+      ${more ? `<small class="next-cost">${copy.planning.nextCost(cost.restPenalty, cost.playPenalty)}</small>` : ''}
       <small>${notes.reserveEffect(signed(option.player.styleBonus), signed(option.player.traitBonus))}</small></th>
       <td>${option.score.toFixed(2)}</td><td>${signed(Number(option.change.toFixed(2)))}</td></tr>`;
     }).join('')}</tbody></table>
@@ -80,7 +80,7 @@ function rotationAdvice(own, rest, horizon, currentMP, recommendedMP) {
   const recovery = horizon === 1 ? notes.lastRound :
     `${notes.recovery(own.loads[rest.id], restLoad, horizon)} ${notes.nextCost(restPenalty, playPenalty)}`;
   const cost = horizon > 1 && +proposed < +now ? ` ${notes.sacrifice}` : '';
-  return `<p>${esc(move)} ${recovery}</p><p>${outlook}${cost}</p>`;
+  return `<p class="rotation-move">${esc(move)}</p><p>${recovery}</p><p class="rotation-outlook">${outlook}${cost}</p>`;
 }
 function forecastPlayer(p, white, opponent, context) {
   return `<div class="forecast-player"><span class="piece-colour"><i class="color-dot ${
@@ -164,7 +164,7 @@ export function matchPreparation(focusBoard = null, message = '') {
       }</strong></div><span class="matchup-versus">vs</span><div><span>${
         esc(opponent.flag)
       } OPPOSITION</span><strong>${esc(opponent.name)}</strong></div></div>
-    ${horizon === 1 ? `<p class="planning-note"><strong>${esc(finalRoundStakes(finalRoundTarget(standings(t), opponent.id)))}</strong></p>` : ''}<div class="preparation-summary"><div aria-live="polite"><strong>${
+    ${horizon === 1 ? `<p class="planning-note round-stakes"><strong>${esc(finalRoundStakes(finalRoundTarget(standings(t), opponent.id)))}</strong></p>` : ''}<div class="preparation-summary"><div aria-live="polite"><strong>${
         expected.toFixed(2)
       } / 4</strong><span>projected board points</span><small>${
         signed(Number(difference.toFixed(2)))
@@ -172,6 +172,7 @@ export function matchPreparation(focusBoard = null, message = '') {
       `<button class="primary-button" data-action="plan-play">Play round ${
         t.round + 1
       } →</button><button class="secondary-button" data-action="plan-reveal">${copy.reveal.choice}</button></div>
+    <div class="preparation-lineup"><div class="reserve-selection">
     <div class="preparation-reserve">` +
       `<label class="input-label" for="rest-player">REST THIS ROUND</label><select id="rest-player">${
         own.players
@@ -183,12 +184,12 @@ export function matchPreparation(focusBoard = null, message = '') {
           )
           .join('')
       }</select><p>The incoming reserve takes the vacated board. A round of rest removes 30 load and moves ` +
-      `form toward neutral.</p></div>${reserveComparison(t, own)}
+      `form toward neutral.</p></div>${reserveComparison(t, own)}</div>
     <aside class="lineup-advice"><h3>${copy.planning.advice}</h3>` +
       `<strong>Rest: ${playerName(rest)}</strong>${rotationAdvice(own, rest, horizon, currentMP, recommendedMP)}
       <button class="secondary-button" data-action="recommend-lineup">Use recommended lineup ${
         icons.spin
-      }</button></aside>
+      }</button></aside></div>
     <p id="board-order-help" class="planning-note">Swap starters using a board ` +
       `selector or move buttons. Changes save immediately. Opponents, colours, conditions and each player's ` +
       `daily performance stay fixed.</p>
@@ -201,13 +202,10 @@ export function matchPreparation(focusBoard = null, message = '') {
               white = us ? b.white : !b.white,
               id = t.squad[i];
             return (
-              `<article><div class="forecast-board-heading"><h3>Board ${i + 1}</h3><span>${
+              `<article><div class="forecast-board-heading"><h3><label for="board-order-${i}">Board ${i + 1}</label></h3><span>${
                 esc(contextLabel(b.context))
               }</span></div>
-        <div class="board-order-row"><div class="board-order-position">` +
-              `<label for="board-order-${i}">Board ${
-                i + 1
-              }</label></div><div class="board-order-player"><select id="board-order-${
+        <div class="board-order-row"><div class="board-order-player"><select id="board-order-${
                 i
               }" data-board-order="${i}" aria-describedby="board-order-help">${
                 own.players

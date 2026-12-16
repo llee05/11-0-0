@@ -80,7 +80,7 @@ test('full backup carries discarded Career completions and browser import preser
   const values=new Map([['11-0-0:save:v4',JSON.stringify(current)],[CAREER_KEY,JSON.stringify(oldCareer)],[HISTORY_KEY,JSON.stringify({version:1,runs:[]})]]);
   let failBackup=true;
   const storage={getItem:key=>values.get(key)??null,setItem(key,value){if(failBackup&&key===`${CAREER_KEY}:backup`)throw new Error('quota');values.set(key,value);}};
-  const elements=new Map();const element=()=>({innerHTML:'',textContent:'',disabled:false,hidden:false,classList:{add(){},remove(){},toggle(){}},close(){},focus(){}});
+  const elements=new Map();const element=()=>({innerHTML:'',textContent:'',disabled:false,hidden:false,classList:{add(){},remove(){},toggle(){}},setAttribute(name,value){this[name]=value;},close(){},focus(){}});
   const oldDocument=globalThis.document,oldStorage=globalThis.localStorage;
   globalThis.document={querySelector(selector){if(!elements.has(selector))elements.set(selector,element());return elements.get(selector);},querySelectorAll(){return [];}};
   globalThis.localStorage=storage;
@@ -93,6 +93,8 @@ test('full backup carries discarded Career completions and browser import preser
     assert.deepEqual(parseCareer(storage.getItem(CAREER_KEY)),oldCareer);
     failBackup=false;
     await previewBackup({size:raw.length,text:async()=>raw});await importBackup(true);
+    const teamButton=elements.get('#scorebook-team-name');
+    assert.ok(teamButton['aria-label'].startsWith(teamButton.textContent));
     assert.deepEqual(parseBackup(serializeBackup(ui.state,ui.bestRuns,'2026-12-13T00:00:00Z',ui.career)).career.records,[...oldCareer.records,...career.records]);
     assert.equal(ui.career.records.length,21);assert.equal(ui.bestRuns.length,1);
     assert.deepEqual(parseCareer(storage.getItem(`${CAREER_KEY}:backup`)),oldCareer);

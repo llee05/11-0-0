@@ -97,7 +97,7 @@ export function standingsTable(
           `<th scope="col">R${i + 1}</th>`,
       )
       .join('')
-  }<th scope="col">MP</th><th scope="col">BP</th>${
+  }<th scope="col" class="match-points">MP</th><th scope="col">BP</th>${
     full ? '<th scope="col" class="optional">SB</th>' : ''
   }</tr></thead><tbody>${
     selected
@@ -121,7 +121,7 @@ export function standingsTable(
                 }</sup><b>${label(points)}</b></td>`;
               })
               .join('')
-          }<td><b>${t.mp}</b></td><td>${label(t.bp)}</td>${
+          }<td class="match-points"><b>${t.mp}</b></td><td>${label(t.bp)}</td>${
             full
               ? `<td class="optional">${label(t.sb)}</td>`
               : ''
@@ -143,10 +143,13 @@ export function victoryMarkup(rows, lastMatch, archived = false) {
     const player = lastMatch.a === 'YOU' ? board.a : board.b;
     finish = notes.clincher(player.name, number, board.score === 0.5);
   }
-  const heading = title.perfect ? notes.perfectHonours : archived ? notes.honours : '';
-  return `${heading ? `<span class="next-round-label">${heading}</span>` : ''}
-    <strong>${title.perfect ? notes.perfect : notes.champion}</strong>
-    <div class="planning-note">${esc([finish, margin].filter(Boolean).join(' '))}</div>`;
+  const heading = title.perfect ? notes.perfectHonours : notes.honours;
+  return `<div class="title-result${title.perfect ? ' perfect-result' : ''}${archived ? ' archived-title' : ''}">
+    <span aria-hidden="true" class="title-mark">♔</span>
+    <div><span class="next-round-label">${heading}</span>
+      <strong>${title.perfect ? notes.perfect : notes.champion}</strong>
+      <div class="planning-note">${finish ? `<span>${esc(finish)}</span> ` : ''}${esc(margin)}</div>
+    </div></div>`;
 }
 
 export function storyPanel(run, archived = false) {
