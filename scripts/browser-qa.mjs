@@ -13,6 +13,41 @@ const waitForSavedSquad=async(targetPage,expected)=>{
 const artifacts=process.env.QA_ARTIFACTS||'/tmp/eleven-zero-zero-qa/screenshots';
 await mkdir(artifacts,{recursive:true});
 const url=process.env.QA_URL||'http://localhost:4173';
+// Ask Chromium which faces actually painted the catalogue and the scorebook.
+// document.fonts.check alone also succeeds for missing glyphs using system fonts.
+async function checkScorebookFonts(page){
+  const session=await page.context().newCDPSession(page);
+  await session.send('DOM.enable');
+  await session.send('CSS.enable');
+  const flagCount=await page.evaluate(async()=>{
+    const response=await fetch(document.querySelector('meta[name="catalogue-url"]').content);
+    const data=JSON.stringify(await response.json());
+    const flags=[...new Set(data.match(/[🇦-🇿]{2}/gu))];
+    const labels='11–0–0 · ±½ ВМавеикнорс←↑→↓↗↺⇅⊞▤◇◎●◷♔♕♖♗♘♙♜♞✎✓✦✧⚑';
+    const probe=document.createElement('div');
+    probe.id='font-probe';
+    probe.style.overflowWrap='anywhere';
+    for(const sample of [Array.from(new Set(data.replace(/[🇦-🇿]/gu,'')+labels)).join(''),flags.join('')]){
+      const row=document.createElement('p');
+      row.textContent=sample;
+      probe.append(row);
+    }
+    document.body.append(probe);
+    await document.fonts.load('17px '+getComputedStyle(probe).fontFamily,probe.textContent);
+    await document.fonts.ready;
+    return flags.length;
+  });
+  const {root}=await session.send('DOM.getDocument');
+  const {nodeIds}=await session.send('DOM.querySelectorAll',{nodeId:root.nodeId,selector:'#font-probe p'});
+  assert.equal(nodeIds.length,2);
+  for(const [i,nodeId] of nodeIds.entries()){
+    const {fonts}=await session.send('CSS.getPlatformFontsForNode',{nodeId});
+    assert.ok(fonts.length && fonts.every(f=>f.isCustomFont),JSON.stringify(fonts));
+    if(i===1)assert.equal(fonts.reduce((n,f)=>n+f.glyphCount,0),flagCount,'Each flag renders as one glyph');
+  }
+  await page.locator('#font-probe').evaluate(el=>el.remove());
+  await session.detach();
+}
 const errors=[];
 try {
   const context=await browser.newContext({viewport:{width:1440,height:1100},colorScheme:'light',permissions:['clipboard-read','clipboard-write']});
@@ -20,6 +55,7 @@ try {
   page.on('pageerror',error=>errors.push(error.message));
   await page.goto(url);await page.evaluate(()=>document.fonts.ready);
   await page.getByRole('button',{name:'Complete my team'}).waitFor();
+  await checkScorebookFonts(page);
   const themeToggle=page.getByRole('button',{name:'Dark mode',exact:true});
   const savedBeforeTheme=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   assert.equal(await themeToggle.getAttribute('aria-pressed'),'false');

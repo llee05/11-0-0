@@ -4,12 +4,16 @@
 @font-face{font-family:'Barlow Semi Condensed';font-style:normal;font-weight:700;font-display:swap;src:url('./fonts/BarlowSemiCondensed-Bold.ttf') format('truetype')}
 @font-face{font-family:Caveat;font-style:normal;font-weight:400 700;font-display:swap;src:url('./fonts/Caveat-VF.ttf') format('truetype')}
 
+/* The local fallbacks cover symbols, Cyrillic citations and catalogue flag pairs. */
+@font-face{font-family:'Scorebook Symbols';font-display:swap;src:url('./fonts/ScorebookSymbols.ttf') format('truetype')}
+@font-face{font-family:'Scorebook Flags';font-display:swap;src:url('./fonts/NotoFlags.ttf') format('truetype');unicode-range:U+1F1E6-1F1FF}
+
 /* Printed data on warm paper; handwriting is reserved for brief annotations. */
 :root{
   --ink:#263e53;--forest:#263e53;--forest-light:#345a78;--paper:#f7f0df;
   --white:#fcf8ee;--muted:#59584d;--line:#c7d3d4;--mint:#e4dbb8;
-  --accent:#eee7d6;--orange:#a14b35;--gold:#264b73;--sans:'Barlow Semi Condensed',Arial,sans-serif;
-  --display:var(--sans);--serif:var(--sans);--hand:Caveat,cursive;
+  --accent:#eee7d6;--orange:#a14b35;--gold:#264b73;--sans:'Barlow Semi Condensed','Scorebook Symbols','Scorebook Flags',Arial,sans-serif;
+  --display:var(--sans);--serif:var(--sans);--hand:Caveat,var(--sans);
   --page-width:1300px;--page-gutter:40px;color-scheme:light;
   --on-forest:#fcf8ee;--emphasis:#264b73;--focus:#a14b35;
   --surface-card:#f7f0df;--surface-inset:#eee7d6;--surface-hover:#e7e5d7;--art-surface:#eee7d6;
@@ -699,7 +703,6 @@ dialog .match-score>div>strong{font-size:24px}
   .mode-switch button span{display:block;margin:0}
   .game-toolbar{margin-top:14px;margin-bottom:18px}
 }
-.trait-icon{font-family:'Noto Sans Symbols 2','Segoe UI Symbol',sans-serif}
 @media(min-width:1101px){
   .candidate .player-profile{flex-wrap:nowrap}
   .candidate .profile-levels{flex-basis:auto}
