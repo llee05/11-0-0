@@ -1,0 +1,67 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {fileURLToPath} from 'node:url';
+import {openDatabase} from '../server/sqlite.mjs';
+import {readCatalogue} from '../server/catalog.mjs';
+import * as engine from '../dist/engine.js';
+import {candidateFit} from '../dist/squad-strategy.js';
+import {draftPolicy} from '../scripts/audit-drafts.mjs';
+
+const db = openDatabase(':memory:');
+engine.configureCatalogue(await readCatalogue(db));
+db.close();
+
+test('draft policies retain legal assignments and distinguish rating, outlook and added coverage', () => {
+  for (const seed of [469626703, 469708457]) {
+    const results = {};
+    for (const policy of ['rating', 'profile', 'coverage']) {
+      const {draft, picks} = draftPolicy(engine, candidateFit, policy, seed);
+      assert.ok(engine.validSave(draft));
+      let state = engine.initialState();
+      for (const [slot, pick] of picks.entries()) {
+        state = engine.drawOffer(state, engine.random(seed ^ Math.imul(slot + 1, 0x9E3779B1)));
+        const {offer} = state;
+        const eligible = offer.players.map(engine.playerById).filter(p => engine.canDraft(p, state.squad));
+        const best = Math.max(...eligible.map(p => p.rating));
+        assert.equal(best - engine.playerById(pick.id).rating, pick.gap);
+        if (policy === 'rating') assert.equal(pick.gap, 0);
+        if (policy === 'profile') assert.equal(pick.id, engine.rankedCandidates(offer, state.squad)[0]);
+        assert.deepEqual(draft.profiles[pick.id], offer.profiles[pick.id]);
+        assert.equal(draft.traits[pick.id], offer.traits[pick.id]);
+        state = engine.selectPlayer(state, pick.id, slot);
+      }
+      results[policy] = picks.map(p => p.id);
+    }
+    // Pick two is a 5-point profile trade in Russia 2018 or, in the
+    // other draft, a 13-point trade for a new counter in Yugoslavia 1958.
+    const second = policy => engine.playerById(results[policy][1]).name;
+    if (seed === 469626703) {
+      assert.equal(second('rating'), 'Vladimir Kramnik');
+      assert.equal(second('profile'), 'Peter Svidler');
+    } else {
+      assert.equal(second('profile'), 'Aleksandar Matanovic');
+      assert.equal(second('coverage'), 'Borislav Ivkov');
+    }
+  }
+});
+
+test('draft audit pairs every field and reuses identical seeded squads without losing observations', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const report = JSON.parse(execFileSync(process.execPath,
+    ['scripts/audit-drafts.mjs', '--runs', '1', '--workers', '2', '--offset', '100'], {cwd: root, timeout: 120000}));
+  assert.equal(report.table.length, 18);
+  assert.equal(report.trials[0].draftSeed, 469708457);
+  assert.equal(report.tournamentsPlayed, 12);
+  assert.equal(report.drafts.length, 2);
+  assert.equal(report.hashes['squad-strategy.js'].length, 64);
+  for (const [i, field] of report.fields.entries()) {
+    const result = report.trials[0].results[i];
+    assert.deepEqual(result.rating, result.profile);
+    assert.ok(result.coverage.place >= 1 && result.coverage.place <= (field.format === 'swiss' ? 50 : 12));
+    const row = report.table.find(r => r.format === field.format && r.difficulty === field.difficulty && r.policy === 'coverage');
+    assert.equal(row.pairedMP.mean, result.coverage.mp - result.rating.mp);
+    assert.equal(row.titleRate, Number(result.coverage.place === 1));
+    assert.equal(row.matchWinRate, result.coverage.wins / 11);
+  }
+});

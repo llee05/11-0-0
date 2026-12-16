@@ -81,6 +81,25 @@ export function summarize(rows, policies) {
       restChanges: meanCI(values.map(r => r.restChanges)), meanFatiguePenalty: meanCI(values.map(r => r.meanFatiguePenalty))};
   });
 }
+export async function runTrials(inputs, tasks, workers) {
+  const threads = [];
+  try {
+    const rows = []; let next = 0;
+    await new Promise((resolve, reject) => {
+      for (let i = 0; i < Math.min(workers, tasks.length); i++) {
+        const worker = new Worker(new URL(import.meta.url), {workerData: inputs}); threads.push(worker);
+        worker.on('error', reject);
+        worker.on('exit', code => {if (code && rows.length < tasks.length) reject(Error(`Worker exit ${code}`));});
+        worker.on('message', row => {
+          if (row.error) {reject(Error(row.error)); return;}
+          if (!row.ready) {rows.push(row); if (rows.length % 24 === 0) console.error(`${rows.length}/${tasks.length} paired trials`);}
+          if (rows.length === tasks.length) resolve(); else if (next < tasks.length) worker.postMessage(tasks[next++]);
+        });
+      }
+    });
+    return rows;
+  } finally {await Promise.all(threads.map(w => w.terminate()));}
+}
 if (!isMainThread) {
   const engine = await import(workerData.engineURL);
   engine.configureCatalogue(workerData.catalogue);
@@ -104,7 +123,7 @@ if (!isMainThread) {
   if (!policies.includes('quick')) throw Error('The paired baseline is required.');
   const db = openDatabase(':memory:'); const catalogue = await readCatalogue(db); db.close();
   const {sources, hashes} = await snapshotModules(file => readFileSync(new URL(`../dist/${file}`, import.meta.url), 'utf8'));
-  const directory = mkdtempSync(join(tmpdir(), '11-0-0-captaincy-')), threads = [];
+  const directory = mkdtempSync(join(tmpdir(), '11-0-0-captaincy-'));
   try {
     writeFileSync(join(directory, 'package.json'), '{"type":"module"}\n');
     for (const [file, source] of sources) {mkdirSync(dirname(join(directory, file)), {recursive: true}); writeFileSync(join(directory, file), source);}
@@ -113,19 +132,7 @@ if (!isMainThread) {
     const drafts = Array.from({length: runs}, (_, i) => engine.completeDraft(engine.initialState(), engine.random((0x44524146 + Math.imul(offset + i, 997)) >>> 0)));
     const tasks = formats.flatMap(format => difficulties.flatMap(difficulty => drafts.map((_, index) =>
       ({format, difficulty, index, seed: (0x544f5552 + Math.imul(offset + index, 1009)) >>> 0}))));
-    const rows = []; let next = 0;
-    await new Promise((resolve, reject) => {
-      for (let i = 0; i < Math.min(workers, tasks.length); i++) {
-        const worker = new Worker(new URL(import.meta.url), {workerData: {catalogue, drafts, engineURL, policies}}); threads.push(worker);
-        worker.on('error', reject);
-        worker.on('exit', code => {if (code && rows.length < tasks.length) reject(Error(`Worker exit ${code}`));});
-        worker.on('message', row => {
-          if (row.error) {reject(Error(row.error)); return;}
-          if (!row.ready) {rows.push(row); if (rows.length % 24 === 0) console.error(`${rows.length}/${tasks.length} paired trials`);}
-          if (rows.length === tasks.length) resolve(); else if (next < tasks.length) worker.postMessage(tasks[next++]);
-        });
-      }
-    });
+    const rows = await runTrials({catalogue, drafts, engineURL, policies}, tasks, workers);
     rows.sort((a, b) => formats.indexOf(a.format) - formats.indexOf(b.format) || difficulties.indexOf(a.difficulty) - difficulties.indexOf(b.difficulty) || a.index - b.index);
     const report = {catalogueRelease: catalogue.metadata.release, rules: engine.RULES_VERSION, nodeVersion: process.version,
       scriptHash: createHash('sha256').update(readFileSync(fileURLToPath(import.meta.url))).digest('hex'), hashes, runs, offset,
@@ -135,5 +142,5 @@ if (!isMainThread) {
         policies: summarize(rows.filter(r => r.format === format && r.difficulty === difficulty), policies)}))), rows};
     const json = JSON.stringify(report, null, 2) + '\n';
     if (a.output) writeFileSync(a.output, json); else console.log(json);
-  } finally {await Promise.all(threads.map(w => w.terminate())); rmSync(directory, {recursive: true, force: true});}
+  } finally {rmSync(directory, {recursive: true, force: true});}
 }

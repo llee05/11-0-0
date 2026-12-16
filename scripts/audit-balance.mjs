@@ -20,7 +20,7 @@ function interval(xs){
   const margin=1.96*Math.sqrt(variance/xs.length);
   return [rounded(average-margin),rounded(average+margin)];
 }
-function wilson(count,n){
+export function wilson(count,n){
   const z=1.96,p=count/n,d=1+z*z/n,c=(p+z*z/(2*n))/d,h=z*Math.sqrt(p*(1-p)/n+z*z/(4*n*n))/d;
   return [rounded(c-h),rounded(c+h)];
 }

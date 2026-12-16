@@ -4,7 +4,7 @@
 import {createHash} from 'node:crypto';
 import {posix} from 'node:path';
 
-export async function snapshotModules(readSource, transform = (file, source) => source) {
+export async function snapshotModules(readSource, transform = (file, source) => source, extraRoots = []) {
   const sources = new Map();
   async function visit(file) {
     if (sources.has(file)) return;
@@ -18,6 +18,7 @@ export async function snapshotModules(readSource, transform = (file, source) => 
     }
   }
   await visit('engine.js');
+  for (const file of extraRoots) await visit(file);
   return {
     sources,
     hashes: Object.fromEntries([...sources].map(([file, source]) =>

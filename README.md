@@ -56,6 +56,14 @@ node scripts/audit-difficulties.mjs --pool 10000 --runs 1000 --overall 200 --wor
 
 The read-only audit freezes the top decile of 10,000 seeded Quick Draft squads by the mean existing `draftValue` of all five assigned players, before simulating any results. It uses no rerolls or custom profiles. Each format/difficulty receives the same 1,000 exceptional squads and tournament seeds, plus 200 ordinary drafts for overall win distributions. It freezes the complete engine module graph in a temporary directory before drafting or starting workers, and reports sample sizes, perfect-run rates, Wilson 95% intervals, exact seed formulae, the catalogue release, source hashes and the selected assignment hash. `--offset` gives a fresh evaluation cohort. Only opponent selection is tuned; simulation inputs and arithmetic remain shared. See the [12 December difficulty balance report](reports/difficulty-balance-2026-12-12.md) for the final measurements.
 
+## Draft strategy audit
+
+```bash
+node scripts/audit-drafts.mjs --runs 256 --workers 4 --output /tmp/drafts.json
+```
+
+Compare the highest eligible game rating, Quick Draft’s individual estimate and a preference for new specialist options among close alternatives. Every squad uses the same reserve planner and board-order search in all six fields. The read-only audit includes seed offsets, frozen source hashes, exact assignments, per-pick decisions and paired outcomes. See [the 16 December draft comparison](reports/draft-strategy-2026-12-16.md).
+
 ## Captaincy audit
 
 ```bash
