@@ -5,7 +5,7 @@ import { ui } from './app-state.js';
 import { esc, scoreLabel, boardReadout, label } from './app-markup.js';
 import { contextLabel } from './traits.js';
 import { standings } from './engine.js';
-import { tournamentStory } from './tournament-story.js';
+import { tournamentStory, titleDetails, decidingBoard } from './tournament-story.js';
 export function userMatch(round, game = ui.state) {
   const m = game.tournament.rounds[round - 1]?.find((m) => m.a === 'YOU' || m.b === 'YOU');
   if (!m) return null;
@@ -130,6 +130,25 @@ export function standingsTable(
       .join('')
   }</tbody></table>`;
 }
+export function victoryMarkup(rows, lastMatch, archived = false) {
+  const title = titleDetails(rows), notes = copy.tournament;
+  if (!title) return '';
+  const scores = title.breaker && title.breaker !== 'id' ?
+    notes.tiebreakScores(label(title.first), label(title.second)) : '';
+  const margin = title.margin ? notes.margin(title.margin, title.runnerUp) :
+    notes.titleTie(title.runnerUp, notes.tiebreakNames[title.breaker], scores);
+  let finish = '';
+  if (title.perfect) {
+    const {number} = decidingBoard(lastMatch), board = lastMatch.boards[number - 1];
+    const player = lastMatch.a === 'YOU' ? board.a : board.b;
+    finish = notes.clincher(player.name, number, board.score === 0.5);
+  }
+  const heading = title.perfect ? notes.perfectHonours : archived ? notes.honours : '';
+  return `${heading ? `<span class="next-round-label">${heading}</span>` : ''}
+    <strong>${title.perfect ? notes.perfect : notes.champion}</strong>
+    <div class="planning-note">${esc([finish, margin].filter(Boolean).join(' '))}</div>`;
+}
+
 export function storyPanel(run, archived = false) {
   const story = tournamentStory(run),
     leader = story.players[0],
@@ -137,7 +156,8 @@ export function storyPanel(run, archived = false) {
     closest = story.closest;
   return (
     `<section class="tournament-story" aria-label="Tournament story">` +
-    `<h2>${copy.tournament.summary}</h2>
+    `<h2>${copy.tournament.summary}</h2>${archived && run.rank === 1 ?
+      `<div class="round-intro">${victoryMarkup(run.standings, run.rounds.at(-1).match, true)}</div>` : ''}
     <div class="story-highlights"><article><span>TOP SCORER</span><strong>${
       playerName(run.squad.find(p => p.id === leader.id))
     }</strong><p>${label(leader.points)} points from ${leader.games} games</p></article>

@@ -3,6 +3,7 @@
 import {resolveBoard} from './engine-match.js';
 import {previewRound, rotateReserve} from './engine-tournament.js';
 import {ROUND_COUNT} from './engine-rules.js';
+import {nextFatigue, profileFatigue} from './player-profile.js';
 
 const conditions = [
   ['theory', 'theory', null], ['sharp', 'sharp', null], ['quiet', 'quiet', null],
@@ -53,6 +54,14 @@ export function candidateFit(trait, profile, squad, traits, profiles) {
 }
 
 const boardScore = (board, us) => (us ? board.probabilities.win : board.probabilities.loss) + board.probabilities.draw / 2;
+
+// Only the next round's fatigue is known. Form still depends on today's result.
+export function restTradeoff(team, id) {
+  const load = team.loads[id], profile = team.profiles[id], trait = team.traits[id];
+  const restLoad = nextFatigue(load, false, profile), playLoad = nextFatigue(load, true, profile);
+  return {restLoad, playLoad, restPenalty: profileFatigue(trait, restLoad), playPenalty: profileFatigue(trait, playLoad)};
+}
+
 // Exact-slot substitutions use today's existing forecast, including its fixed
 // daily performance. No game is played and no load, fixture or save is changed.
 export function reserveOptions(tournament) {
@@ -79,9 +88,11 @@ export function boardPlacementOptions(tournament) {
     const resolve = (board, incoming) => resolveBoard(
       readyPlayer(us ? incoming : board.a), readyPlayer(us ? board.b : incoming), board.context, board.white);
     const moved = resolve(current, other[ownSide]), displaced = resolve(other, current[ownSide]);
-    return [{slot, from, id: other[ownSide].id, displaced: current[ownSide].id,
+    const here = boardScore(moved, us) - boardScore(current, us);
+    const there = boardScore(displaced, us) - boardScore(other, us);
+    return [{slot, from, id: other[ownSide].id, displaced: current[ownSide].id, here, there,
       score: boardScore(moved, us),
-      change: boardScore(moved, us) + boardScore(displaced, us) - boardScore(current, us) - boardScore(other, us),
+      change: here + there,
       player: moved[ownSide], opponent: moved[otherSide]}];
   }));
 }
