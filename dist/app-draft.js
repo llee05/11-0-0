@@ -7,11 +7,9 @@ import { ui } from './app-state.js';
 import {
   nationById,
   playerById,
-  initialState,
   average,
   canDraft,
   draftValue,
-  CATALOGUE,
 } from './engine.js';
 import { modal } from './app-ui.js';
 import {
@@ -19,7 +17,6 @@ import {
   esc,
   offerPeriod,
   icons,
-  pieces,
   playerOrigin,
   rating,
   traitBadge,
@@ -57,92 +54,61 @@ function squadOptions() {
     const players = fit.filter(p => p.counters.includes(key));
     return players.length ? `<div><dt>${esc(label)}</dt><dd>${players.map(p => `${esc(playerById(p.id).name)}${p.id === reserve ? ` (${notes.reserveRole})` : ''}`).join(', ')}</dd></div>` : '';
   }).join('');
-  return `<aside class="squad-options"><h3>${notes.title}</h3><p>${notes.help}</p>${
+  return `<details class="squad-options"><summary>${notes.title}</summary><p>${notes.help}</p>${
     fit.length ? `<dl>${rows || `<div><dd>${notes.noSpecialty}</dd></div>`}</dl>` : `<p>${notes.empty}</p>`
   }${counters ? `<h4>${notes.matchup}</h4><dl>${counters}</dl>` : ''}${reserve ? `<h4>${notes.reserve}</h4><p>${notes.reserveHelp}</p>${
     fitNotes(state.traits[reserve], state.profiles[reserve], true, state.squad.slice(0, 4))
-  }<p>${notes.workload(14 - state.profiles[reserve].stamina)}</p>` : ''}</aside>`;
+  }<p>${notes.workload(14 - state.profiles[reserve].stamina)}</p>` : ''}</details>`;
 }
 function hero() {
   const nation = ui.state.offer ? nationById(ui.state.offer.nation) : null;
-  return `<section class="hero"><div class="edition-line"><span>TEAM SELECTION / PICK ${
-    Math.min(5, count() + 1)
-  } OF 5</span><span>THE FANTASY CHESS OLYMPIAD</span></div><div class="hero-copy"><h1>${
-    count() === 5
-      ? 'Team registration'
-      : nation
-        ? `${esc(nation.name)}, ${esc(offerPeriod(nation))}`
-        : copy.draft.heading
-  }</h1></div></section>`;
+  const filled = count();
+  const progress = [
+    (filled || nation) && copy.draft.modes[ui.state.mode],
+    filled < 5 && copy.draft.progress(filled + 1),
+  ].filter(Boolean).join(' · ');
+  const heading = nation
+    ? `<span aria-hidden="true">${esc(nation.flag)}</span> ${esc(nation.name)}, ${esc(offerPeriod(nation))}`
+    : filled === 5 ? copy.draft.completeHeading : copy.draft.heading;
+  return `<div class="hero"><h1 tabindex="-1">${heading}</h1>
+    <span class="draft-pick">${progress}</span></div>`;
 }
+
 function squadSlot(id, i) {
   const p = playerById(id);
-  return `<div class="squad-slot ${p ? 'filled' : ''} ${
-    ui.selectedSlot === i && ui.state.phase === 'draft' ? 'selected' : ''
-  } ${ui.swapSlot === i ? 'swap-selected' : ''} ${
-    i === 4 ? 'reserve-slot' : ''
-  }" ><button class="slot-label slot-control" data-action="slot" data-slot="${i}" aria-pressed="${
-    ui.selectedSlot === i && ui.state.phase === 'draft'
-  }" ${p ? 'title="Click to swap positions"' : ''}>${
-    i === 4
-      ? 'THE RESERVE'
-      : `BOARD 0${i + 1}`
-  } ${p ? '<span class="slot-status" aria-hidden="true">●</span>' : ''}</button>${
-    p
-      ? `<span class="piece-token" aria-hidden="true">${
-        icons[pieces[i]]
-      }</span><span class="slot-player">${playerName(p)}</span><span class="slot-meta">${p.flag} ${
-        playerOrigin(p)
-      } ${p.year} <b>·</b> ${rating(p)}</span>${traitBadge(p, ui.state.traits[p.id])}${
-        profileMarkup(ui.state.profiles[p.id], ui.state.profiles[p.id].form, true)
-      }`
-      : `<span class="empty-piece" aria-hidden="true">${
-        icons[pieces[i]]
-      }</span><span class="slot-empty">${
-        i === 4 ? 'reserve' : 'name'
-      }</span><span class="slot-plus" aria-hidden="true">+</span>`
-  }</div>`;
+  const selected = p ? ui.swapSlot === i : ui.selectedSlot === i;
+  const label = i === 4 ? copy.draft.reserve : copy.draft.board(i + 1);
+  const classes = ['squad-slot', i === 4 && 'reserve-slot', p && 'filled',
+    selected && (p ? 'swap-selected' : 'selected')];
+  return `<div class="${classes.filter(Boolean).join(' ')}">
+    <button class="slot-label slot-control" data-action="slot" data-slot="${i}" aria-pressed="${selected}">${label}${
+      p ? `<span class="sr-only"> · ${esc(p.name)}</span>` : `<span class="slot-empty" aria-hidden="true">${copy.draft.empty}</span>`
+    }</button>${p ? `
+      <span class="slot-player">${playerName(p)}</span>
+      <span class="slot-meta">${esc(p.flag)} ${esc(playerOrigin(p))} ${p.year} · ${rating(p)}</span>
+      ${traitBadge(p, ui.state.traits[id])}
+      ${profileMarkup(ui.state.profiles[id], ui.state.profiles[id].form, true)}` : ''}
+  </div>`;
 }
+
 function squadPanel() {
-  const complete = count() === 5;
-  return (
-    `<section class="squad-panel"><div class="panel-title"><div>` +
-    `<span class="section-number">02 / TEAM REGISTRATION</span><h2>Team registration</h2></div>` +
-    `<button class="text-button on-dark" data-action="team-name" aria-label="${
-      esc(ui.state.teamName)
-    }${copy.draft.rename}">${
-      count() || ui.state.teamName !== initialState().teamName
-        ? esc(ui.state.teamName)
-        : 'Name your team'
-    } <span aria-hidden="true">✎</span></button></div><div class="board-surface">` +
-    `<div class="board-coordinate coordinate-top">a <span>b</span> c <span>d</span> e <span>f</span> g ` +
-    `<span>h</span></div><div class="squad-grid">${
-      ui.state.squad.slice(0, 4).map(squadSlot).join('')
-    }</div><div class="reserve-row">${
-      squadSlot(ui.state.squad[4], 4)
-    }</div>` +
-    `<div class="board-coordinate coordinate-bottom">a <span>b</span> c <span>d</span> e <span>f</span> g ` +
-    `<span>h</span></div></div><div class="squad-summary"><div>` +
-    `<span class="mini-label">PLAYERS DRAFTED</span><strong>${
-      count()
-    }<small> / 5</small></strong></div><div><span class="mini-label">TEAM RATING</span><strong>${
-      count()
-        ? ui.state.mode === 'expert'
-          ? '????'
-          : average(ui.state.squad.slice(0, 4))
-        : '—'
-    }<small> ELO</small></strong></div></div>${squadOptions()}<div class="squad-profiles">` +
-    `<button class="text-button on-dark" data-action="profiles" ${
-      count() ? '' : 'disabled'
-    }>Team profiles ↗</button></div><div class="squad-panel-bottom"><span><span class="mint-dot"></span> ${
-      complete
-        ? copy.draft.complete
-        : copy.draft.emptySlot
-    }</span><button class="text-button on-dark" data-action="sort">Order by rating ${
-      icons.spin
-    }</button></div></section>`
-  );
+  const filled = count();
+  const starters = ui.state.squad.slice(0, 4);
+  return `<section class="squad-panel">
+    <div class="panel-title"><h2>${copy.draft.registration}</h2><span>${filled} / 5</span></div>
+    <div class="board-surface">
+      <div class="squad-grid">${starters.map(squadSlot).join('')}</div>
+      <div class="reserve-row">${squadSlot(ui.state.squad[4], 4)}</div>
+    </div>
+    ${starters.some(Boolean) && revealed() ? `<div class="squad-summary">${copy.draft.teamRating} <strong>${average(starters)}</strong></div>` : ''}
+    ${filled ? `<div class="squad-profiles">
+      <button class="text-button" data-action="profiles">${copy.draft.profiles} ↗</button>
+      ${filled > 1 && (revealed() || filled === 5) ? `<button class="text-button" data-action="sort">${copy.draft.sort} ${icons.spin}</button>` : ''}
+    </div>` : ''}
+    ${squadOptions()}
+  </section>`;
 }
+
 export function compareDraft() {
   if (ui.state.phase !== 'draft' || !ui.state.offer) return;
   const offer = ui.state.offer,
@@ -206,157 +172,92 @@ export function compareDraft() {
   );
 }
 function candidateCard(id) {
-  const p = playerById(id),
-    available = canDraft(p, ui.state.squad),
-    alreadyPicked = ui.state.squad
-      .filter(Boolean)
-      .some((id) => playerById(id).personId === p.personId);
-  const reason = alreadyPicked ? 'Already in your squad' : '';
-  return (
-    `<article class="candidate ${!available ? 'entered-candidate' : ''}"><span class="candidate-initial" aria-hidden="true">${p.rank}.<span>${
-      p.flag
-    }</span></span><span class="candidate-info"><span class="candidate-title">#${
-      p.rank
-    } IN ${playerOrigin(p)} ${p.year} <span>${
-      esc(p.title || 'PLAYER')
-    }</span></span><strong>${playerName(p, true)}</strong><span class="candidate-rating">${
-      rating(p)
-    } <small>GAME ELO</small></span><span class="source-rating">${
-      revealed()
-        ? `${eraLine(p)} · ${p.estimated ? 'estimate' : 'FIDE'} · ${p.year}`
-        : 'Source rating hidden'
-    }${
-      reason
-        ? ` · ${reason}`
-        : ''
-    }</span>${traitBadge(p, ui.state.offer.traits[id])}<span class="trait-description">${
-      esc(traitById(ui.state.offer.traits[id])?.description || 'No match modifier.')
-    }</span>${profileMarkup(ui.state.offer.profiles[id])}${fitNotes(ui.state.offer.traits[id], ui.state.offer.profiles[id], available)}<button class="entry-action" data-action="pick" data-id="${esc(p.id)}" ${ui.busy || !available ? 'disabled' : ''}>${
-      available
-        ? `Enter ${esc(p.name.split(' ').at(-1))} ↗`
-        : 'Already entered'
-    }</button></span><span class="candidate-end" aria-hidden="true"><span class="pick-arrow">↗</span></span>` +
-    `</article>`
-  );
+  const p = playerById(id), offer = ui.state.offer;
+  const available = canDraft(p, ui.state.squad);
+  const trait = offer.traits[id], profile = offer.profiles[id];
+  const c = copy.draft;
+  return `<article class="candidate ${available ? '' : 'entered-candidate'}">
+    <div class="candidate-info">
+      <span class="candidate-title">#${p.rank} · ${esc(p.title || c.player)}${p.offerKind === 'legends' ? ` · ${p.year}` : ''}</span>
+      <strong>${playerName(p, true)}</strong>
+    </div>
+    <div class="candidate-rating">${rating(p)} <small>${c.gameRating}</small>
+      <span class="source-rating">${revealed() ? `${eraLine(p)} · ${p.estimated ? c.estimate : c.official}` : c.hidden}</span>
+    </div>
+    <div class="candidate-profile">
+      ${traitBadge(p, trait)}${profileMarkup(profile)}
+      <details class="candidate-notes"><summary>${c.matchups}<span class="sr-only"> · ${esc(p.name)}</span></summary>
+        <span class="trait-description">${esc(traitById(trait)?.description || c.noModifier)}</span>
+        ${fitNotes(trait, profile, available)}
+      </details>
+    </div>
+    <button class="entry-action" data-action="pick" data-id="${esc(p.id)}" ${ui.busy || !available ? 'disabled' : ''}>
+      ${available ? c.enter : c.entered}<span class="sr-only"> ${esc(p.name)}</span>
+    </button>
+  </article>`;
 }
+
 function draftConsole() {
-  const offer = ui.state.offer,
-    nation = offer ? nationById(offer.nation) : null,
-    complete = count() === 5;
-  return (
-    `<section class="draft-console ${
-      offer ? 'has-offer' : ''
-    }"><div class="console-top"><span class="section-number">01 / THE DRAFT</span>` +
-    `<span class="draft-pick">PICK <strong>${
-      Math.min(5, count() + 1)
-    }</strong> OF 5</span></div><h2>${
-      complete ? copy.draft.completeHeading : copy.draft.pickHeading
-    }</h2><p class="console-description">${
-      complete
-        ? copy.draft.ready
-        : copy.draft.offers
-    }</p><div class="mode-switch" role="group" aria-label="Draft difficulty">` +
-    `<button data-action="mode" data-mode="classic" class="${
-      ui.state.mode === 'classic' ? 'active' : ''
-    }" ${
-      count() || offer ? 'disabled' : ''
-    }>Classic <span>Ratings visible</span></button><button data-action="mode" data-mode="expert" class="${
-      ui.state.mode === 'expert' ? 'active' : ''
-    }" ${
-      count() || offer ? 'disabled' : ''
-    }>Expert <span>Ratings hidden</span></button></div>${
-      complete
-        ? `<div class="complete-draft"><span>♖</span>` +
-          `<div class="complete-stats"><span>${
-            revealed() ? average(ui.state.squad.slice(0, 4)) : '????'
-          }<small>STARTING ELO</small></span><span>5<small>UNIQUE PLAYERS</small></span></div></div>` +
-          `<button class="primary-button" data-action="start" ${
-            ui.busy ? 'disabled' : ''
-          }>Enter the Olympiad <span>→</span></button>` +
-          `<p class="under-button">${copy.draft.swap}</p>`
-        : `<div class="nation-draw ${offer ? 'drawn' : ''} ${
-          ui.busy ? 'spinning' : ''
-        }" aria-live="polite"><div class="nation-flag">${
-          nation ? nation.flag : '✧'
-        }</div><div><span>${
-          nation
-            ? nation.kind === 'legends'
-              ? 'YOUR LEGENDS COLLECTION'
-              : 'YOUR FEDERATION DRAW'
-            : copy.draft.pool
-        }</span><strong>${
-          nation
-            ? `${esc(nation.name)} <b class="snapshot-year">${offerPeriod(nation)}</b>`
-            : copy.draft.drawPrompt
-        }</strong><small>${
-          nation
-            ? `${
-              nation.kind === 'legends'
-                ? copy.draft.legends
-                : `${nation.code} / TOP FIVE · ${nation.source.date}`
-            }`
-            : `${CATALOGUE.countrySnapshotCount.toLocaleString()} country-year rolls + ${
-              CATALOGUE.legendCount
-            } Legends collections`
-        }</small></div>${
-          nation
-            ? '<span class="nation-code">' + nation.code + '</span>'
-            : '<span class="globe-grid" aria-hidden="true">◎</span>'
-        }</div>${
-          offer
-            ? `<button class="text-button compare-offer" data-action="draft-compare">Compare candidates ↗</button>` +
-              `<div class="candidate-list">${
-                offer.players.map(candidateCard).join('')
-              }</div><button class="snapshot-source text-button" data-action="snapshot-source">Rating list &amp; ` +
-              `source ↗</button><button class="reroll-button" data-action="reroll" ${
-                !ui.state.rerolls || ui.busy ? 'disabled' : ''
-              }>${icons.spin} &nbsp; ${copy.draft.redraw} <span>${
-                ui.state.rerolls
-              } left</span></button><p class="under-button">${copy.draft.permanent}</p>`
-            : `<button class="primary-button" data-action="spin" ${ui.busy ? 'disabled' : ''}>${
-              icons.spin
-            } ${
-              ui.busy
-                ? ui.quickSimRunning
-                  ? 'Simulating the Olympiad…'
-                  : copy.draft.drawing
-                : copy.draft.draw
-            } <span>→</span></button><p class="under-button">${
-              ui.state.rerolls
-            } ${copy.draft.rerolls}</p>`
-        }`
-    }</section>`
-  );
+  const offer = ui.state.offer, c = copy.draft;
+  const disabled = ui.busy ? 'disabled' : '';
+  if (offer) {
+    const nation = nationById(offer.nation);
+    return `<section class="draft-console has-offer">
+      <div class="offer-tools">
+        <button class="text-button" data-action="draft-compare">${c.compare} ↗</button>
+        <button class="text-button" data-action="snapshot-source"><span class="nation-code">${esc(nation.code)}</span> ${nation.kind === 'legends' ? c.legends : c.list} ↗</button>
+      </div>
+      <div class="candidate-list">${offer.players.map(candidateCard).join('')}</div>
+      <div class="offer-tools"><button class="reroll-button" data-action="reroll" ${!ui.state.rerolls || ui.busy ? 'disabled' : ''}>
+        ${icons.spin} ${c.redraw} <span>${c.left(ui.state.rerolls)}</span>
+      </button><small>${c.permanent}</small></div>
+    </section>`;
+  }
+  if (count() === 5) {
+    return `<section class="draft-console"><p class="console-description">${c.ready} ${c.swap}</p>
+      <button class="primary-button" data-action="start" ${disabled}>${c.start} <span>→</span></button></section>`;
+  }
+  return `<section class="draft-console">
+    <p class="console-description">${c.roster} ${c.offers}</p>
+    ${count() ? '' : `<div class="mode-switch" role="group" aria-label="${c.modeLabel}">
+      ${Object.entries(c.modes).map(([mode, name]) => `<button data-action="mode" data-mode="${mode}"
+        aria-pressed="${ui.state.mode === mode}" ${disabled}>${name} <span>${c.visibility[mode]}</span></button>`).join('')}
+    </div>`}
+    <button class="primary-button" data-action="spin" ${disabled}>${icons.spin} ${
+      ui.busy ? ui.quickSimRunning ? c.simulating : c.drawing : c.draw
+    } <span>→</span></button>
+    <p class="under-button">${ui.state.rerolls} ${c.rerolls}</p>
+  </section>`;
 }
+
+function shortcuts() {
+  const c = copy.draft;
+  return `<div class="draft-shortcuts">
+    ${count() === 5 ? '' : `<button class="text-button" data-action="quick" ${ui.busy ? 'disabled' : ''}>${c.quick} ↗</button>`}
+    <button class="text-button" data-action="quick-sim" aria-describedby="quick-sim-help" ${ui.busy ? 'disabled' : ''}>
+      ${ui.quickSimRunning ? c.busy : c.quickSim} <span aria-hidden="true">»</span>
+    </button>
+    <small id="quick-sim-help" aria-live="polite">${ui.quickSimRunning ? c.autoRotation
+      : count() === 5 ? c.quickComplete : count() ? c.quickPartial : c.quickEmpty}</small>
+  </div>`;
+}
+
 export function renderDraft() {
-  return (
-    `${hero()}${rankedStamp()}${replayControls()}<div class="content-wrap"><div class="game-toolbar"><div>` +
-    `<button class="small-tag" data-action="archive">COUNTRIES &amp; YEARS ↗</button>` +
-    `<button class="small-tag" data-action="explorer">PLAYERS &amp; EDITIONS ↗</button>` +
-    `<button class="small-tag" data-action="field">ALL-TIME FIELD ↗</button>` +
-    `<button class="small-tag" data-action="traits">PLAYER TRAITS ↗</button></div>` +
-    `<div class="draft-shortcuts"><div class="draft-shortcut-buttons">` +
-    `<button class="text-button" data-action="quick" ${
-      ui.busy ? 'disabled' : ''
-    }>Complete my team <span>↗</span></button>` +
-    `<button class="quick-sim-button" data-action="quick-sim" aria-describedby="quick-sim-help" ${
-      ui.busy ? 'disabled' : ''
-    }>${
-      ui.quickSimRunning ? 'Simulating…' : 'Quick sim'
-    } <span aria-hidden="true">»</span></button></div><small id="quick-sim-help" aria-live="polite">${
-      ui.quickSimRunning
-        ? 'Playing 11 rounds with automatic rotation…'
-        : count() === 5
-          ? copy.draft.quickComplete
-          : count()
-            ? copy.draft.quickPartial
-            : copy.draft.quickEmpty
-    }</small></div></div><div class="draft-layout">${draftConsole()}${squadPanel()}</div>${
-      eraNotice()
-    }<div class="reset-row"><span><span class="mint-dot">` +
-    `</span> ${copy.draft.saved}</span>` +
-    `<button class="text-button" data-action="reset">${copy.draft.newDraft} ${
-      icons.spin
-    }</button></div></div>`
-  );
+  const c = copy.draft;
+  return `${hero()}${rankedStamp()}${replayControls()}<div class="content-wrap">
+    <div class="draft-layout">
+      <div class="draft-main">${draftConsole()}${shortcuts()}</div>
+      ${squadPanel()}
+    </div>
+    <div class="game-toolbar">
+      <button class="text-button" data-action="archive">${c.archive} ↗</button>
+      <button class="text-button" data-action="explorer">${c.explorer} ↗</button>
+      <button class="text-button" data-action="field">${c.field} ↗</button>
+      <button class="text-button" data-action="traits">${c.traits} ↗</button>
+    </div>
+    ${eraNotice()}
+    <div class="reset-row"><span><span class="mint-dot"></span> ${c.saved}</span>
+      <button class="text-button" data-action="reset">${c.newDraft} ${icons.spin}</button>
+    </div>
+  </div>`;
 }

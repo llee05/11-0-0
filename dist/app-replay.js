@@ -2,6 +2,7 @@
 import {DIFFICULTIES,difficultyId} from './tournament-difficulties.js';
 import {copy} from './content.js';
 import {ui} from './app-state.js';
+import {CATALOGUE} from './engine.js';
 import {esc} from './app-markup.js';
 import {modal} from './app-ui.js';
 import {careerStats,ACHIEVEMENTS} from './career.js';
@@ -14,8 +15,10 @@ export function replayControls() {
   const format = formatById(ui.state.format), difficulty = difficultyId(ui.state.difficulty);
   return `<section class="replay-controls" aria-label="${c.format}"><label for="tournament-format">${c.format}</label><select id="tournament-format" ${ui.busy||ui.state.ranked ? 'disabled' : ''}>${FORMATS.map(f=>
       `<option value="${f.id}" ${f.id === format.id ? 'selected' : ''}>${c.formats[f.id]}</option>`).join('')}</select>
-    ${difficultySelect('tournament-difficulty',difficulty)}<p>${d.notes[difficulty]} ${d.shared}</p><p>${c.formatNotes[format.id]} <a href="${format.source.url}" target="_blank" rel="noopener">${c.basis} ↗</a></p>
-    <div class="replay-links"><button class="text-button" data-action="career">${c.career} ↗</button></div></section>`;
+    ${difficultySelect('tournament-difficulty',difficulty)}
+    <details class="format-notes"><summary>${c.fieldSize(format.teams,format.rounds)}</summary>
+    <p>${d.notes[difficulty]} ${d.shared}</p><p>${c.formatNotes[format.id]} <a href="${format.source.url}" target="_blank" rel="noopener">${c.basis} ↗</a></p>
+    <p>${copy.draft.poolSize(CATALOGUE.countrySnapshotCount.toLocaleString(), CATALOGUE.legendCount)}</p></details></section>`;
 }
 export function tournamentStamp() {
   const f = formatById(ui.state.tournament?.format);

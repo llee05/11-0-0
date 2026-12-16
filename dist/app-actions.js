@@ -66,9 +66,8 @@ export async function spin(reroll = false) {
   else {ui.state = drawOffer(ui.state);if (reroll) ui.state.rerolls--;}
   ui.busy = false;
   render();
-  document.querySelector('.candidate')?.focus({
-    preventScroll: true,
-  });
+  // The old draw button is gone. Announce the offer before its controls.
+  $('.hero h1')?.focus();
 }
 export function quick() {
   if (count())
@@ -84,6 +83,7 @@ export function quickDraft() {
   ui.state = ui.state.ranked ? completeRankedDraft(ui.state) : completeDraft(ui.state);
   $('#dialog').close();
   render();
+  $('[data-action="start"]')?.focus();
   toast(copy.actions.squadReady);
 }
 export async function runQuickSim() {

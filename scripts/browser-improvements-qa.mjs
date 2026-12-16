@@ -17,6 +17,11 @@ try{
   const fitNotes=await page.locator('.candidate .draft-fit').allTextContents();
   assert.ok(fitNotes.every(text=>/Best conditions:|No condition preference/.test(text)));
   assert.match(await page.locator('.squad-options').textContent(),/Each player’s own style and trait apply to their board/);
+  for(const summary of await page.locator('.candidate-notes summary').all()){
+    await summary.focus();
+    await page.keyboard.press('Enter');
+  }
+  assert.equal(await page.locator('.candidate .draft-fit:visible').count(),5);
   for(const width of [320,390,1440]){
     await page.setViewportSize({width,height:900});
     assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),`${width}px draft options`);
@@ -34,7 +39,8 @@ try{
   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).squad.includes(id),id);
   const picked=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')));
   assert.ok(picked.squad.includes(id));assert.deepEqual(picked.profiles[id],JSON.parse(before).offer.profiles[id]);
-  assert.ok(await page.locator('.squad-options dd').count()>0);
+  await page.locator('.squad-options summary').click();
+  assert.ok(await page.locator('.squad-options dd:visible').count()>0);
   await page.getByRole('button',{name:'PLAYERS & EDITIONS'}).click();
   await page.getByLabel('PLAYER, COUNTRY OR YEAR').fill('Fischer');
   const discoverySave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));

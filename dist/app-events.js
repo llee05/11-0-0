@@ -56,6 +56,8 @@ export function registerEvents() {
   const showBiography = biographyDialog($('#player-dialog'), $('#player-dialog-content'), value =>
     typeof value === 'object' ? value : playerById(value), p => biographyMarkup(p, recordEditions));
   document.addEventListener('click', async (event) => {
+    // Opening or reading matchup notes must never enter the candidate.
+    if (event.target.closest('.candidate-notes')) return;
     const target = event.target.closest('[data-action]') || event.target.closest('.squad-slot')?.querySelector('.slot-control') || event.target.closest('.candidate')?.querySelector('.entry-action');
     if (!target || target.disabled) return;
     const action = target.dataset.action;
@@ -63,7 +65,7 @@ export function registerEvents() {
       showBiography(JSON.parse(target.dataset.player), target);
       return;
     }
-    if (ui.busy && !['rules', 'about', 'close', 'game', 'data', 'export-backup'].includes(action))
+    if (ui.busy && !['rules', 'about', 'close', 'data', 'export-backup'].includes(action))
       return;
     const changesGame = [
       'spin',
@@ -174,10 +176,6 @@ export function registerEvents() {
           `<button class="primary-button" data-action="close">Back to the board <span>→</span></button>`,
       );
     if (action === 'close') $('#dialog').close();
-    if (action === 'game')
-      $('#main').scrollIntoView({
-        behavior: 'smooth',
-      });
     if (action === 'spin') await spin();
     if (action === 'reroll') await spin(true);
     if (action === 'mode' && !count() && !ui.state.offer) {
@@ -199,9 +197,7 @@ export function registerEvents() {
         );
         document
           .querySelector(count() === 5 ? '[data-action="start"]' : '[data-action="spin"]')
-          ?.focus({
-            preventScroll: true,
-          });
+          ?.focus();
       }
     }
     if (action === 'slot' && ui.state.phase === 'draft') {

@@ -48,8 +48,87 @@ async function checkScorebookFonts(page){
   await page.locator('#font-probe').evaluate(el=>el.remove());
   await session.detach();
 }
+// Check real tab stops and rendered text on both paper palettes. All sampled
+// text is normal size, so use the WCAG AA threshold of 4.5:1 throughout.
+async function checkDraftAccess(browser, url) {
+  const page = await browser.newPage({reducedMotion:'reduce'});
+  await page.goto(url);
+  await page.locator('[data-action="spin"]').waitFor();
+  await page.evaluate(()=>document.fonts.ready);
+  const tabTo = async selector => {
+    await page.keyboard.press('Tab');
+    assert.ok(await page.evaluate(s=>document.activeElement.matches(s),selector), `Tab should reach ${selector}`);
+  };
+  const checkPalette = async selectors => {
+    for (const theme of ['light','dark']) {
+      await page.emulateMedia({colorScheme:theme});
+      await page.waitForFunction(t=>document.documentElement.dataset.theme===t,theme);
+      const checks = await page.evaluate(selectors => {
+        const luminance = rgb => rgb.match(/\d+/g).slice(0,3).reduce((total,channel,i)=>{
+          const v = Number(channel)/255;
+          return total + [0.2126,0.7152,0.0722][i]*(v<=0.04045 ? v/12.92 : ((v+0.055)/1.055)**2.4);
+        },0);
+        return selectors.map(selector=>{
+          const el=document.querySelector(selector);
+          let paper=el;
+          while (getComputedStyle(paper).backgroundColor==='rgba(0, 0, 0, 0)') paper=paper.parentElement;
+          const ink=luminance(getComputedStyle(el).color), bg=luminance(getComputedStyle(paper).backgroundColor);
+          return [selector,(Math.max(ink,bg)+0.05)/(Math.min(ink,bg)+0.05)];
+        });
+      }, selectors);
+      for (const [selector,contrast] of checks) assert.ok(contrast>=4.5,`${theme} ${selector} contrast ${contrast}`);
+    }
+  };
+  for (const width of [320,390,1440]) {
+    await page.setViewportSize({width,height:width===1440 ? 960 : 740});
+    const draw=await page.locator('[data-action="spin"]').boundingBox();
+    assert.ok(draw.y>=0 && draw.y+draw.height<=page.viewportSize().height, `Draw fits on first screen at ${width}`);
+    assert.equal(await page.locator('.format-notes').evaluate(el=>el.open),false);
+    await checkPalette(['.nav-item','.draft-pick','.format-notes summary','.mode-switch [aria-pressed=true] span','[data-action="spin"]','.slot-label']);
+  }
+  await page.locator('.skip-link').focus();
+  await page.keyboard.press('Enter');
+  await tabTo('#tournament-format');
+  await tabTo('#tournament-difficulty');
+  await tabTo('.format-notes summary');
+  await page.keyboard.press('Enter');
+  assert.ok(await page.locator('.format-notes a').isVisible());
+  await page.keyboard.press('Space');
+  await tabTo('[data-mode="classic"]');
+  await tabTo('[data-mode="expert"]');
+  await tabTo('[data-action="spin"]');
+  await page.keyboard.press('Enter');
+  await page.locator('.candidate').first().waitFor();
+  assert.ok(await page.locator('.hero h1').evaluate(h=>h===document.activeElement));
+  await page.locator('[data-action="snapshot-source"]').focus();
+  await tabTo('.candidate .player-name');
+  await tabTo('.candidate-notes summary');
+  await page.keyboard.press('Enter');
+  assert.ok(await page.locator('.candidate .draft-fit').first().isVisible());
+  await page.keyboard.press('Enter');
+  await tabTo('.candidate .entry-action');
+  for (const width of [1440,850,600,390,320]) {
+    await page.setViewportSize({width,height:960});
+    await checkPalette(['.candidate .source-rating','.candidate .form-chip','.candidate .trait-badge','.candidate-notes summary','.candidate .entry-action']);
+    const cards = await page.locator('.candidate').evaluateAll(nodes=>nodes.map(node=>{
+      const {x,y}=node.getBoundingClientRect();
+      return {x,y,fits:[node,...node.querySelectorAll('.player-profile,.player-name,.entry-action')].every(el=>el.scrollWidth<=el.clientWidth+1)};
+    }));
+    assert.equal(cards.length,5);
+    assert.ok(cards.every(c=>c.fits),`Draft rows fit at ${width}px`);
+    if(width<=390)assert.ok(cards[0].y===cards[1].y && cards[0].x<cards[1].x && cards[4].y>cards[3].y);
+  }
+  await page.keyboard.press('Enter');
+  await page.locator('.squad-slot.filled').waitFor();
+  assert.ok(await page.locator('[data-action="spin"]').evaluate(el=>el===document.activeElement));
+  await tabTo('[data-action="quick"]');
+  await tabTo('[data-action="quick-sim"]');
+  await tabTo('[data-action="slot"]');
+  await page.close();
+}
 const errors=[];
 try {
+  await checkDraftAccess(browser, url);
   const context=await browser.newContext({viewport:{width:1440,height:1100},colorScheme:'light',permissions:['clipboard-read','clipboard-write']});
   const page=await context.newPage();
   page.on('pageerror',error=>errors.push(error.message));
