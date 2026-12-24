@@ -1,6 +1,6 @@
 import {ApiError,accountFor,authRoute,digest,statements,list,validName} from './leaderboard-auth.mjs';
 import {replayRankedRun,RANKED_VERSION} from '../dist/ranked-run.js';
-import {planningCache,outlookCache} from '../dist/engine-catalogue.js';
+import {clearPlanningCaches} from '../dist/engine-catalogue.js';
 import {CATALOGUE,RULES_VERSION} from '../dist/engine.js';
 import {DIFFICULTIES,OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
 import {snapshotRun} from '../dist/run-history.js';
@@ -99,10 +99,10 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
     if(row.catalogue_release!==CATALOGUE.release||row.rules_version!==RULES_VERSION||row.opponent_policy!==OPPONENT_POLICY||row.replay_version!==RANKED_VERSION)throw new ApiError('version_changed',409);
     await rateLimit(db,`submit:${account.id}`,20,3600,now);
     const start=performance.now();let replay;
-    planningCache.clear();outlookCache.clear();
+    clearPlanningCaches();
     try{replay=replayRankedRun(ticketFor(row),body?.actions);}catch{
       await statements(db,"UPDATE leaderboard_runs SET status='rejected' WHERE id=? AND status='issued'",row.id).run();throw new ApiError('invalid_replay',422);
-    }finally{planningCache.clear();outlookCache.clear();}
+    }finally{clearPlanningCaches();}
     const replayWallMs=performance.now()-start,completedAt=new Date(now*1000).toISOString();
     // Existing report arithmetic and tiebreaks: MP, wins, place, SB, BP, earlier tie.
     const scored=snapshotRun(replay,completedAt),s=scored.summary,key=boardKey(ticketFor(row));

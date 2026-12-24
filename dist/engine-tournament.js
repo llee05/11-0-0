@@ -75,11 +75,18 @@ export function startTournament(
     rounds: []
   };
 }
+// Completed rounds are append-only history: simulateRound pushes a new entry and
+// no engine path changes a recorded match afterwards. Copies therefore share
+// those entries, keep every other field's order, and deep-clone only the state
+// that round preparation and lineup changes write.
+function cloneTournament(tournament) {
+  return {...structuredClone({...tournament, rounds: []}), rounds: [...tournament.rounds]};
+}
 function projectedLineups(t) {
   return new Map(t.teams.map(team => [team.id, planLineup(team, 1)]));
 }
 function prepareRound(tournament) {
-  const t = structuredClone(tournament), projections = projectedLineups(t),
+  const t = cloneTournament(tournament), projections = projectedLineups(t),
         fixtures = roundFixtures(t);
   for (const team of t.teams) {
     if (team.id === 'YOU') {
@@ -195,7 +202,7 @@ export function simulateRound(tournament) {
   return t;
 }
 function withUserLineup(tournament, lineup) {
-  const t = structuredClone(tournament), own = t.teams.find(team => team.id === 'YOU');
+  const t = cloneTournament(tournament), own = t.teams.find(team => team.id === 'YOU');
   t.squad = [...lineup];
   own.lineup = [...lineup];
   own.rating = average(lineup.slice(0, 4));

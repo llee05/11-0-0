@@ -7,7 +7,13 @@ export let NATIONS = [], PLAYERS = [], OPPONENTS = [], CATALOGUE = {
   release: null
 };
 export let LEGACY_OPPONENTS = [], HISTORICAL_OPPONENTS = [];
-export const planningCache = new Map(), outlookCache = new Map();
+export const planningCache = new Map(), outlookCache = new Map(), searchCache = new Map();
+// Catalogue-dependent planner memoization. Results never depend on these caches.
+export function clearPlanningCaches() {
+  planningCache.clear();
+  outlookCache.clear();
+  searchCache.clear();
+}
 const fieldCache = new Map();
 let playerIndex = new Map(), nationIndex = new Map(), sourceNationIndex = new Map();
 export let opponentIndex = new Map();
@@ -47,8 +53,7 @@ export function configureCatalogue(catalogue) {
             o.players.slice(0, 4).reduce((sum, id) => sum + players.get(id).rating, 0) / 4)))
     throw new Error('Invalid all-time tournament field.');
   fieldCache.clear();
-  planningCache.clear();
-  outlookCache.clear();
+  clearPlanningCaches();
   NATIONS = catalogue.nations;
   PLAYERS = catalogue.players;
   OPPONENTS = opponents;

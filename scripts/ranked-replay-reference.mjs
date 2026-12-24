@@ -11,12 +11,12 @@ import {readFileSync,writeFileSync,existsSync} from 'node:fs';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
 import {recommendedLineup,previewRound,previewTeams,ROUND_COUNT} from '../dist/engine.js';
-import {planningCache,outlookCache} from '../dist/engine-catalogue.js';
+import {clearPlanningCaches} from '../dist/engine-catalogue.js';
 import {rankedState,rankedAction} from '../dist/ranked-run.js';
 import {loadCatalogue,readFixture,replayIdentity,digest} from './ruleset-guard.mjs';
 
 export const REFERENCE_URL=new URL('../tests/fixtures/ranked-replay-reference.json',import.meta.url);
-export const clearPlanningCaches=()=>{planningCache.clear();outlookCache.clear();};
+export {clearPlanningCaches};
 // Every intermediate game of one transcript, replayed through the shared adapter.
 export function replayStates(entry){
   const states=[rankedState(entry.ticket)];

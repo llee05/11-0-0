@@ -35,6 +35,11 @@ test('match-point distributions equal the reference arithmetic bit for bit',()=>
     const sample=boards.slice(i,i+4);
     assert.ok(Object.is(expectedMatchPoints(sample),referenceExpectedMatchPoints(sample)),`boards ${i}`);
   }
+  // Other lengths, including those without a fifth slot, and a longer input after a short one.
+  for(const length of [0,1,2,3,5,8,2,4]){
+    const sample=boards.slice(0,length);
+    assert.ok(Object.is(expectedMatchPoints(sample),referenceExpectedMatchPoints(sample)),`${length} boards`);
+  }
 });
 
 test('every guard transcript replays to the recorded complete game',{skip},()=>{
