@@ -11,7 +11,7 @@ import {
 import { ui } from './app-state.js';
 import { endMatchReveal } from './app-reveal.js';
 import { initialState, restoreSave } from './engine.js';
-import { createSaveStore } from './browser-saves.js';
+import { createSaveStore, preserveBackup, recoverCompletedSave } from './browser-saves.js';
 import { $, toast, render, modal } from './app-ui.js';
 import { esc } from './app-markup.js';
 import { serializeBackup, MAX_BACKUP_SIZE, parseBackup } from './portable-save.js';
@@ -35,18 +35,13 @@ export function initializeStorage() {
       try {
         ui.bestRuns = parseRunHistory(previous);
       } catch {
-        localStorage.setItem(
-          `${HISTORY_KEY}:backup`,
-          previous,
-        );
-        ui.historyNotice =
-          'Your unreadable best-run records were preserved in a backup. New completed runs can be recorded.';
+        preserveBackup(localStorage, `${HISTORY_KEY}:backup`, previous);
+        ui.historyNotice = copy.storage.historyUnreadable;
       }
     }
   } catch {
     historyWritable = false;
-    ui.historyNotice =
-      'Best-run records could not be loaded. Browser storage is unavailable; new records will last for this tab only.';
+    ui.historyNotice = copy.storage.historyUnavailable;
   }
   try {
     ui.career = readCareer(localStorage);
@@ -70,12 +65,17 @@ export function initializeStorage() {
       const restored = restoreSave(saved);
       if (restored) ui.state = restored;
       else {
-        localStorage.setItem(
-          `${SAVE_KEY}:backup`,
-          previous,
-        );
-        ui.saveNotice =
-          'The game rules or archive have changed. Your previous save is preserved in a backup; a fresh draft is ready.';
+        // Record a completed tournament before replacing its save, then keep
+        // every distinct incompatible copy rather than the latest one only.
+        let recovered = null;
+        try {
+          recovered = recoverCompletedSave(saved, ui.bestRuns, ui.career.records);
+          if (recovered) recordRun(recovered.run, recovered.record);
+        } catch {
+          recovered = null; /* A failed record must not block the backup. */
+        }
+        preserveBackup(localStorage, `${SAVE_KEY}:backup`, previous);
+        ui.saveNotice = recovered ? copy.storage.incompatibleRecorded : copy.storage.incompatibleSave;
       }
     } else if (
       localStorage.getItem('11-0-0:save:v3') ||
@@ -111,17 +111,16 @@ function saveStatus() {
   const el = $('#save-status');
   el.hidden = !storageConflict && !ui.storageFailed && !ui.backupBlocked;
   el.innerHTML = ui.backupBlocked
-    ? '<p>Your previous save could not be backed up. Its original browser copy is preserved; this new game ' +
-      'lasts in this tab until you download it.</p>' +
-      '<button class="text-button" data-action="export-original">Download previous save</button>' +
-      '<button class="secondary-button" data-action="export-backup">Download this game</button>'
+    ? `<p>${copy.storage.backupBlocked}</p>` +
+      `<button class="text-button" data-action="export-original">${copy.storage.downloadPrevious}</button>` +
+      `<button class="secondary-button" data-action="export-backup">${copy.storage.downloadThisGame}</button>`
     : storageConflict
-      ? '<p>Another tab updated this game. This tab is paused so it cannot overwrite newer progress.</p>' +
-        '<button class="secondary-button" data-action="load-latest">Load latest game</button>' +
-        '<button class="text-button" data-action="export-backup">Export this tab’s game</button>'
+      ? `<p>${copy.storage.tabConflict}</p>` +
+        `<button class="secondary-button" data-action="load-latest">${copy.storage.loadLatest}</button>` +
+        `<button class="text-button" data-action="export-backup">${copy.storage.exportTab}</button>`
       : ui.storageFailed
-        ? '<p>Browser storage could not save your game. Keep this tab open or download a backup.</p>' +
-          '<button class="secondary-button" data-action="export-backup">Download backup</button>'
+        ? `<p>${copy.storage.saveFailed}</p>` +
+          `<button class="secondary-button" data-action="export-backup">${copy.storage.downloadBackup}</button>`
         : '';
 }
 function conflict() {
@@ -130,7 +129,7 @@ function conflict() {
 }
 export function canMutate() {
   if (storageConflict) {
-    toast('Load the latest game or export this tab’s game before continuing.');
+    toast(copy.storage.paused);
     return false;
   }
   try {
@@ -166,7 +165,7 @@ export function save() {
     })
     .catch(() => {
       if (!ui.storageFailed)
-        toast('Browser storage is unavailable. Keep this tab open or download a backup.');
+        toast(copy.storage.unavailable);
       ui.storageFailed = true;
       saveStatus();
     });
@@ -191,10 +190,7 @@ async function persistRuns(runs) {
       try {
         stored = parseRunHistory(raw);
       } catch {
-        localStorage.setItem(
-          `${HISTORY_KEY}:backup`,
-          raw,
-        );
+        preserveBackup(localStorage, `${HISTORY_KEY}:backup`, raw);
       }
     }
     ui.bestRuns = runs.reduce(keepBestRuns, stored);
@@ -204,11 +200,13 @@ async function persistRuns(runs) {
 export function rememberCompletedRun() {
   if (ui.state.phase !== 'results' || recordedTournament === ui.state.tournament) return;
   recordedTournament = ui.state.tournament;
-  const run = snapshotRun(ui.state),
-    next = keepBestRuns(ui.bestRuns, run);
-  const record = careerRecord(run);
+  const run = snapshotRun(ui.state);
+  recordRun(run, careerRecord(run));
+}
+// Add a Career record and, when it ranks, a Best run. Either may be null.
+function recordRun(run, record) {
   // Serialise cross-tab merges separately from active-save writes and Best runs.
-  withBrowserLock('career', () => {
+  if (record) withBrowserLock('career', () => {
     ui.career = writeCareer(localStorage, [...ui.career.records, record]);
     ui.careerNotice = '';
   }).catch(() => {
@@ -216,11 +214,11 @@ export function rememberCompletedRun() {
     ui.careerNotice = copy.replay.storageFailure;
     toast(ui.careerNotice);
   });
+  if (!run) return;
+  const next = keepBestRuns(ui.bestRuns, run);
   if (next === ui.bestRuns) return;
   ui.bestRuns = next;
-  persistRuns(ui.bestRuns).catch(() =>
-    toast('Your best-run record is available in this tab, but browser storage could not save it.'),
-  );
+  persistRuns(ui.bestRuns).catch(() => toast(copy.storage.bestRunTabOnly));
 }
 export async function loadLatest() {
   try {
@@ -228,9 +226,7 @@ export async function loadLatest() {
     const raw = localStorage.getItem(SAVE_KEY),
       latest = raw ? restoreSave(JSON.parse(raw)) : initialState();
     if (!latest)
-      throw new Error(
-        'The latest game uses incompatible rules. Export this tab’s game before reloading the app.',
-      );
+      throw new Error(copy.storage.latestIncompatible);
     ui.state = latest;
     endMatchReveal();
     ui.saveStore?.adopt(raw);
@@ -244,7 +240,7 @@ export async function loadLatest() {
     render();
     toast(copy.storage.loaded);
   } catch (error) {
-    toast(error.message || 'The latest game could not be loaded. Your current tab is unchanged.');
+    toast(error.message || copy.storage.latestFailed);
   }
 }
 export function downloadBackup(game = ui.state, runs = ui.bestRuns, career) {
@@ -262,7 +258,7 @@ export function downloadBackup(game = ui.state, runs = ui.bestRuns, career) {
     link.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
   } catch (error) {
-    toast(error.message || 'The backup could not be created.');
+    toast(error.message || copy.storage.backupFailed);
   }
 }
 export function dataDialog() {
@@ -271,34 +267,32 @@ export function dataDialog() {
       `<p class="dialog-lead">${copy.storage.help}</p><div class="data-actions">` +
       `<button class="primary-button" data-action="export-backup">${copy.storage.downloadAll}</button>` +
       `<button class="secondary-button" data-action="export-reports">${copy.storage.downloadRecords}</button></div>` +
-      `<label class="input-label" for="backup-file">IMPORT A BACKUP OR REPORT FILE</label>` +
+      `<label class="input-label" for="backup-file">${copy.storage.importLabel}</label>` +
       `<input id="backup-file" type="file" accept="application/json,.json">` +
       `<p class="planning-note">${copy.storage.backupHelp}</p><div id="backup-preview" role="status"></div><div id="offline-controls">${
         offlineControls()
-      }</div><button class="primary-button" data-action="close">Back to the game →</button>`,
+      }</div><button class="primary-button" data-action="close">${copy.storage.back}</button>`,
   );
 }
 export async function previewBackup(file) {
   pendingBackup = null;
   if (!file) return;
   try {
-    if (file.size > MAX_BACKUP_SIZE) throw new Error('Choose a backup smaller than 10 MB.');
+    if (file.size > MAX_BACKUP_SIZE) throw new Error(copy.storage.tooLarge);
     pendingBackup = parseBackup(await file.text());
     const p = pendingBackup;
     $('#backup-preview').innerHTML =
       `<h3>${copy.storage.preview}</h3><p>${
         p.game
           ? `${esc(p.game.teamName)} · ${esc(p.game.phase)}${
-            p.game.tournament
-              ? ` · round ${p.game.tournament.round} of 11`
-              : ''
+            p.game.tournament ? copy.storage.round(p.game.tournament.round) : ''
           }`
           : p.hasGame
-            ? 'The active game uses another catalogue or rules version. Your current game will stay in place.'
+            ? copy.storage.otherRules
             : copy.storage.recordsOnly
-      }</p><p>${p.career ? copy.storage.careerCount(p.career.records.length) + ' · ' : ''}${p.runs.length} completed ${
-        p.runs.length === 1 ? 'report' : 'reports'
-      } · exported ${esc(new Date(p.exportedAt).toLocaleDateString())}</p>${
+      }</p><p>${p.career ? copy.storage.careerCount(p.career.records.length) + ' · ' : ''}${copy.storage.reports(p.runs.length)} · ${
+        copy.storage.exported(esc(new Date(p.exportedAt).toLocaleDateString()))
+      }</p>${
         p.game
           ? `<button class="primary-button" data-action="import-game">${copy.storage.replaceAll}</button>`
           : ''
@@ -308,7 +302,7 @@ export async function previewBackup(file) {
           : ''
       }<p class="planning-note">${copy.storage.preserveBeforeImport}</p>`;
   } catch (error) {
-    $('#backup-preview').textContent = error.message || 'This file could not be read.';
+    $('#backup-preview').textContent = error.message || copy.storage.unreadableFile;
   }
 }
 export async function importBackup(includeGame) {
@@ -320,20 +314,12 @@ export async function importBackup(includeGame) {
     const oldGame = localStorage.getItem(SAVE_KEY),
       oldHistory = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(LEGACY_HISTORY_KEY),
       oldCareer = localStorage.getItem(CAREER_KEY) ?? localStorage.getItem(LEGACY_CAREER_KEY);
-    if (oldGame)
-      localStorage.setItem(
-        `${SAVE_KEY}:backup`,
-        oldGame,
-      );
-    if (oldHistory)
-      localStorage.setItem(
-        `${HISTORY_KEY}:backup`,
-        oldHistory,
-      );
-    if (oldCareer) localStorage.setItem(`${CAREER_KEY}:backup`, oldCareer);
+    if (oldGame) preserveBackup(localStorage, `${SAVE_KEY}:backup`, oldGame);
+    if (oldHistory) preserveBackup(localStorage, `${HISTORY_KEY}:backup`, oldHistory);
+    if (oldCareer) preserveBackup(localStorage, `${CAREER_KEY}:backup`, oldCareer);
     if (includeGame) {
       if (!ui.saveStore)
-        throw new Error('Browser storage is unavailable. Import left your game unchanged.');
+        throw new Error(copy.storage.importUnavailable);
       const result = await ui.saveStore.write(JSON.stringify(p.game));
       if (!result.ok) {
         conflict();
@@ -350,7 +336,7 @@ export async function importBackup(includeGame) {
     if (p.career) await withBrowserLock('career', () => {
       // Back up inside the merge lock too, preserving any concurrent completion.
       const raw = localStorage.getItem(CAREER_KEY) ?? localStorage.getItem(LEGACY_CAREER_KEY);
-      if (raw) localStorage.setItem(`${CAREER_KEY}:backup`, raw);
+      if (raw) preserveBackup(localStorage, `${CAREER_KEY}:backup`, raw);
       ui.career = writeCareer(localStorage, p.career.records);
     });
     pendingBackup = null;
@@ -368,6 +354,6 @@ export async function importBackup(includeGame) {
       toast(
         copy.storage.partialImport,
       );
-    } else toast(error.message || 'Import could not be saved. Your game is unchanged.');
+    } else toast(error.message || copy.storage.importFailed);
   }
 }
