@@ -958,5 +958,6 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .leaderboard-table { border-collapse:collapse; width:100%; white-space:nowrap; }
 .leaderboard-table th,.leaderboard-table td { text-align:left; padding:.6rem; border-bottom:1px solid var(--line); }
 .leaderboard-table tbody th { max-width:15rem; overflow-wrap:anywhere; white-space:normal; }
+.leaderboard-alert { padding:.6rem .8rem; border:1px solid var(--danger-line); background:var(--danger-surface); color:var(--danger-text); }
 .leaderboard-pages { display:flex; flex-wrap:wrap; gap:.6rem; }
 @media (max-width:580px) { .leaderboard-controls,.leaderboard-account,.leaderboard-start { align-items:stretch; flex-direction:column; } .ranked-stamp { margin:1rem; } }

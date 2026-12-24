@@ -26,6 +26,36 @@ function config(env){
     throw new ApiError('configuration',503);
   return {authorize:endpoint(env.OAUTH_AUTHORIZE_URL),exchange:endpoint(env.OAUTH_TOKEN_URL),profile:endpoint(env.OAUTH_USER_URL),callback:endpoint(env.AUTH_CALLBACK_URL).href};
 }
+// Sign-in routes are top-level navigations, not API calls. A failure returns the
+// browser to an allowlisted application URL with a fixed error code in the
+// fragment, instead of leaving it on a raw JSON page at the API origin.
+export const navigationRoute=(path,method)=>method==='GET'&&['/auth/start','/auth/callback'].includes(path);
+export function authFailure(path,url,env,error){
+  const allowed=list(env.AUTH_RETURN_URLS),requested=path==='/auth/start'?url.searchParams.get('return_to'):error.returnTo;
+  let target;try{target=endpoint(allowed.includes(requested)?requested:allowed[0]);}catch{return null;}
+  target.hash=new URLSearchParams({leaderboard_error:error.code,...(error.retryAfter?{retry_after:String(error.retryAfter)}:{})}).toString();
+  const headers={Location:target.href};
+  if(path==='/auth/callback')headers['Set-Cookie']=`lb_oauth=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${url.protocol==='https:'?'; Secure':''}`;
+  return new Response(null,{status:302,headers});
+}
+async function finishCallback(cfg,env,db,now,code,pending,url,fetcher){
+  const exchange=await fetcher(cfg.exchange,{method:'POST',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},
+    body:new URLSearchParams({grant_type:'authorization_code',client_id:env.OAUTH_CLIENT_ID,client_secret:env.OAUTH_CLIENT_SECRET,
+      code,redirect_uri:cfg.callback,code_verifier:pending.verifier})});
+  if(!exchange.ok)throw new ApiError('auth_provider',502);
+  const access=await exchange.json();if(typeof access.access_token!=='string'||access.access_token.length>4096)throw new ApiError('auth_provider',502);
+  const profile=await fetcher(cfg.profile,{signal:AbortSignal.timeout(10000),headers:{Authorization:`Bearer ${access.access_token}`,Accept:'application/json','User-Agent':'11-0-0-leaderboard'}});
+  if(!profile.ok)throw new ApiError('auth_provider',502);
+  const person=await profile.json(),subject=person[env.OAUTH_SUBJECT_FIELD??'id'];
+  if(!['string','number'].includes(typeof subject)||!String(subject)||String(subject).length>200)throw new ApiError('auth_provider',502);
+  const name=person[env.OAUTH_NAME_FIELD??'login'];
+  const account=await statements(db,`INSERT INTO leaderboard_accounts VALUES (?,?,?,?,?) ON CONFLICT(provider,subject)
+    DO UPDATE SET subject=excluded.subject RETURNING id`,crypto.randomUUID(),env.OAUTH_PROVIDER,String(subject),validName(name)?name:'Player',now).first();
+  const handoff=token();
+  await statements(db,'INSERT INTO leaderboard_codes VALUES (?,?,?,?)',await digest(handoff),account.id,pending.client_challenge,now+60).run();
+  const target=new URL(pending.return_to);target.hash=new URLSearchParams({leaderboard_login:handoff,state:pending.client_state}).toString();
+  return new Response(null,{status:302,headers:{Location:target.href,'Set-Cookie':`lb_oauth=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${url.protocol==='https:'?'; Secure':''}`}});
+}
 export async function authRoute(path,request,env,now,body,fetcher=fetch){
   const db=env.LEADERBOARD_DB,url=new URL(request.url);
   if(path==='/auth/start'&&request.method==='GET'){
@@ -41,25 +71,19 @@ export async function authRoute(path,request,env,now,body,fetcher=fetch){
   if(path==='/auth/callback'&&request.method==='GET'){
     const cfg=config(env),state=url.searchParams.get('state'),code=url.searchParams.get('code');
     const cookie=request.headers.get('Cookie')?.split(';').map(s=>s.trim()).find(s=>s.startsWith('lb_oauth='))?.slice(9);
-    if(!clientState(state)||cookie!==state||typeof code!=='string'||code.length>1024)throw new ApiError('auth_callback');
+    // A provider-reported refusal (for example, a cancelled sign-in) still needs the browser-bound state.
+    const denied=clientState(state)&&cookie===state&&url.searchParams.has('error')&&!url.searchParams.has('code');
+    if(!denied&&(!clientState(state)||cookie!==state||typeof code!=='string'||code.length>1024))throw new ApiError('auth_callback');
     const pending=await statements(db,'DELETE FROM leaderboard_oauth WHERE hash=? AND expires_at>? RETURNING *',await digest(state),now).first();
     if(!pending)throw new ApiError('auth_expired');
-    const exchange=await fetcher(cfg.exchange,{method:'POST',signal:AbortSignal.timeout(10000),headers:{Accept:'application/json','Content-Type':'application/x-www-form-urlencoded'},
-      body:new URLSearchParams({grant_type:'authorization_code',client_id:env.OAUTH_CLIENT_ID,client_secret:env.OAUTH_CLIENT_SECRET,
-        code,redirect_uri:cfg.callback,code_verifier:pending.verifier})});
-    if(!exchange.ok)throw new ApiError('auth_provider',502);
-    const access=await exchange.json();if(typeof access.access_token!=='string'||access.access_token.length>4096)throw new ApiError('auth_provider',502);
-    const profile=await fetcher(cfg.profile,{signal:AbortSignal.timeout(10000),headers:{Authorization:`Bearer ${access.access_token}`,Accept:'application/json','User-Agent':'11-0-0-leaderboard'}});
-    if(!profile.ok)throw new ApiError('auth_provider',502);
-    const person=await profile.json(),subject=person[env.OAUTH_SUBJECT_FIELD??'id'];
-    if(!['string','number'].includes(typeof subject)||!String(subject)||String(subject).length>200)throw new ApiError('auth_provider',502);
-    const name=person[env.OAUTH_NAME_FIELD??'login'];
-    const account=await statements(db,`INSERT INTO leaderboard_accounts VALUES (?,?,?,?,?) ON CONFLICT(provider,subject)
-      DO UPDATE SET subject=excluded.subject RETURNING id`,crypto.randomUUID(),env.OAUTH_PROVIDER,String(subject),validName(name)?name:'Player',now).first();
-    const handoff=token();
-    await statements(db,'INSERT INTO leaderboard_codes VALUES (?,?,?,?)',await digest(handoff),account.id,pending.client_challenge,now+60).run();
-    const target=new URL(pending.return_to);target.hash=new URLSearchParams({leaderboard_login:handoff,state:pending.client_state}).toString();
-    return new Response(null,{status:302,headers:{Location:target.href,'Set-Cookie':`lb_oauth=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0${url.protocol==='https:'?'; Secure':''}`}});
+    try{
+      if(denied)throw new ApiError('auth_denied');
+      return await finishCallback(cfg,env,db,now,code,pending,url,fetcher);
+    }catch(error){
+      // Timeouts, network errors and storage failures leave the person able to retry.
+      const failure=error instanceof ApiError?error:new ApiError('unavailable',503);
+      failure.returnTo=pending.return_to;throw failure;
+    }
   }
   if(path==='/auth/exchange'&&request.method==='POST'){
     if(!body||!clientState(body.code)||!verifier(body.verifier))throw new ApiError('auth_request');

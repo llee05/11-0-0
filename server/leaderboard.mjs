@@ -1,5 +1,6 @@
-import {ApiError,accountFor,authRoute,digest,statements,list,validName} from './leaderboard-auth.mjs';
-import {replayRankedRun,RANKED_VERSION} from '../dist/ranked-run.js';
+import {ApiError,accountFor,authRoute,authFailure,navigationRoute,digest,statements,list,validName} from './leaderboard-auth.mjs';
+import {replayRankedRun,RANKED_VERSION,MAX_RANKED_ACTIONS} from '../dist/ranked-run.js';
+import {validRankedAction} from '../dist/ranked-protocol.js';
 import {clearPlanningCaches} from '../dist/engine-catalogue.js';
 import {CATALOGUE,RULES_VERSION} from '../dist/engine.js';
 import {DIFFICULTIES,OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
@@ -42,13 +43,14 @@ export async function cleanupLeaderboard(env,now=Math.floor(Date.now()/1000)){
 export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/1000),fetcher=fetch,log=console.log}={}){
   const origin=request.headers.get('Origin'),allowed=list(env.ALLOWED_ORIGINS),url=new URL(request.url);
   const cors={'Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin'};
-  if(origin&&allowed.includes(origin))Object.assign(cors,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, PATCH, OPTIONS'});
+  // Retry-After must be exposed for the cross-origin app to read the wait.
+  if(origin&&allowed.includes(origin))Object.assign(cors,{'Access-Control-Allow-Origin':origin,'Access-Control-Allow-Headers':'Authorization, Content-Type','Access-Control-Allow-Methods':'GET, POST, PATCH, OPTIONS','Access-Control-Expose-Headers':'Retry-After'});
   const respond=response=>{const headers=new Headers(response.headers);for(const [key,value]of Object.entries(cors))headers.set(key,value);return new Response(response.body,{status:response.status,headers});};
+  const path=url.pathname.replace(/\/$/,'').replace(/^\/v1(?=\/|$)/,'');
   try{
     if(origin&&!allowed.includes(origin))throw new ApiError('origin',403);
     if(request.method==='OPTIONS')return respond(new Response(null,{status:204}));
     if(!env.LEADERBOARD_DB||!env.RATE_LIMIT_SALT)throw new ApiError('configuration',503);
-    const path=url.pathname.replace(/\/$/,'').replace(/^\/v1(?=\/|$)/,'');
     if(!url.pathname.startsWith('/v1/'))throw new ApiError('not_found',404);
     const db=env.LEADERBOARD_DB,ip=request.headers.get('CF-Connecting-IP')??'local';
     const ipKey=await digest(`${env.RATE_LIMIT_SALT}:${ip}`);
@@ -57,7 +59,8 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
     if(['POST','PATCH'].includes(request.method)&&(!origin||!allowed.includes(origin)))throw new ApiError('origin',403);
     const body=['POST','PATCH'].includes(request.method)?await jsonBody(request):null;
     const auth=await authRoute(path,request,env,now,body,fetcher);if(auth)return respond(auth);
-    if(path==='/config'&&request.method==='GET')return respond(Response.json({version:RANKED_VERSION,...currentBoard('normal'),provider:env.OAUTH_LABEL??'GitHub'}));
+    const startsPaused=['1','true'].includes(String(env.RANKED_STARTS_PAUSED??'').toLowerCase());
+    if(path==='/config'&&request.method==='GET')return respond(Response.json({version:RANKED_VERSION,...currentBoard('normal'),provider:env.OAUTH_LABEL??'GitHub',...(startsPaused?{startsPaused:true}:{})}));
     if(path==='/boards/versions'&&request.method==='GET'){
       const rows=await statements(db,'SELECT DISTINCT board FROM leaderboard_best ORDER BY board LIMIT 100').all();
       return respond(Response.json({versions:rows.results.map(({board})=>{const [difficulty,catalogueRelease,rulesVersion,opponentPolicy,version]=JSON.parse(board);return {difficulty,catalogueRelease,rulesVersion,opponentPolicy,version};})}));
@@ -80,6 +83,8 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
       return respond(Response.json({id:account.id,displayName:body.displayName}));
     }
     if(path==='/runs'&&request.method==='POST'){
+      // Operators pause new runs before a version change so started runs can be submitted first.
+      if(startsPaused)throw new ApiError('starts_paused',503);
       if(!DIFFICULTIES.includes(body?.difficulty)||!['swiss','round-robin'].includes(body?.format))throw new ApiError('run_request');
       const identity=currentBoard(body.difficulty);
       if(body.catalogueRelease!==identity.catalogueRelease||body.rulesVersion!==identity.rulesVersion||body.opponentPolicy!==identity.opponentPolicy)throw new ApiError('version_changed',409);
@@ -98,16 +103,21 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
     if(row.status!=='issued')throw new ApiError('duplicate',409);
     if(row.catalogue_release!==CATALOGUE.release||row.rules_version!==RULES_VERSION||row.opponent_policy!==OPPONENT_POLICY||row.replay_version!==RANKED_VERSION)throw new ApiError('version_changed',409);
     await rateLimit(db,`submit:${account.id}`,20,3600,now);
+    // A body that is not a decision list is a transport or client fault: reject it
+    // without replaying and keep the run open. Well-formed decisions that fail the
+    // replay remain terminal below.
+    const actions=body?.actions;
+    if(!Array.isArray(actions)||actions.length<1||actions.length>MAX_RANKED_ACTIONS||!actions.every(validRankedAction))throw new ApiError('submission');
     const start=performance.now();let replay;
     clearPlanningCaches();
-    try{replay=replayRankedRun(ticketFor(row),body?.actions);}catch{
+    try{replay=replayRankedRun(ticketFor(row),actions);}catch{
       await statements(db,"UPDATE leaderboard_runs SET status='rejected' WHERE id=? AND status='issued'",row.id).run();throw new ApiError('invalid_replay',422);
     }finally{clearPlanningCaches();}
     const replayWallMs=performance.now()-start,completedAt=new Date(now*1000).toISOString();
     // Existing report arithmetic and tiebreaks: MP, wins, place, SB, BP, earlier tie.
     const scored=snapshotRun(replay,completedAt),s=scored.summary,key=boardKey(ticketFor(row));
 
-    const decisions=JSON.stringify(body.actions);
+    const decisions=JSON.stringify(actions);
     const guardedBest=BEST_UPSERT_SQL.replace('VALUES (?,?,?,?,?,?,?,?,?)',
       "SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM leaderboard_runs WHERE id=? AND decisions=? AND status='accepted')");
     const written=await db.batch([
@@ -119,11 +129,16 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
     // atomic compare-and-swap can publish a result, including concurrent calls.
     // Wall timing may be zero in Workers (clock advances on I/O). CPU must be
     // measured with runtime metrics/profiling; this log never labels wall as CPU.
-    log(JSON.stringify({event:'ranked_replay',runId:row.id,decisions:body.actions.length,replayWallMs}));
+    log(JSON.stringify({event:'ranked_replay',runId:row.id,decisions:actions.length,replayWallMs}));
     return respond(Response.json({id:row.id,status:'accepted',summary:s,rank:scored.rank}));
   }catch(error){
     const status=error instanceof ApiError?error.status:503,code=error instanceof ApiError?error.code:'unavailable';
-    const response=Response.json({error:code},{status,headers:status===429?{'Retry-After':String(error.retryAfter??60)}:{}});
+    const retryAfter=status===429?Math.max(1,Math.ceil(error.retryAfter??60)):null;
+    if(navigationRoute(path,request.method)){
+      const redirect=authFailure(path,url,env,{code,retryAfter,returnTo:error?.returnTo});
+      if(redirect)return respond(redirect);
+    }
+    const response=Response.json(retryAfter?{error:code,retryAfter}:{error:code},{status,headers:retryAfter?{'Retry-After':String(retryAfter)}:{}});
     return respond(response);
   }
 }
