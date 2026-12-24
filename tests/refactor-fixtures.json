@@ -99,11 +99,11 @@
     "active tournament markup matches": "3fd36664dd826ab81112335b93d02c3ac63765117da7d201581296bcc752325a",
     "active tournament markup standings": "bd298ef464866f0cb00db52adedc9c67112e4bdc899d56c47e8dca8b848fc7f1",
     "active opponent markup": "3233c32ff146d6e4787d05e753a7034c45f2745c9316e4ad5362bfe02389531a",
-    "results markup": "ad973ed9f7ff2f3443cb3d55aaeb14ec21812886041c8741c78c152abb79bb63",
-    "archived report markup matches": "d777598f6834257fe7d0398ac7f516e6ca124a0e82e6560fa43850dfd511f2b4",
-    "archived report markup story": "cdeb696e87769221770ccc23ac007322d88def6e9d532bf02590a528c9982444",
-    "archived report markup standings": "47855202800a3ccbf72a3ecfd1e80e02a9f785da2ec415b3c85ad09af05897e8",
-    "archived report markup squad": "fb075399b68a64125c252f4e08847bb8300285a2f5871dfd71811c73b6f83409"
+    "results markup": "7fb63dd10d4db17a40defd102f433e02bcc1b65719746586a9a2a4581578739c",
+    "archived report markup matches": "81c4b34e9c5f79ebc2f24ba863981ea77a4f1348f8fd7e3bdc63fdbc63d4d46e",
+    "archived report markup story": "c6f44c72adec0e6f5fcf3632c99b6e0946f655e75aec88a23e78de948b8f5e47",
+    "archived report markup standings": "889a66a517c6e6e8339c747dc00dd1a25ab8f73ff3ce49ea83e86bb011792016",
+    "archived report markup squad": "e9b637d252a35df2ecf9f518a12635cbbfe541ca5c342503380629eb7ab82235"
   },
   "difficultyUpdate": "Explicit difficulty, historical opponent fields, migrated records and selection controls.",
   "dailyRemovalUpdate": "Remove the daily API and entry points; ordinary drafts, simulations, reports and ranking observations remain unchanged."

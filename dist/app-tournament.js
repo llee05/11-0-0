@@ -77,7 +77,8 @@ function tournamentActions(done, rows) {
       ? `<button class="primary-button" data-action="share">Copy result <span>↗</span></button>` +
         `<button class="secondary-button" data-action="reset">Build another team ${
           icons.spin
-        }</button><button class="text-button" data-action="career">${copy.replay.career} ↗</button>`
+        }</button><button class="text-button" data-action="result-card">${copy.resultCard.open} ↗</button>` +
+        `<button class="text-button" data-action="career">${copy.replay.career} ↗</button>`
       : `<button class="secondary-button preview-button" data-action="preview" ${
         ui.busy ? 'disabled' : ''
       }>Match sheet ↗</button><button class="primary-button" data-action="next" ${

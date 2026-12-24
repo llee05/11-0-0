@@ -961,7 +961,7 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .leaderboard-pages { display:flex; flex-wrap:wrap; gap:.6rem; }
 @media (max-width:580px) { .leaderboard-controls,.leaderboard-account,.leaderboard-start { align-items:stretch; flex-direction:column; } .ranked-stamp { margin:1rem; } }
 
-/* Tournament review and decisive boards. */
+/* Tournament review, decisive boards and result cards. */
 .story-columns{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px;margin-top:4px}
 .story-columns h3{margin-bottom:8px}
 .review-notes{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
@@ -977,6 +977,17 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .decisive-boards small{display:block;margin-top:2px;font-size:13px;line-height:1.45;color:var(--muted)}
 .board-decider{display:block;margin-top:4px;font-weight:600;color:var(--success-text)}
 .board-decider.draw{color:var(--warm-text)}.board-decider.loss{color:var(--danger-text)}
+.round-actions [data-action="result-card"]~[data-action="career"]{grid-column:auto}
+.run-detail>.text-button{display:inline-flex;align-items:center;min-height:44px;margin:0 22px 6px 0}
+.run-detail>.section-number{display:block;margin-top:14px}
+.result-card-dialog .dialog-lead{margin-bottom:12px}
+.result-card-preview{width:fit-content;max-width:100%;margin:0 auto 16px;border:1px solid var(--line);background:#f7f0df}
+.result-card-preview svg{display:block;width:auto;max-width:100%;height:auto;max-height:66vh}
+.result-card-actions{display:flex;flex-wrap:wrap;gap:10px}
+.result-card-actions button{flex:1 1 150px;width:auto;min-height:46px;margin:0}
+.result-card-dialog #result-card-status{min-height:1.7em;margin:10px 0 4px;font-size:14px;color:var(--ink)}
+.result-card-dialog .share-text{width:100%;min-height:150px;margin-bottom:12px}
+.result-card-dialog>.text-button{min-height:44px}
 @media(max-width:700px){
   .story-columns{grid-template-columns:1fr;gap:4px}
   .tournament-story h2{font-size:26px}
@@ -991,4 +1002,5 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
   .player-scoreboard tbody th{width:34%}
   .player-scoreboard .player-name{overflow-wrap:break-word;text-align:left}
   .match-score>div>strong{font-size:16px;overflow-wrap:break-word;hyphens:auto}
+  .result-card-preview svg{max-height:none}
 }
