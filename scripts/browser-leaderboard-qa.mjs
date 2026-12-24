@@ -6,6 +6,7 @@ import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
 import {configureCatalogue,standings} from '../dist/engine.js';
 import {leaderboardFetch} from '../server/leaderboard.mjs';
+import {copy} from '../dist/content.js';
 const home=process.env.QA_URL||'http://localhost:4173/',origin=new URL(home).origin;
 const database=openDatabase(':memory:');configureCatalogue(await readCatalogue(database));
 const sqlite=database.sqlite;
@@ -70,7 +71,7 @@ try{
   await page.locator('[data-action="finish"]').click();await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')||'{}').records?.length===1);
   const completed=await save();assert.equal(completed.ranked.actions.filter(a=>a.type==='play').length,11);
-  if(disconnected){await open();await page.getByText('Rankings could not be reached. Reconnect and try again. Your local game is kept.',{exact:true}).waitFor();await page.keyboard.press('Escape');disconnected=false;await context.setOffline(false);}
+  if(disconnected){await open();await page.getByText(copy.leaderboard.errors.offline,{exact:true}).waitFor();await page.keyboard.press('Escape');disconnected=false;await context.setOffline(false);}
   await open();await page.getByRole('button',{name:'Submit ranked result',exact:true}).click();await page.getByRole('button',{name:'Result submitted',exact:true}).waitFor();
   const stored=sqlite.prepare('SELECT * FROM leaderboard_runs WHERE id=?').get(completed.ranked.id),own=completed.tournament.teams.find(t=>t.id==='YOU');
   assert.equal(stored.mp,own.mp);assert.equal(stored.rank,standings(completed.tournament).findIndex(t=>t.id==='YOU')+1);
