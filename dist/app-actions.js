@@ -28,9 +28,10 @@ export function newDraft() {
   ui.busy = false;
   $('#dialog').close();
   render();
+  // Reduced motion also applies to scripted scrolling.
   window.scrollTo({
     top: 0,
-    behavior: 'smooth',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   });
   toast(copy.actions.newDraft);
 }

@@ -27,11 +27,9 @@ function tournamentSquad() {
   return (
     `<div class="live-squad"><div class="live-squad-title">` +
     `<span class="section-number">${copy.tournament.squad}</span>` +
-    `<button class="text-button" data-action="rotate" ${
-      ui.state.phase === 'results' ? 'disabled' : ''
-    }>Rotate reserve ${
+    (ui.state.phase === 'results' ? '' : `<button class="text-button" data-action="rotate">Rotate reserve ${
       icons.spin
-    }</button></div><button class="text-button profile-button" data-action="profiles">Team profiles ` +
+    }</button>`) + `</div><button class="text-button profile-button" data-action="profiles">Team profiles ` +
     `↗</button><div class="live-player-list">${
       t.squad
         .map((id, i) => {
