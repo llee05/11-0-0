@@ -1,0 +1,227 @@
+{
+  "version": 1,
+  "notes": [
+    "Groups of separate canonical people whose catalogue display names normalize identically. tests/data-integrity.test.mjs requires every such group to be listed here with its exact person IDs, and every listed group to still exist.",
+    "Listing a group records a reviewed decision to keep the people separate; it never merges them. Merges use data/identity-links.json or the identities in data/historical-affiliations.json, each with a source.",
+    "status unreviewed: present on the coordinator base before the release-pass identity audit."
+  ],
+  "separate": [
+    {
+      "name": "miguel najdorf",
+      "personIds": [
+        "chessmetrics:91045",
+        "historical:najdorf miguel"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "julio bolbochan",
+      "personIds": [
+        "chessmetrics:14095",
+        "historical:bolbochan julio"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "oscar panno",
+      "personIds": [
+        "chessmetrics:97461",
+        "fide:100153"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "raul sanguinetti",
+      "personIds": [
+        "chessmetrics:114671",
+        "historical:sanguinetti raul"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "sergei movsesian",
+      "personIds": [
+        "fide:13300709",
+        "fide:310204"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "istvan bilek",
+      "personIds": [
+        "chessmetrics:12258",
+        "historical:bilek istvan"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "ernesto inarkiev",
+      "personIds": [
+        "fide:13800213",
+        "fide:4162722"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "mikhail botvinnik",
+      "personIds": [
+        "chessmetrics:15154",
+        "historical:botvinnik mikhail"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "svetozar gligoric",
+      "personIds": [
+        "chessmetrics:44611",
+        "historical:gligoric svetozar"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "aleksandar matanovic",
+      "personIds": [
+        "chessmetrics:82815",
+        "historical:matanovic aleksandar"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "borislav ivkov",
+      "personIds": [
+        "chessmetrics:58111",
+        "historical:ivkov borislav"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "bruno parma",
+      "personIds": [
+        "chessmetrics:97934",
+        "historical:parma bruno"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "milan matulovic",
+      "personIds": [
+        "chessmetrics:83180",
+        "historical:matulovic milan"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "suat atalik",
+      "personIds": [
+        "fide:14401487",
+        "historical:atalik suat"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "jobe mopati",
+      "personIds": [
+        "fide:11300078",
+        "fide:11300167"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "phemelo khetho",
+      "personIds": [
+        "fide:11300280",
+        "fide:11300485"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "ali al ghasra",
+      "personIds": [
+        "fide:11200052",
+        "fide:11200057",
+        "historical:al ghasra ali"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "vlastimil hort",
+      "personIds": [
+        "chessmetrics:55671",
+        "historical:hort vlastimil"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "miroslav filip",
+      "personIds": [
+        "chessmetrics:37858",
+        "historical:filip miroslav"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "mosab gator",
+      "personIds": [
+        "fide:1312383",
+        "fide:9200967"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "dorian rogozenko",
+      "personIds": [
+        "fide:1210319",
+        "fide:13900137"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "jean francois nelis",
+      "personIds": [
+        "fide:5400155",
+        "fide:623830"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "husam al takrori",
+      "personIds": [
+        "fide:11501200",
+        "fide:11501243"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "boonsueb saeheng",
+      "personIds": [
+        "fide:6200184",
+        "fide:6200192"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "marat mamadshoev",
+      "personIds": [
+        "fide:14700069",
+        "fide:14700123"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "rashid khouseinov",
+      "personIds": [
+        "fide:14700093",
+        "fide:14700107"
+      ],
+      "status": "unreviewed"
+    },
+    {
+      "name": "hatim al hadarani",
+      "personIds": [
+        "fide:9400125",
+        "fide:9400273"
+      ],
+      "status": "unreviewed"
+    }
+  ]
+}
