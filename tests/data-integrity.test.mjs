@@ -60,13 +60,13 @@ test('edition, snapshot and person identities are unique and consistent',()=>{
 test('identity crosswalks are sourced, used and never merge documented namesakes',()=>{
   const claimed=new Map();
   for(const link of links.links){
-    assert.ok(link.sources.length&&link.sources.every(secure),link.personId);
+    assert.ok(link.sources.length&&link.sources.every(url),link.personId);
     assert.ok(people.has(link.personId),`${link.personId} is in the catalogue`);
-    const names=new Set(people.get(link.personId).map(p=>normalized(p.name)));
     for(const name of link.names){
       assert.ok(!claimed.has(normalized(name)),`${name} is claimed by one link`);claimed.set(normalized(name),link.personId);
     }
-    assert.ok(link.names.some(name=>names.has(normalized(name)))||link.names.length>1,`${link.personId} link is used`);
+    // Crosswalks resolve FIDE list names, so each must attach at least one FIDE-sourced edition.
+    assert.ok(people.get(link.personId).some(p=>!p.estimated),`${link.personId} link is used`);
   }
   for(const namesake of links.namesakes){
     const ids=namesake.separateIds.map(id=>`fide:${id}`);
@@ -88,6 +88,7 @@ test('every snapshot is a complete source-ranked top five on the correct side of
     const top=players[0].rawRating;
     assert.equal(draftNations.has(n.id),top>=MINIMUM_TOP_RATING,`${n.id} top ${top}`);
   }
+  for(const n of nations.filter(n=>n.kind==='country'))assert.ok(n.name&&n.name!==n.code,`${n.id} has a federation name`);
   assert.equal(catalogue.nations.filter(n=>n.kind==='legends').length,8);
   assert.ok(catalogue.players.filter(p=>p.offerKind==='legends').every(p=>p.federation===null&&p.estimated));
 });

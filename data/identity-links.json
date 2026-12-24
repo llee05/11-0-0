@@ -3,7 +3,8 @@
   "notes": [
     "Explicit source-name and source-ID matches only; never merge players through fuzzy names.",
     "Andrei Sokolov 627089 (French GM, born 1963) and 11600306 (Latvian IM, born 1972) are separate people.",
-    "Original FIDE IDs remain in the checked-in observation files. Catalogue FIDE IDs identify the linked person."
+    "Original FIDE IDs remain in the checked-in observation files. Catalogue FIDE IDs identify the linked person.",
+    "Cross-era links keep a drafted Chessmetrics identity canonical and attach the same player's later historical FIDE records, matched by name, federation and birth date. Name-qualified separations keep reused FIDE IDs apart when the current holder's birth year rules out the earlier record."
   ],
   "namesakes": [
     {
@@ -208,6 +209,353 @@
         "https://ratings.fide.com/profile/4500024"
       ],
       "notes": "Historical ID 4500024 appears under Oll; the modern profile belongs to Ottomar Ladva. Keep their identities separate."
+    },
+    {
+      "names": [
+        "Miguel Najdorf"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:91045",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S091045197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/N/Najdorf%2C%20Miguel.html"
+      ],
+      "notes": "Chessmetrics estimates (born April 1910) and the historical FIDE record (born 15 April 1910, continuous Argentina history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Julio Bolbochan"
+      ],
+      "sourceIds": [
+        "310",
+        "100056"
+      ],
+      "personId": "chessmetrics:14095",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S014095197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/B/Bolbochan%2C%20Julio.html"
+      ],
+      "notes": "Chessmetrics estimates (born March 1920) and the historical FIDE record (born 20 March 1920, continuous Argentina history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Oscar Panno"
+      ],
+      "sourceIds": [
+        "302",
+        "100153"
+      ],
+      "personId": "chessmetrics:97461",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S097461197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/P/Panno%2C%20Oscar.html"
+      ],
+      "notes": "Chessmetrics estimates (born March 1935) and the historical FIDE record (born 17 March 1935 (the archive also records 12 March 1932 in some lists), continuous Argentina history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Raul Sanguinetti"
+      ],
+      "sourceIds": [
+        "329",
+        "100030"
+      ],
+      "personId": "chessmetrics:114671",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S114671197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/S/Sanguinetti%2C%20Raul.html"
+      ],
+      "notes": "Chessmetrics estimates (born February 1933) and the historical FIDE record (born 3 February 1933, continuous Argentina history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Istvan Bilek"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:12258",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S012258197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/B/Bilek%2C%20Istvan.html"
+      ],
+      "notes": "Chessmetrics estimates (born August 1932) and the historical FIDE record (born 11 August 1932, continuous Hungary history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Gyozo V. Forintos"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:39024",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S039024197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/F/Forintos%2C%20Gyozo%20V..html"
+      ],
+      "notes": "Chessmetrics estimates (born July 1935) and the historical FIDE record (born 30 July 1935, continuous Hungary history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Mikhail Botvinnik"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:15154",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S015154197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/B/Botvinnik%2C%20Mikhail.html"
+      ],
+      "notes": "Chessmetrics estimates (born August 1911) and the historical FIDE record (born 17 August 1911, continuous the Soviet Union history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "William J. Lombardy"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:77019",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S077019197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/L/Lombardy%2C%20William%20J..html"
+      ],
+      "notes": "Chessmetrics estimates (born December 1937) and the historical FIDE record (born 4 December 1937, continuous the United States history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Svetozar Gligoric"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:44611",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S044611197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/G/Gligoric%2C%20Svetozar.html"
+      ],
+      "notes": "Chessmetrics estimates (born February 1923) and the historical FIDE record (born 2 February 1923, continuous Yugoslavia history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Aleksandar Matanovic"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:82815",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S082815197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/M/Matanovic%2C%20Aleksandar.html"
+      ],
+      "notes": "Chessmetrics estimates (born May 1930) and the historical FIDE record (born 23 May 1930, continuous Yugoslavia history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Borislav Ivkov"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:58111",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S058111197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/I/Ivkov%2C%20Borislav.html"
+      ],
+      "notes": "Chessmetrics estimates (born November 1933) and the historical FIDE record (born 12 November 1933, continuous Yugoslavia history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Bruno Parma"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:97934",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S097934197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/P/Parma%2C%20Bruno.html"
+      ],
+      "notes": "Chessmetrics estimates (born December 1941) and the historical FIDE record (born 30 December 1941, continuous Yugoslavia history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Milan Matulovic"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:83180",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S083180197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/M/Matulovic%2C%20Milan.html"
+      ],
+      "notes": "Chessmetrics estimates (born June 1935) and the historical FIDE record (born 10 June 1935, continuous Yugoslavia history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Vlastimil Hort"
+      ],
+      "sourceIds": [
+        "18546",
+        "4600029"
+      ],
+      "personId": "chessmetrics:55671",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S055671197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/H/Hort%2C%20Vlastimil.html"
+      ],
+      "notes": "Chessmetrics estimates (born January 1944) and the historical FIDE record (born 12 January 1944, continuous Czechoslovakia and Germany history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Miroslav Filip"
+      ],
+      "sourceIds": [],
+      "personId": "chessmetrics:37858",
+      "sources": [
+        "http://www.chessmetrics.com/cm/CM2/PlayerProfile.asp?Params=199510SSSSS3S037858197001111000000000000010100",
+        "https://www.olimpbase.org/Elo/player/F/Filip%2C%20Miroslav.html"
+      ],
+      "notes": "Chessmetrics estimates (born October 1928) and the historical FIDE record (born 27 October 1928, continuous Czechoslovakia history from the June 1967 list) are the same player. The Chessmetrics identity stays canonical so drafted editions, career traits and biographies keep their IDs."
+    },
+    {
+      "names": [
+        "Suat Atalik"
+      ],
+      "sourceIds": [
+        "58475",
+        "6300014",
+        "14401487"
+      ],
+      "personId": "fide:14401487",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/A/Atalik%2C%20Suat.html",
+        "https://ratings.fide.com/profile/14401487"
+      ],
+      "notes": "One continuous archival history, born 10 October 1964, moves from ID 6300014 (Turkey) to 14401487 (Bosnia and Herzegovina) in July 2000. ID 6300014 now belongs to Muhammed Batuhan Dastan, born 1997."
+    },
+    {
+      "names": [
+        "Sergei Movsesian"
+      ],
+      "sourceIds": [
+        "13300709",
+        "310204"
+      ],
+      "personId": "fide:310204",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/M/Movsesian%2C%20Sergei.html",
+        "https://ratings.fide.com/profile/310204"
+      ],
+      "notes": "One continuous archival history, born 3 November 1978, moves from ID 13300709 (Armenia, 1996) to 310204 (Czech Republic) in January 1997."
+    },
+    {
+      "names": [
+        "Ernesto Inarkiev"
+      ],
+      "sourceIds": [
+        "13800213",
+        "4162722"
+      ],
+      "personId": "fide:4162722",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/I/Inarkiev%2C%20Ernesto.html",
+        "https://ratings.fide.com/profile/4162722"
+      ],
+      "notes": "One continuous archival history, born 9 December 1985, moves from ID 13800213 (Kyrgyzstan) to 4162722 (Russia) in January 2001."
+    },
+    {
+      "names": [
+        "Dorian Rogozenko"
+      ],
+      "sourceIds": [
+        "13900137",
+        "1210319"
+      ],
+      "personId": "fide:1210319",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/R/Rogozenko%2C%20Dorian.html",
+        "https://ratings.fide.com/profile/1210319"
+      ],
+      "notes": "One continuous archival history, born 18 August 1973, moves from ID 13900137 (Moldova) to 1210319 (Romania)."
+    },
+    {
+      "names": [
+        "Boris Kantsler"
+      ],
+      "sourceIds": [
+        "13800027"
+      ],
+      "personId": "historical:kantsler boris",
+      "sources": [
+        "https://ratings.fide.com/profile/13800027"
+      ],
+      "notes": "Name-qualified separation: FIDE ID 13800027 now belongs to Melis Mamatov, born 1996, who cannot be the Boris Kantsler of Kyrgyzstan 1994–1998. Keep the earlier record separate."
+    },
+    {
+      "names": [
+        "Philip A. Clemance"
+      ],
+      "sourceIds": [
+        "46639",
+        "4300033"
+      ],
+      "personId": "historical:clemance philip a",
+      "sources": [
+        "https://ratings.fide.com/profile/4300033"
+      ],
+      "notes": "Name-qualified separation: FIDE ID 4300033 now belongs to Bobby Cheng, born 1997, who cannot be the Philip A. Clemance of New Zealand 1988–1994. Keep the earlier record separate."
+    },
+    {
+      "names": [
+        "Neils Lauritsen"
+      ],
+      "sourceIds": [
+        "10000100"
+      ],
+      "personId": "historical:lauritsen neils",
+      "sources": [
+        "https://ratings.fide.com/profile/10000100"
+      ],
+      "notes": "Name-qualified separation: FIDE ID 10000100 now belongs to Arthur Ssegwanyi, born 1988, who cannot be the Neils Lauritsen of Uganda 1994. Keep the earlier record separate."
+    },
+    {
+      "names": [
+        "Arthur Kobese"
+      ],
+      "sourceIds": [
+        "14300133"
+      ],
+      "personId": "historical:kobese arthur",
+      "sources": [
+        "https://ratings.fide.com/profile/14300133"
+      ],
+      "notes": "Name-qualified separation: FIDE ID 14300133 now belongs to Calvin John Klaasen, born 1987, who cannot be the Arthur Kobese of South Africa 1996. Keep the earlier record separate."
+    },
+    {
+      "names": [
+        "J. Gutierrez"
+      ],
+      "sourceIds": [
+        "7862",
+        "6500013"
+      ],
+      "personId": "historical:gutierrez j",
+      "sources": [
+        "https://ratings.fide.com/profile/6500013"
+      ],
+      "notes": "Name-qualified separation: FIDE ID 6500013 now belongs to Alfonso Jose Alfaro Rojas, born 1989, who cannot be the J. Gutierrez of Costa Rica 1980–1994. Keep the earlier record separate."
+    },
+    {
+      "names": [
+        "Richard Battin"
+      ],
+      "sourceIds": [
+        "9800034"
+      ],
+      "personId": "historical:battin richard",
+      "sources": [
+        "https://ratings.fide.com/profile/9800034"
+      ],
+      "notes": "Name-qualified separation: FIDE ID 9800034 now belongs to Dericka Figaro, born 1994, who cannot be the Richard Battin of Seychelles 2000. Keep the earlier record separate."
+    },
+    {
+      "names": [
+        "Ibrahim Ahamed Hatem"
+      ],
+      "sourceIds": [
+        "9400273"
+      ],
+      "personId": "historical:hatem ibrahim ahamed",
+      "sources": [
+        "https://ratings.fide.com/download/jan02frl.zip",
+        "https://ratings.fide.com/profile/9400273"
+      ],
+      "notes": "The January 2002 list prints ID 9400273 as Hatem, Ibrahim Ahamed, beside Al Hadarani, Hatim (9400125) in the same Yemen top five; later lists print 9400273 as Al-Hadarani, Hatim, born 1959. Keep the 2002 record under its printed name. Whether it is the same person as either Al-Hadarani record is unverified."
     }
   ]
 }

@@ -7202,10 +7202,10 @@ export const PLAYER_BIOS = {
           ]
         },
         "peakRating": {
-          "value": 2570,
-          "date": "1984-01-01",
+          "value": 2580,
+          "date": "1984-07-01",
           "sources": [
-            "https://en.wikipedia.org/w/index.php?title=Andr%C3%A1s_Adorj%C3%A1n&oldid=1365502030"
+            "https://www.olimpbase.org/Elo/player/A/Adorjan%2C%20Andras.html"
           ]
         },
         "portrait": {
