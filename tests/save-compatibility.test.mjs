@@ -12,6 +12,8 @@ import {parseBackup,serializeBackup} from '../dist/portable-save.js';
 import {preserveBackup,preservedBackups,recoverCompletedSave,completedReport,sameReport,MAX_BACKUPS} from '../dist/browser-saves.js';
 import {OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
 import {RANKED_VERSION} from '../dist/ranked-protocol.js';
+import {snapshotRun} from '../dist/run-history.js';
+import {GUARD_FIELDS,quickSimSeed} from '../scripts/ruleset-guard.mjs';
 
 // Version-4 saves, reports and a portable export captured with
 // scripts/capture-save-fixtures.mjs at the release-pass coordinator commit
@@ -98,4 +100,32 @@ test('an incompatible completed save is recorded once, labelled with its own ide
   const renamed={...completedReport(saves.completedRoundRobin),id:'changed-id'};
   assert.ok(sameReport(renamed,runs[0]));assert.ok(!sameReport({...renamed,seed:renamed.seed+1},runs[0]));
   assert.notEqual(careerRecord(renamed).id,career.records[0].id);
+});
+
+// Release-pass QA seeds: the guard Quick Sim seed for each field, plus difficulty-audit
+// draft indices (draft seed 0x44524146 + i·997, tournament seed 0x544f5552 + i·1009).
+// The default run checks index 0; FULL_TEST=1 checks indices 0–63 and replays each twice.
+const qaIndices=process.env.FULL_TEST?Array.from({length:64},(_,i)=>i):[0];
+const qaGame=(field,index)=>g.quickSim({...g.completeDraft(g.initialState(),g.random((0x44524146+Math.imul(index,997))>>>0)),
+  difficulty:field.difficulty,format:field.format},(0x544f5552+Math.imul(index,1009))>>>0);
+test('QA-seed games validate, survive reload and export, and become reports once incompatible',()=>{
+  for(const [i,field] of GUARD_FIELDS.entries()){
+    const cases=[['guard',()=>g.quickSim({...g.initialState(),difficulty:field.difficulty,...(field.format==='swiss'?{}:{format:field.format})},quickSimSeed(i))],
+      ...qaIndices.map(index=>[`draft ${index}`,()=>qaGame(field,index)])];
+    for(const [label,play] of cases){
+      const name=`${field.difficulty}/${field.format} ${label}`,game=play();
+      assert.ok(g.validSave(game),name);assert.equal(game.phase,'results',name);assert.equal(game.tournament.round,game.tournament.rounds.length,name);
+      if(process.env.FULL_TEST)assert.deepEqual(play(),game,`${name} replays identically`);
+      const json=JSON.stringify(game),restored=g.restoreSave(JSON.parse(json));
+      assert.deepEqual(restored,game,name);assert.equal(JSON.stringify(restored),json,name);
+      const run=snapshotRun(game,fixture.completedAt);assert.ok(validRun(run),name);
+      const backup=parseBackup(serializeBackup(game,[run],fixture.completedAt,addCareerRecord(parseCareer(null),careerRecord(run))));
+      assert.ok(backup.compatible,name);assert.deepEqual(backup.game,game,name);assert.deepEqual(backup.runs,[run],name);
+      const old=retired(game);assert.equal(g.restoreSave(old),null,name);
+      const recovered=recoverCompletedSave(old,[],[],fixture.completedAt);
+      assert.ok(recovered?.run&&validRun(recovered.run)&&recovered.record,`${name} is recorded once incompatible`);
+      assert.equal(recovered.run.rulesVersion,old.rulesVersion,name);
+      assert.deepEqual(recoverCompletedSave(old,[recovered.run],[recovered.record],fixture.completedAt),{run:null,record:null},name);
+    }
+  }
 });
