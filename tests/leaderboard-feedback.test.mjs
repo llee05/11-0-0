@@ -60,6 +60,17 @@ test('every error code the client can show has copy, and unknown codes fall back
   assert.equal(errorText({code:'rate_limit'}),c.errors.rate_limit);
 });
 
+test('a single page of rankings shows no paging controls; more pages keep both, with Previous disabled',async()=>{
+  routes=healthy();
+  let html=await open({phase:'draft',difficulty:'normal'});
+  assert.match(html,/Player 1/);assert.doesNotMatch(html,/leaderboard-previous|leaderboard-next/);
+  assert.match(html,new RegExp(c.pageRange(1,1)));
+  assert.match(html,/class="leaderboard-row-format">Modern Swiss/,'phones show the format under the name');
+  routes=healthy(Array.from({length:50},(_,i)=>row(i+1)),true);
+  html=await open({phase:'draft',difficulty:'normal'});
+  assert.match(html,/data-action="leaderboard-previous" disabled/);assert.match(html,/data-action="leaderboard-next" >/);
+});
+
 test('rate limits show the server’s wait and offline browsers do not send requests',async()=>{
   routes={...healthy(),'GET /boards':()=>json({error:'rate_limit',retryAfter:120},429,{'Retry-After':'120'})};
   assert.match(await open({phase:'draft',difficulty:'normal'}),new RegExp(c.rateLimitWait(120)));

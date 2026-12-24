@@ -49,6 +49,8 @@ export const copy = {
     reload: "Reload the page to update this copy. If the message remains, ranked play is paused while the server is updated.",
     uncertain: "The server did not confirm this submission. Check again: a result it already received is shown as accepted, not counted twice.",
     check: "Check submission",
+    pageRange: (from, to) => `Positions ${from}–${to}`,
+    columnsShort: ["#","Player","MP","W","Pl.","SB","BP","Format"],
   },
   runComparison: {
     title: "Compare runs", back: "← Best runs", close: "Back to the game →",

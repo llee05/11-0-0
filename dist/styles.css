@@ -957,7 +957,21 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .leaderboard-scroll { overflow-x:auto; max-width:100%; margin:1rem 0; }
 .leaderboard-table { border-collapse:collapse; width:100%; white-space:nowrap; }
 .leaderboard-table th,.leaderboard-table td { text-align:left; padding:.6rem; border-bottom:1px solid var(--line); }
-.leaderboard-table tbody th { max-width:15rem; overflow-wrap:anywhere; white-space:normal; }
+.leaderboard-table tbody th { max-width:15rem; overflow-wrap:break-word; hyphens:auto; white-space:normal; }
+.leaderboard-table td { font-variant-numeric:tabular-nums; }
+.leaderboard-short,.leaderboard-row-format { display:none; }
+.leaderboard-row-format { font-weight:400; font-size:.8em; color:var(--muted); }
 .leaderboard-alert { padding:.6rem .8rem; border:1px solid var(--danger-line); background:var(--danger-surface); color:var(--danger-text); }
-.leaderboard-pages { display:flex; flex-wrap:wrap; gap:.6rem; }
-@media (max-width:580px) { .leaderboard-controls,.leaderboard-account,.leaderboard-start { align-items:stretch; flex-direction:column; } .ranked-stamp { margin:1rem; } }
+.leaderboard-pages { display:flex; flex-wrap:wrap; align-items:center; gap:.6rem; }
+.leaderboard-pages > p { flex-basis:100%; }
+.leaderboard-pages .secondary-button { width:auto; margin:0; padding-inline:1.2rem; }
+@media (max-width:580px) {
+  .leaderboard-controls,.leaderboard-account,.leaderboard-start { align-items:stretch; flex-direction:column; } .ranked-stamp { margin:1rem; }
+  /* Phones keep every ranking column: short headings (full names stay for screen readers) and the format under the name. */
+  .leaderboard-table th,.leaderboard-table td { padding:.5rem .3rem; }
+  .leaderboard-table thead .leaderboard-full { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
+  .leaderboard-table thead .leaderboard-short { display:inline; }
+  .leaderboard-table .leaderboard-col-7 { display:none; }
+  .leaderboard-row-format { display:block; }
+}
+@media (max-width:360px) { .leaderboard-table th,.leaderboard-table td { padding:.45rem .2rem; } }

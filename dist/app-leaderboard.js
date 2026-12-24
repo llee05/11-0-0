@@ -39,6 +39,12 @@ function submission(){
   const done=view.accepted===ranked.id||view.rejected===ranked.id,uncertain=view.uncertain===ranked.id;
   return `<button class="primary-button" data-action="leaderboard-submit" ${view.busy||done?'disabled':''}>${view.accepted===ranked.id?c.submitted:uncertain?c.check:c.submit}</button><p>${uncertain?c.uncertain:c.submitHelp}</p>`;
 }
+const cell=(full,short)=>`<span class="leaderboard-full">${full}</span><span class="leaderboard-short" aria-hidden="true">${short}</span>`;
+function pages(){
+  const board=view.board;if(!board?.entries.length)return `<div class="leaderboard-pages"><button class="text-button" data-action="leaderboard-retry" ${view.busy?'disabled':''}>${c.refresh}</button></div>`;
+  const paged=view.offset>0||board.hasMore;
+  return `<div class="leaderboard-pages"><p class="planning-note">${c.pageRange(view.offset+1,view.offset+board.entries.length)}</p>${paged?`<button class="secondary-button" data-action="leaderboard-previous" ${view.busy||!view.offset?'disabled':''}>${c.previous}</button><button class="secondary-button" data-action="leaderboard-next" ${view.busy||!board.hasMore||view.offset>=1000?'disabled':''}>${c.next}</button>`:''}<button class="text-button" data-action="leaderboard-retry" ${view.busy?'disabled':''}>${c.refresh}</button></div>`;
+}
 const versions=()=>[...new Map([localIdentity(view.identity.difficulty),...(view.config?[view.config]:[]),...view.versions].map(v=>[versionKey(v),v])).values()];
 function markup(){
   if(!api().configured)return `<p role="status">${configurationError?c.errors.configuration:c.unconfigured}</p>`;
@@ -54,9 +60,11 @@ function markup(){
       <div class="leaderboard-start"><label for="leaderboard-format">${c.newFormat}</label><select id="leaderboard-format" data-leaderboard-control ${view.busy?'disabled':''}>${FORMATS.map(f=>`<option value="${f.id}" ${view.format===f.id?'selected':''}>${copy.replay.formats[f.id]}</option>`).join('')}</select><button class="primary-button" data-action="leaderboard-start" ${view.busy||!current||paused?'disabled':''}>${c.start}</button></div>${view.config&&!current&&!retiredRun()?`<p class="leaderboard-alert">${c.errors.version_changed} ${c.reload}</p>`:paused?`<p class="leaderboard-alert">${c.errors.starts_paused}</p>`:''}
       ${submission()}`:
       `<button class="primary-button" data-action="leaderboard-login" ${view.busy?'disabled':''}>${c.signIn(esc(view.config?.provider??'GitHub'))}</button><p>${c.signInHelp}</p>`}
-    <div class="leaderboard-scroll" tabindex="0" role="region" aria-label="${c.title}"><table class="leaderboard-table"><thead><tr>${c.columns.map(text=>`<th scope="col">${text}</th>`).join('')}</tr></thead><tbody>${view.board?.entries.map((row,i)=>`<tr><td>${view.offset+i+1}</td><th scope="row">${esc(row.displayName)}</th><td>${row.mp}</td><td>${row.wins}</td><td>${row.rank}</td><td>${label(row.sb)}</td><td>${label(row.bp)}</td><td>${copy.replay.formats[row.format]??esc(row.format)}</td></tr>`).join('')??''}</tbody></table></div>
+    <div class="leaderboard-scroll" tabindex="0" role="region" aria-label="${c.title}"><table class="leaderboard-table"><thead><tr>${c.columns.map((text,i)=>`<th scope="col" class="leaderboard-col-${i}">${cell(text,c.columnsShort[i])}</th>`).join('')}</tr></thead><tbody>${view.board?.entries.map((row,i)=>{
+      const format=copy.replay.formats[row.format]??esc(row.format);
+      return `<tr><td>${view.offset+i+1}</td><th scope="row">${esc(row.displayName)}<span class="leaderboard-row-format">${format}</span></th><td>${row.mp}</td><td>${row.wins}</td><td>${row.rank}</td><td>${label(row.sb)}</td><td>${label(row.bp)}</td><td class="leaderboard-col-7">${format}</td></tr>`;}).join('')??''}</tbody></table></div>
     ${view.board&&!view.board.entries.length?`<p>${c.empty}</p>`:''}<p class="planning-note">${c.order}</p>
-    <div class="leaderboard-pages"><button class="secondary-button" data-action="leaderboard-previous" ${view.busy||!view.offset?'disabled':''}>${c.previous}</button><button class="secondary-button" data-action="leaderboard-next" ${view.busy||!view.board?.hasMore||view.offset>=1000?'disabled':''}>${c.next}</button><button class="text-button" data-action="leaderboard-retry" ${view.busy?'disabled':''}>${c.refresh}</button></div>`;
+    ${pages()}`;
 }
 function update(){const target=$('#leaderboard-content');if(target)target.innerHTML=markup();}
 async function load(){
