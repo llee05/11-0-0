@@ -118,6 +118,28 @@ test('sourced identity links handle transfers while preserving namesakes and reu
   }finally{db.close();}
 });
 
+test('cross-era links, ID transfers and reused IDs resolve to the sourced person',async()=>{
+  const db=openDatabase(':memory:');
+  try{
+    const {players: draftPlayers,nations,opponents,opponentPool}=await readCatalogue(db);
+    const players=[...draftPlayers,...opponentPool.players],edition=new Map(players.map(p=>[p.id,p]));
+    const person=(nation,rank)=>players.find(p=>p.nation===nation&&p.rank===rank);
+    // Chessmetrics identities stay canonical for the same player's later FIDE records.
+    for(const [id,nation] of [['chessmetrics:15154','URS-1972'],['chessmetrics:91045','ARG-1972'],['chessmetrics:44611','YUG-1982'],
+      ['chessmetrics:97461','ARG-1994'],['chessmetrics:55671','GER-1992'],['chessmetrics:114671','ARG-1992']])
+      assert.ok(players.some(p=>p.personId===id&&p.nation===nation),`${id} ${nation}`);
+    assert.equal(person('TUR-1996',1).name,'Suat Atalik');assert.equal(person('TUR-1996',1).personId,'fide:14401487');
+    assert.ok(players.filter(p=>p.personId==='fide:6300014').every(p=>p.name==='Muhammed Batuhan Dastan'&&p.year>=2020));
+    assert.equal(new Set(players.filter(p=>p.name==='Sergei Movsesian').map(p=>p.personId)).size,1);
+    for(const [id,name] of [['fide:13800027','Melis Mamatov'],['fide:4300033','Bobby Cheng'],['fide:10000100','Arthur Ssegwanyi']])
+      assert.ok(players.filter(p=>p.personId===id).every(p=>p.name===name),id);
+    assert.deepEqual(nations.concat(opponentPool.nations).filter(n=>n.id==='YEM-2002').flatMap(n=>n.players).map(id=>edition.get(id).name).filter(n=>/Hadarani/.test(n)),['Hatim Al Hadarani']);
+    assert.equal(opponentPool.nations.find(n=>n.code==='AHO').name,'Netherlands Antilles');
+    const names=opponents.flatMap(t=>t.players.map(id=>edition.get(id).name));
+    assert.equal(new Set(names).size,names.length,'no all-time player appears twice under different identities');
+  }finally{db.close();}
+});
+
 test('a name-qualified historic ID link never captures an unrelated modern player',()=>{
   const dataset=JSON.parse(readFileSync(new URL('../data/fide-snapshots.json',import.meta.url)));
   const federations=JSON.parse(readFileSync(new URL('../data/federations.json',import.meta.url)));

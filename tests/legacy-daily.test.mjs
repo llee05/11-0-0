@@ -10,6 +10,7 @@ import {snapshotRun,parseRunHistory,serializeRunHistory,keepBestRuns,validRun} f
 import {parseCareer,careerRecord,careerStats,addCareerRecord,writeCareer,readCareer,CAREER_KEY} from '../dist/career.js';
 import {parseBackup,serializeBackup} from '../dist/portable-save.js';
 import {compareRunReports} from '../dist/run-comparison.js';
+import {recoverCompletedSave} from '../dist/browser-saves.js';
 
 // Real version-four saves and version-one exports captured before removing the
 // mode. The pinned bytes and next-round oracle come from d771e6f, not this engine.
@@ -18,10 +19,14 @@ assert.equal(createHash('sha256').update(raw).digest('hex'),'8179db86ef11f3e729a
 const fixture=JSON.parse(raw), oldRuns=JSON.parse(fixture.history).runs;
 const db=openDatabase(':memory:');g.configureCatalogue(await readCatalogue(db));db.close();
 const withoutDaily=({daily,...record})=>record;
+// The saves restore only under the identity they were captured with. A later catalogue or
+// rules identity rejects them by design; the last test then checks they survive as reports.
+const current=fixture.draft.catalogueRelease===g.CATALOGUE.release&&fixture.draft.rulesVersion===g.RULES_VERSION;
+const retired=!current&&'the captured identity is retired; see the recovery test';
 const normalize=value=>JSON.parse(JSON.stringify(value,(_k,v)=>typeof v==='number'&&!Number.isInteger(v)?Number(v.toPrecision(12)):v));
 const memory=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};};
 
-test('a saved daily draft resumes as an ordinary draft with every pick and outstanding assignment',()=>{
+test('a saved daily draft resumes as an ordinary draft with every pick and outstanding assignment',{skip:retired},()=>{
   const before=structuredClone(fixture.draft),restored=g.restoreSave(fixture.draft);
   assert.ok(restored);assert.ok(g.validSave(restored));assert.deepEqual(fixture.draft,before);
   const {challenge,...ordinary}=before;
@@ -38,7 +43,7 @@ test('a saved daily draft resumes as an ordinary draft with every pick and outst
   assert.equal(Object.hasOwn(result,'challenge'),false);
 });
 
-test('a played daily tournament retains its exact field, seed, readiness and next round',()=>{
+test('a played daily tournament retains its exact field, seed, readiness and next round',{skip:retired},()=>{
   const before=structuredClone(fixture.active),restored=g.restoreSave(fixture.active);
   assert.ok(restored);assert.ok(g.validSave(restored));assert.deepEqual(fixture.active,before);
   assert.equal(Object.hasOwn(restored,'challenge'),false);
@@ -52,7 +57,7 @@ test('a played daily tournament retains its exact field, seed, readiness and nex
   assert.ok(g.validSave(completed));assert.deepEqual(normalize(t),normalize(fixture.completed.tournament));
 });
 
-test('completed daily saves keep their archived ID across reload, export and history recovery',()=>{
+test('completed daily saves keep their archived ID across reload, export and history recovery',{skip:retired},()=>{
   const before=structuredClone(fixture.completed),restored=g.restoreSave(fixture.completed);
   assert.ok(restored);assert.ok(g.validSave(restored));assert.deepEqual(fixture.completed,before);
   assert.equal(Object.hasOwn(restored,'challenge'),false);
@@ -98,7 +103,7 @@ test('old Best runs and Career retain ordinary completed records, achievements a
   assert.deepEqual(parseRunHistory(serializeRunHistory(runs)),runs);
 });
 
-test('old portable backups import the active game and independent daily reports without losses',()=>{
+test('old portable backups import the active game and independent daily reports without losses',{skip:retired},()=>{
   const parsed=parseBackup(fixture.backup);
   assert.equal(parsed.compatible,true);assert.equal(parsed.hasGame,true);
   assert.deepEqual(parsed.game,g.restoreSave(fixture.active));
@@ -120,7 +125,7 @@ test('old portable backups import the active game and independent daily reports 
 });
 
 
-test('save validation accepts machine roundoff but rejects changed probabilities and malformed values',()=>{
+test('save validation accepts machine roundoff but rejects changed probabilities and malformed values',{skip:retired},()=>{
   const rounded=structuredClone(fixture.active);
   rounded.tournament.rounds[0][0].boards[0].probabilities.win+=Number.EPSILON;
   assert.ok(g.validSave(rounded));assert.ok(g.restoreSave(rounded));
@@ -129,4 +134,16 @@ test('save validation accepts machine roundoff but rejects changed probabilities
     corrupt.tournament.rounds[0][0].boards[0].probabilities.win=value;
     assert.equal(g.validSave(corrupt),false);
   }
+});
+
+test('after the captured identity retires, legacy saves are rejected unchanged and survive as reports',{skip:current&&'the captured identity is current'},()=>{
+  for(const key of ['draft','active','completed']){
+    const before=structuredClone(fixture[key]);assert.equal(g.restoreSave(fixture[key]),null,key);assert.deepEqual(fixture[key],before,key);
+  }
+  const history=parseRunHistory(fixture.history),career=parseCareer(fixture.career);
+  assert.deepEqual(recoverCompletedSave(fixture.completed,history,career.records),{run:null,record:null});
+  const fresh=recoverCompletedSave(fixture.completed,[],[],oldRuns[0].completedAt);
+  assert.deepEqual(fresh.run,withoutDaily(oldRuns[0]));assert.deepEqual(fresh.record,careerRecord(fresh.run));
+  const parsed=parseBackup(fixture.backup);
+  assert.equal(parsed.compatible,false);assert.equal(parsed.game,null);assert.deepEqual(parsed.runs,history);
 });

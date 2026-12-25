@@ -248,3 +248,9 @@ for (const horizontal of [false, true]) test(`${horizontal ? 'horizontal' : 'ver
   assert.equal(f.list.scrollLeft, 232);
   assert.equal(f.tabs.filter(t => t.tabIndex === 0).length, 1);
 });
+
+test('audited peak corrections follow the official list rather than a later summary', () => {
+  // The official July 1984 list rates Adorján 2580 (OlimpBase); a summary infobox gave 2570 in January.
+  const peak = PLAYER_BIOS.players['historical:adorjan andras'].en.peakRating;
+  assert.deepEqual(peak, {value: 2580, date: '1984-07-01', sources: ['https://www.olimpbase.org/Elo/player/A/Adorjan%2C%20Andras.html']});
+});

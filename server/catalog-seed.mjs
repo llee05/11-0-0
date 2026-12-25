@@ -9,7 +9,9 @@ export const MINIMUM_TOP_RATING = 2700;
 export const LEGACY_CATALOGUE_FORMAT = `country-year-v10-source-atleast${MINIMUM_TOP_RATING}-${LEGENDS_POLICY}-${RATING_RULESET}-balanced-alltime-3-field50-identities-${JSON.stringify(identities)}-legends-${JSON.stringify(legendObservations)}`;
 export const CATALOGUE_FORMAT = `${LEGACY_CATALOGUE_FORMAT}-opponent-pool-1`;
 export const EXCLUDED_FEDERATIONS = new Set(['FID']);
-const historicNames = {CSR:['Czechoslovakia',null],GDR:['East Germany',null],SCG:['Serbia and Montenegro',null],URS:['Soviet Union',null],YUG:['Yugoslavia',null]};
+// The FIDE federation list publishes AHO without a label; OlimpBase names it
+// Netherlands Antilles (https://www.olimpbase.org/2010/2010aho.html).
+const historicNames = {AHO:['Netherlands Antilles',null],CSR:['Czechoslovakia',null],GDR:['East Germany',null],SCG:['Serbia and Montenegro',null],URS:['Soviet Union',null],YUG:['Yugoslavia',null]};
 const aliases = {LIB:'LBN',ROM:'ROU',SIN:'SGP',TRI:'TTO'};
 const canonicalName = name => name.normalize('NFKD').replace(/[\u0300-\u036f]/g,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 const displayName = name => name.includes(',') ? name.split(',').slice(1).join(',').trim()+' '+name.split(',')[0].trim() : name;
