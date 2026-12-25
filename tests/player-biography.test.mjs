@@ -254,3 +254,37 @@ test('audited peak corrections follow the official list rather than a later summ
   const peak = PLAYER_BIOS.players['historical:adorjan andras'].en.peakRating;
   assert.deepEqual(peak, {value: 2580, date: '1984-07-01', sources: ['https://www.olimpbase.org/Elo/player/A/Adorjan%2C%20Andras.html']});
 });
+
+test('career-trait rationales and biography style notes agree and keep their audited citations', () => {
+  // The 25 December history audit checked every rationale against its cited page.
+  for (const profile of CAREER_PROFILES) {
+    const style = PLAYER_BIOS.players[profile.personId].en.style;
+    assert.equal(style.text, profile.reason, profile.name);
+    assert.ok(style.sources.includes(profile.source), profile.name);
+  }
+  // Removed or unreachable pages are cited through their current or archived copies.
+  const retired = ['https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster/1000', 'https://astrakhan2010.fide.com/',
+    'https://www.englishchess.org.uk/wp-content/uploads/2025/06/Yearbook-2025-complete-compressed.pdf', 'https://mitpressbookstore.mit.edu/'];
+  const cited = [...CAREER_PROFILES.map(p => p.source), ...JSON.stringify(PLAYER_BIOS).match(/"https?:[^"]+"/g).map(url => url.slice(1, -1))];
+  for (const url of cited) assert.ok(!retired.some(prefix => url.startsWith(prefix)), url);
+  // The Goh interview mentions Li Chao only as an opponent; the rationale must not claim a style assessment.
+  const li = CAREER_PROFILES.find(p => p.personId === 'fide:8604436');
+  assert.match(li.reason, /does not describe his style/);
+});
+
+test('audited birth dates follow primary sources', () => {
+  const bio = id => PLAYER_BIOS.players[id].en;
+  // Confirmed by the official Biel 2007 booklet, the player's own site and Winter's survey of the standard date.
+  assert.equal(bio('fide:2803895').birthDate.value, '1978-02-10');
+  assert.ok(bio('fide:2803895').birthDate.sources.some(url => url.includes('bielchessfestival.ch')));
+  assert.equal(bio('fide:623539').birthDate.value, '1990-10-21');
+  assert.ok(bio('fide:623539').birthDate.sources.includes('https://www.mvlchess.com/en/biography/'));
+  assert.equal(bio('chessmetrics:58966').birthDate.value, '1868-05-25');
+  assert.ok(bio('chessmetrics:58966').birthDate.sources.includes('https://www.chesshistory.com/winter/extra/janowsky.html'));
+  // The Russian Chess Federation profile gives Smirin's birth date, previously missing.
+  assert.deepEqual(bio('fide:2801990').birthDate, {value: '1968-01-12', sources: ['https://ruchess.ru/en/persons_of_day/ilia_smirin/']});
+  assert.equal(ageOn(bio('fide:2801990').birthDate.value, '2001-07-01'), 33);
+  // The Russian Chess Federation profile records a third consecutive Ukrainian title at the end of 1940.
+  const ukraine = bio('chessmetrics:14127').achievements.find(a => a.text === 'Ukrainian champion, 1938–1940.');
+  assert.ok(ukraine.sources.includes('https://www.ruchess.ru/en/persons_of_day/isaac_boleslavsky/'));
+});
