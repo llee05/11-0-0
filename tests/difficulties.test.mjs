@@ -149,7 +149,8 @@ test('registered previous difficulty fields resume with the same next round afte
     if(game.catalogueRelease!==g.CATALOGUE.release||game.rulesVersion!==g.RULES_VERSION){assert.equal(restored,null);continue;}
     assert.ok(restored);assert.equal(restored.tournament.opponentPolicy,PREVIOUS_OPPONENT_POLICY);
     assert.deepEqual(restored.tournament.teams,game.tournament.teams);
-    const next=g.simulateRound(g.applyRecommendedLineup(restored.tournament));
+    const play=()=>g.simulateRound(g.applyRecommendedLineup(restored.tournament)),next=play();
+    assert.deepEqual(play(),next);
     const normalized=JSON.parse(JSON.stringify(next.rounds[0],(_key,value)=>typeof value==='number'&&!Number.isInteger(value)?Number(value.toPrecision(12)):value));
     assert.equal(createHash('sha256').update(JSON.stringify(normalized)).digest('hex'),nextRoundHash);
   }

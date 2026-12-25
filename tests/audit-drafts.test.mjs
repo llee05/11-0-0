@@ -26,7 +26,7 @@ test('draft policies retain legal assignments and distinguish rating, outlook an
         const best = Math.max(...eligible.map(p => p.rating));
         assert.equal(best - engine.playerById(pick.id).rating, pick.gap);
         if (policy === 'rating') assert.equal(pick.gap, 0);
-        if (policy === 'profile') assert.equal(pick.id, engine.rankedCandidates(offer, state.squad)[0]);
+        if (policy === 'profile') assert.equal(pick.id, engine.rankedCandidates(offer, state.squad, state.traits, state.profiles)[0]);
         assert.deepEqual(draft.profiles[pick.id], offer.profiles[pick.id]);
         assert.equal(draft.traits[pick.id], offer.traits[pick.id]);
         state = engine.selectPlayer(state, pick.id, slot);

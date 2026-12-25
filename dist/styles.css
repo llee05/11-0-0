@@ -755,6 +755,10 @@ dialog.planning-dialog{padding:24px 28px}
 /* Draft notes and reserve comparisons use the scorebook's existing rules. */
 .draft-fit{display:block;border-left:2px solid var(--line);padding-left:10px;margin:12px 0;font-size:13px;line-height:1.6;color:var(--ink);overflow-wrap:anywhere}
 .draft-fit>span{display:block}
+.draft-estimate{display:block;border-left:2px solid var(--emphasis);padding-left:10px;margin:12px 0;font-size:13px;line-height:1.6;color:var(--ink);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.draft-estimate>span{display:block}
+.comparison-outlook small{display:block;font-size:13px;margin-top:2px}
+.squad-options .condition-mix{font-variant-numeric:tabular-nums}
 
 .squad-options h4{font:600 17px var(--sans);margin:16px 0 8px}
 .squad-options p,.squad-options dl{font-size:13px;line-height:1.6;margin:8px 0}
@@ -927,6 +931,10 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 
 /* Swap comparisons stay optional within the existing match sheet. */
 .placement-options{border-top:1px solid var(--line);margin-top:16px;padding-top:8px;min-width:0}
+.specialist-placement{border-top:1px solid var(--line);border-bottom:1px solid var(--line);margin:12px 0;padding:10px 0}
+.specialist-placement h3{font:600 17px var(--sans);margin:0 0 6px}
+.specialist-placement p,.specialist-placement li{font-size:14px;line-height:1.6;margin:4px 0;overflow-wrap:anywhere}
+.specialist-placement ul{margin:6px 0 10px;padding-left:20px}
 .placement-options p,.matchup-status,.forecast-load{font-size:14px!important;line-height:1.6}
 :is(.reserve-options,.placement-options) summary{cursor:pointer;min-height:44px;align-content:center;font-weight:600;color:var(--emphasis)}
 :is(.reserve-options,.placement-options) table{width:100%;table-layout:fixed;border-collapse:collapse;margin-top:10px;font-size:15px;font-variant-numeric:tabular-nums}

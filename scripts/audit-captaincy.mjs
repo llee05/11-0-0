@@ -40,18 +40,23 @@ export function captainLineup(engine, t, policy) {
 }
 export function playPolicy(engine, draft, seed, policy) {
   let t = engine.startTournament(draft.squad, draft.teamName, seed, draft.traits, draft.profiles, draft.format, draft.difficulty);
-  let restChanges = 0, fatigue = 0;
+  let restChanges = 0, fatigue = 0, ready = 0, bonus = 0;
   while (t.round < engine.ROUND_COUNT) {
     const next = captainLineup(engine, t, policy);
     if (next.squad[4] !== t.squad[4]) restChanges++;
     t = engine.simulateRound(next);
     const match = t.rounds.at(-1).find(m => m.a === 'YOU' || m.b === 'YOU');
     fatigue += match.boards.reduce((sum, b) => sum + (match.a === 'YOU' ? b.a : b.b).fatigue, 0);
+    // Effective Elo without the daily swing, and the trait/style share of it.
+    for (const b of match.boards) {
+      const p = match.a === 'YOU' ? b.a : b.b;
+      ready += p.rating - p.performance; bonus += p.traitBonus + p.styleBonus;
+    }
   }
   const own = t.teams.find(team => team.id === 'YOU');
   return {mp: own.mp, bp: own.bp, wins: own.w,
     place: engine.standings(t).findIndex(team => team.id === 'YOU') + 1,
-    restChanges, meanFatiguePenalty: fatigue / 44};
+    restChanges, meanFatiguePenalty: fatigue / 44, meanReadyElo: ready / 44, meanTraitStyleElo: bonus / 44};
 }
 export function meanCI(values) {
   const n = values.length, mean = values.reduce((sum, v) => sum + v, 0) / n;

@@ -105,3 +105,29 @@ export function matchupStatus(player, opponent, context) {
   return {condition: fit.conditions.length ? preferred ? 'preferred' : 'other' : 'steady',
     opponentEffect: ownEffect({a: player}) - ownEffect({a: reference})};
 }
+
+// The best arrangement of the four current starters against the visible
+// forecast. Opponents, colours, conditions and daily performance stay fixed;
+// exact ties keep the current order. Nothing is played or saved.
+export function specialistOrder(tournament) {
+  if (!tournament || tournament.round >= ROUND_COUNT) return null;
+  const match = previewRound(tournament), us = match.a === 'YOU', own = us ? 'a' : 'b';
+  const starters = match.boards.map(board => board[own]);
+  const resolve = (board, player) => resolveBoard(
+    readyPlayer(us ? player : board.a), readyPlayer(us ? board.b : player), board.context, board.white);
+  const scores = match.boards.map(board => starters.map(player => boardScore(resolve(board, player), us)));
+  const current = scores.reduce((sum, row, slot) => sum + row[slot], 0);
+  let best = {order: [0, 1, 2, 3], score: current};
+  for (const order of permutations([0, 1, 2, 3])) {
+    const score = order.reduce((sum, player, slot) => sum + scores[slot][player], 0);
+    if (score > best.score + 1e-12) best = {order, score};
+  }
+  return {
+    order: best.order.map(i => starters[i].id), change: best.score - current,
+    moves: best.order.flatMap((player, slot) => player === slot ? [] : [{
+      id: starters[player].id, from: player, to: slot, context: match.boards[slot].context,
+      preferred: matchupStatus(starters[player], match.boards[slot][own === 'a' ? 'b' : 'a'], match.boards[slot].context).condition === 'preferred'}]),
+  };
+}
+const permutations = items => items.length ? items.flatMap((item, i) =>
+  permutations(items.filter((_, j) => j !== i)).map(rest => [item, ...rest])) : [[]];

@@ -25,7 +25,7 @@ export function draftPolicy(engine, candidateFit, policy, seed) {
     const rating = id => engine.playerById(id).rating;
     const eligible = offer.players.filter(id => engine.canDraft(engine.playerById(id), squad));
     const highest = eligible.sort((a, b) => rating(b) - rating(a))[0];
-    const ranked = engine.rankedCandidates(offer, squad);
+    const ranked = engine.rankedCandidates(offer, squad, traits, profiles);
     const value = id => engine.draftValue(engine.playerById(id), offer.traits[id], offer.profiles[id]);
     const best = value(ranked[0]);
     let id = policy === 'rating' ? highest : ranked[0];

@@ -122,9 +122,9 @@ test('CLI captaincy results are identical across worker counts and snapshot thei
 });
 
 test('recovery planning can deliberately accept a lower current-round expectation', () => {
-  const d = engine.completeDraft(engine.initialState(), engine.random(1));
-  // Tournament seed 26 reaches a ninth round where recovery and immediate planning differ.
-  let t = engine.startTournament(d.squad, d.teamName, 26, d.traits, d.profiles);
+  const d = engine.completeDraft(engine.initialState(), engine.random(5));
+  // Tournament seed 25 reaches a ninth round where recovery and immediate planning differ.
+  let t = engine.startTournament(d.squad, d.teamName, 25, d.traits, d.profiles);
   for (let round = 0; round < 8; round++) t = engine.simulateRound(engine.applyRecommendedLineup(t));
   const own = t.teams[0], fixture = engine.roundFixtures(t).find(m => m.a === 'YOU' || m.b === 'YOU');
   const side = fixture.a === 'YOU' ? 'a' : 'b';
@@ -159,4 +159,41 @@ test('new read-only consequences preserve in-progress and completed saves byte f
   boardPlacementOptions(completed.tournament);
   assert.ok(engine.validSave(completed));
   assert.equal(JSON.stringify(engine.restoreSave(JSON.parse(saved))), saved);
+});
+
+test('specialist placement equals the best played arrangement and changes nothing until applied', async () => {
+  const {specialistOrder} = await import('../dist/squad-strategy.js');
+  const sides = new Set();
+  let moved = 0;
+  for (const format of ['swiss', 'round-robin']) {
+    let t = engine.startTournament(draft.squad, draft.teamName, 41, draft.traits, draft.profiles, format);
+    for (let round = 0; round < 11 && (round < 4 || sides.size < 2); round++) {
+      const before = structuredClone(t), current = engine.previewRound(t), fixtures = engine.roundFixtures(t);
+      sides.add(current.a === 'YOU');
+      const plan = specialistOrder(t);
+      assert.deepEqual(t, before);
+      assert.deepEqual([...plan.order].sort(), t.squad.slice(0, 4).sort());
+      let best = -Infinity;
+      for (const order of permutations(t.squad.slice(0, 4))) {
+        const played = userMatch(engine.simulateRound(engine.setBoardOrder(t, order)));
+        best = Math.max(best, total(played));
+      }
+      const applied = engine.setBoardOrder(t, plan.order), played = userMatch(engine.simulateRound(applied));
+      assert.deepEqual(engine.roundFixtures(applied), fixtures);
+      assert.ok(Math.abs(total(played) - best) < 1e-12);
+      assert.ok(Math.abs(plan.change - (total(played) - total(current))) < 1e-12);
+      assert.ok(plan.change >= 0);
+      assert.equal(plan.moves.length === 0, plan.order.every((id, i) => id === t.squad[i]));
+      for (const move of plan.moves) {
+        assert.equal(plan.order[move.to], move.id);assert.equal(t.squad[move.from], move.id);
+        assert.deepEqual(move.context, current.boards[move.to].context);
+      }
+      moved += plan.moves.length;
+      t = engine.simulateRound(t);
+    }
+  }
+  assert.equal(sides.size, 2);
+  assert.ok(moved > 0);
+  assert.equal(specialistOrder(null), null);
+  assert.equal(specialistOrder({round: 11}), null);
 });

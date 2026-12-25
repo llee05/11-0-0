@@ -70,7 +70,7 @@ test('reloading a result never duplicates it or changes its recorded date',()=>{
 });
 
 test('reports from earlier rating rules stay independently readable after active saves become incompatible',()=>{
-  const legacy={...games[0],rulesVersion:games[0].rulesVersion.replace('olympiad-8','olympiad-7')};
+  const legacy={...games[0],rulesVersion:games[0].rulesVersion.replace(/olympiad-\d+/,'olympiad-7')};
   assert.equal(restoreSave(legacy),null);
   const original=structuredClone(runs[0]);original.rulesVersion=legacy.rulesVersion;delete original.ratingRules;
   assert.ok(validRun(original));const existing=[original];
@@ -105,7 +105,7 @@ test('unreadable or inconsistent record data is rejected before rendering',()=>{
 
 test('32-team reports remain readable alongside the new 50-team field',()=>{
   const run=structuredClone(runs[0]);
-  run.rulesVersion=run.rulesVersion.replace('olympiad-8','olympiad-7');
+  run.rulesVersion=run.rulesVersion.replace(/olympiad-\d+/,'olympiad-7');
   run.rank=1;run.id="legacy-32";
   const record={w:0,d:11,l:0,mp:11,bp:22,sb:242};
   run.summary={...record};

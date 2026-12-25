@@ -25,10 +25,21 @@ const current=fixture.draft.catalogueRelease===g.CATALOGUE.release&&fixture.draf
 const retired=!current&&'the captured identity is retired; see the recovery test';
 const normalize=value=>JSON.parse(JSON.stringify(value,(_k,v)=>typeof v==='number'&&!Number.isInteger(v)?Number(v.toPrecision(12)):v));
 const memory=()=>{const map=new Map();return {getItem:k=>map.get(k)??null,setItem:(k,v)=>map.set(k,v)};};
+// Identity-independent checks still run after retirement, on the same picks under the
+// current identity: the draft as saved, and the tournament replayed to the same round.
+const currentIdentity={rulesVersion:g.RULES_VERSION,catalogueRelease:g.CATALOGUE.release};
+const currentDraft=()=>current?structuredClone(fixture.draft):{...structuredClone(fixture.draft),...currentIdentity};
+const currentActive=()=>{
+  if(current)return structuredClone(fixture.active);
+  const {challenge,...old}=structuredClone(fixture.active);
+  let t=g.startTournament(old.squad,old.teamName,old.tournament.seed,old.traits,old.profiles,old.format,old.difficulty);
+  while(t.round<old.tournament.round)t=g.simulateRound(g.applyRecommendedLineup(t));
+  return {...old,...currentIdentity,tournament:t};
+};
 
-test('a saved daily draft resumes as an ordinary draft with every pick and outstanding assignment',{skip:retired},()=>{
-  const before=structuredClone(fixture.draft),restored=g.restoreSave(fixture.draft);
-  assert.ok(restored);assert.ok(g.validSave(restored));assert.deepEqual(fixture.draft,before);
+test('a saved daily draft resumes as an ordinary draft with every pick and outstanding assignment',()=>{
+  const draft=currentDraft(),before=structuredClone(draft),restored=g.restoreSave(draft);
+  assert.ok(restored);assert.ok(g.validSave(restored));assert.deepEqual(draft,before);
   const {challenge,...ordinary}=before;
   assert.deepEqual(restored,ordinary);
   assert.deepEqual(g.restoreSave(JSON.parse(JSON.stringify(restored))),ordinary);
@@ -125,12 +136,12 @@ test('old portable backups import the active game and independent daily reports 
 });
 
 
-test('save validation accepts machine roundoff but rejects changed probabilities and malformed values',{skip:retired},()=>{
-  const rounded=structuredClone(fixture.active);
+test('save validation accepts machine roundoff but rejects changed probabilities and malformed values',()=>{
+  const valid=currentActive(),rounded=structuredClone(valid);
   rounded.tournament.rounds[0][0].boards[0].probabilities.win+=Number.EPSILON;
   assert.ok(g.validSave(rounded));assert.ok(g.restoreSave(rounded));
   for(const value of [rounded.tournament.rounds[0][0].boards[0].probabilities.win+1e-12,NaN,Infinity,null,'0.5',-Number.EPSILON,1+Number.EPSILON]){
-    const corrupt=structuredClone(fixture.active);
+    const corrupt=structuredClone(valid);
     corrupt.tournament.rounds[0][0].boards[0].probabilities.win=value;
     assert.equal(g.validSave(corrupt),false);
   }
@@ -138,12 +149,12 @@ test('save validation accepts machine roundoff but rejects changed probabilities
 
 test('after the captured identity retires, legacy saves are rejected unchanged and survive as reports',{skip:current&&'the captured identity is current'},()=>{
   for(const key of ['draft','active','completed']){
-    const before=structuredClone(fixture[key]);assert.equal(g.restoreSave(fixture[key]),null,key);assert.deepEqual(fixture[key],before,key);
+    const before=structuredClone(fixture[key]);assert.equal(g.restoreSave(fixture[key]),null,key);assert.equal(g.validSave(fixture[key]),false,key);assert.deepEqual(fixture[key],before,key);
   }
   const history=parseRunHistory(fixture.history),career=parseCareer(fixture.career);
   assert.deepEqual(recoverCompletedSave(fixture.completed,history,career.records),{run:null,record:null});
   const fresh=recoverCompletedSave(fixture.completed,[],[],oldRuns[0].completedAt);
   assert.deepEqual(fresh.run,withoutDaily(oldRuns[0]));assert.deepEqual(fresh.record,careerRecord(fresh.run));
   const parsed=parseBackup(fixture.backup);
-  assert.equal(parsed.compatible,false);assert.equal(parsed.game,null);assert.deepEqual(parsed.runs,history);
+  assert.equal(parsed.compatible,false);assert.equal(parsed.hasGame,true);assert.equal(parsed.game,null);assert.deepEqual(parsed.runs,history);
 });

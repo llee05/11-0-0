@@ -64,3 +64,19 @@ test('styles have symmetric rules, consistency narrows daily swings and form evo
   assert.notEqual(performanceSeed(1,2,'YOU','p'),performanceSeed(1,3,'YOU','p'));
   assert.notEqual(performanceSeed(1,2,'YOU','p'),performanceSeed(1,2,'AI','p'));
 });
+
+test('condition outlooks split the reference outlook by board condition without changing it', async () => {
+  const {profileOutlook, conditionOutlook, CONDITIONS} = await import('../dist/player-profile.js');
+  const {TRAITS} = await import('../dist/traits.js');
+  assert.equal(CONDITIONS.reduce((sum, c) => sum + c.weight, 0), 1);
+  for (const trait of [null, ...TRAITS.map(t => t.id)]) for (const style of STYLES.map(s => s.id)) for (const rating of [2600, 2720, 2850]) {
+    const split = conditionOutlook(trait, style, rating), whole = profileOutlook(trait, style, rating);
+    assert.equal(split.length, CONDITIONS.length);
+    const bonus = split.reduce((sum, c, i) => sum + CONDITIONS[i].weight * c.bonus, 0), draw = split.reduce((sum, c, i) => sum + CONDITIONS[i].weight * c.draw, 0);
+    assert.ok(Math.abs(bonus - whole.bonus) < 1e-9, `${trait} ${style}`);
+    assert.ok(Math.abs(draw - whole.draw) < 1e-12);
+  }
+  // A rook-ending specialist peaks only in rook endings.
+  const rook = conditionOutlook('rook', 'positional', 2720);
+  assert.ok(rook[3].bonus > rook[4].bonus + 60);
+});
