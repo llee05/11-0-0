@@ -12,6 +12,9 @@ export function beginMatchReveal(match, context) {
   });
 }
 
+// Revealed results use the match report's win and loss colours.
+const scoreClass = score => (score === 1 ? 'win' : score === 0 ? 'loss' : score === null ? '' : 'draw');
+
 function boardNote(board, opponent) {
   return board.highlight && board.opponentHighlight === opponent ? board.highlight : '';
 }
@@ -31,7 +34,7 @@ export function matchRevealMarkup() {
     <button class="primary-button" data-action="reveal-report" ${view.complete ? '' : 'disabled'}>${copy.reveal.report}</button></div>
     <ol class="reveal-boards">${view.boards.map(board => `<li data-reveal-board="${board.number}" class="${board.score === null ? '' : 'revealed'}"><span class="reveal-board-number">${copy.reveal.boardLabel(board.number)}</span>
       <div><strong>${esc(board.player)}</strong><small>${board.white ? copy.reveal.white : copy.reveal.black}<b data-own-note>${esc(boardNote(board, false))}</b></small></div>
-      <span class="board-score">${board.score === null ? copy.reveal.pending : scoreLabel(board.score, 1 - board.score)}</span><div><strong>${esc(board.opponent)}</strong><small>${board.white ? copy.reveal.black : copy.reveal.white}<b data-other-note>${esc(boardNote(board, true))}</b></small></div></li>`).join('')}</ol>
+      <span class="board-score ${scoreClass(board.score)}">${board.score === null ? copy.reveal.pending : scoreLabel(board.score, 1 - board.score)}</span><div><strong>${esc(board.opponent)}</strong><small>${board.white ? copy.reveal.black : copy.reveal.white}<b data-other-note>${esc(boardNote(board, true))}</b></small></div></li>`).join('')}</ol>
     <p class="planning-note">${copy.reveal.help}</p>
     </section></div>`;
 }
@@ -64,7 +67,9 @@ export function updateMatchReveal() {
     row.classList.toggle('revealed', board.score !== null);
     row.querySelector('[data-own-note]').textContent = boardNote(board, false);
     row.querySelector('[data-other-note]').textContent = boardNote(board, true);
-    row.querySelector('.board-score').textContent = board.score === null
+    const score = row.querySelector('.board-score');
+    score.className = `board-score ${scoreClass(board.score)}`;
+    score.textContent = board.score === null
       ? copy.reveal.pending : scoreLabel(board.score, 1 - board.score);
   }
   const pause = root.querySelector('[data-action="reveal-pause"]');

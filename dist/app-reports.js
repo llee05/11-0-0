@@ -179,7 +179,7 @@ function decisiveList(run, review, archived) {
       archived ? ` data-id="${esc(run.id)}"` : ''} data-round="${d.round}"><span class="decisive-round">${
       notes.decisiveBoard(d.round, d.board)}</span><strong>${esc(notes.decisiveResult[d.score](d.player, d.opponent))}</strong>` +
       `<small>${notes.decisiveMatch[d.match](scoreLabel(d.points, 4 - d.points))}${
-        tags.length ? ` · ${tags.map(esc).join(' · ')}` : ''}</small><span class="sr-only">${
+        tags.length ? ` <span class="decisive-tags">${tags.map(esc).join(' · ')}</span>` : ''}</small><span class="sr-only">${
       notes.decisiveReview(d.round, d.board)}</span></button></li>`;
   }).join('')}</ol>`;
 }
