@@ -69,3 +69,78 @@ test('perfect and tiebreak finishes use recorded names, scores and boards even w
   assert.equal(victoryMarkup([second, winner], match), '');
   assert.deepEqual(match, original);
 });
+
+import {decisiveBoards, clinchingBoard, tournamentReview} from '../dist/tournament-story.js';
+import {storyPanel} from '../dist/app-reports.js';
+import {syntheticRun, opponents} from './synthetic-run.mjs';
+const win = [1, 1, 0.5, 0], sweep = [1, 1, 1, 1];
+const roundsOf = (list) => list.map((round, i) => ({opponent: opponents(i), ...round}));
+
+test('decisive boards list only narrow matches and name the board that settled them', () => {
+  const run = syntheticRun(roundsOf([
+    {scores: win}, {scores: sweep}, {scores: [0, 0.5, 1, 0]},
+    {scores: [1, 0, 0.5, 0.5], lineup: [0, 1, 2, 4], players: {4: {streak: 0, traitBonus: 56}}},
+    ...Array(7).fill({scores: sweep}),
+  ]));
+  const decisive = decisiveBoards(run);
+  assert.deepEqual(decisive.map(d => [d.round, d.board, d.match, d.score]),
+    [[1, 3, 'win', 0.5], [3, 4, 'loss', 0], [4, 4, 'draw', 0.5]]);
+  assert.deepEqual(decisive.map(d => d.player), ['P3', 'P4', 'P5']);
+  assert.equal(decisive[2].rested, true);
+  assert.equal(decisive[2].specialist, true);
+  assert.equal(decisive[2].trait, 56);
+  assert.ok(decisive.slice(0, 2).every(d => !d.rested && !d.specialist));
+});
+
+test('the clinching board needs a title decided in the final round, except in a perfect run', () => {
+  const perfect = syntheticRun(roundsOf([...Array(10).fill({scores: sweep}), {scores: win}]));
+  assert.equal(perfect.rank, 1);
+  assert.deepEqual(clinchingBoard(perfect), {round: 11, board: 3, playerId: 'S:2', player: 'P3',
+    opponent: `${opponents(10)} board 3`, score: 0.5, perfect: true});
+  // Already 19 points after ten rounds: first place was secure before the last match.
+  const secure = syntheticRun(roundsOf([{scores: [1, 0, 0.5, 0.5]}, ...Array(9).fill({scores: sweep}), {scores: win}]));
+  assert.equal(secure.rank, 1);
+  assert.equal(clinchingBoard(secure), null);
+  // Team A wins every other match. Level going in, only the final win secures first.
+  const a = {other: 4}, race = syntheticRun(roundsOf([
+    {scores: [0, 0.5, 1, 0]}, {scores: sweep, ...a}, {scores: sweep, ...a}, {scores: [1, 0, 0.5, 0.5]},
+    {scores: sweep, ...a}, {scores: sweep, ...a}, {scores: sweep}, {scores: sweep, ...a}, {scores: sweep, ...a},
+    {scores: sweep}, {scores: win, ...a},
+  ]));
+  assert.equal(race.rank, 1);
+  assert.equal(clinchingBoard(race)?.board, 3);
+  assert.equal(clinchingBoard(race).perfect, false);
+});
+
+test('the review totals recorded trait, fatigue and rest values without inventing forecasts', () => {
+  const rounds = roundsOf(Array.from({length: 11}, (_, i) => ({scores: sweep, lineup: i % 2 ? [0, 1, 2, 4] : [0, 1, 2, 3],
+    players: {0: {fatigue: i, traitBonus: i === 2 ? 64 : -8}, 4: {streak: 0}, 3: {streak: i ? 0 : 0}}})));
+  const run = syntheticRun(rounds), before = structuredClone(run), review = tournamentReview(run);
+  assert.deepEqual(run, before);
+  assert.deepEqual(review.specialist, {games: 1, points: 1, elo: 64});
+  assert.equal(review.fatigue.games, 10);
+  assert.equal(review.fatigue.elo, 55);
+  assert.deepEqual(review.fatigue.peak, {playerId: 'S:0', player: 'P1', fatigue: 10, round: 11});
+  assert.deepEqual(review.full.map(p => p.player), ['P1', 'P2', 'P3']);
+  // Boards 4 alternate between P4 and P5, so every appearance after round one follows a rest.
+  assert.deepEqual(review.returns, {games: 10, points: 10});
+  assert.equal(review.forecast.points, 44);
+  assert.ok(Math.abs(review.forecast.expected - 44 * 0.55) < 1e-9);
+  for (const r of run.rounds) for (const b of r.match.boards) delete b.probabilities;
+  assert.equal(tournamentReview(run).forecast, null);
+});
+
+test('the real report review stays consistent with the story and renders escaped notes', () => {
+  const review = tournamentReview(run), story = tournamentStory(run);
+  assert.ok(review.decisive.every(d => Math.abs(d.points - 2) <= 0.5));
+  assert.ok(Math.abs(review.forecast.expected - story.players.reduce((sum, p) => sum + p.expected, 0)) < 1e-9);
+  if (run.rank !== 1) assert.equal(review.clincher, null);
+  const hostile = syntheticRun(roundsOf([{scores: win}, ...Array(10).fill({scores: sweep})]),
+    {names: ['<b>One</b>', 'Two & Co', 'Three', 'Four', 'Five']});
+  hostile.rounds[0].match.boards[2].b.name = '<img src=x>';
+  const markup = storyPanel(hostile);
+  assert.doesNotMatch(markup, /<img src=x>|<b>One<\/b>/);
+  assert.match(markup, /&lt;img src=x&gt;/);
+  assert.match(markup, /Decisive boards/);
+  assert.match(markup, /Round 1 · Board 3/);
+});

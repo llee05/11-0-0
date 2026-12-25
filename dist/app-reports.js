@@ -5,7 +5,7 @@ import { ui } from './app-state.js';
 import { esc, scoreLabel, boardReadout, label } from './app-markup.js';
 import { contextLabel } from './traits.js';
 import { standings } from './engine.js';
-import { tournamentStory, titleDetails, decidingBoard } from './tournament-story.js';
+import { tournamentStory, tournamentReview, titleDetails, decidingBoard } from './tournament-story.js';
 export function userMatch(round, game = ui.state) {
   const m = game.tournament.rounds[round - 1]?.find((m) => m.a === 'YOU' || m.b === 'YOU');
   if (!m) return null;
@@ -25,6 +25,7 @@ export function matchReport(round, game = ui.state) {
       `<p>${copy.tournament.awaitingHelp}</p></div>`
     );
   const result = match.ourPoints > 2 ? 'Victory' : match.ourPoints === 2 ? 'Draw' : 'Defeat';
+  const decision = decidingBoard(match);
   return (
     `<div class="match-heading"><h2 class="match-heading-title"><span>ROUND ${
       String(round).padStart(2, '0')
@@ -58,7 +59,9 @@ export function matchReport(round, game = ui.state) {
             scoreLabel(points, 1 - points)
           }</span><div><strong>${playerName(other)}</strong>${
             boardReadout(other, true, game.formElo)
-          }</div><small class="board-condition">${esc(contextLabel(b.context))}</small></div>`;
+          }</div><small class="board-condition">${esc(contextLabel(b.context))}${
+            decision?.number === i + 1 ? `<b class="board-decider ${decision.result}">${{win: copy.reveal.winsMatch, draw: copy.reveal.drawnMatch, loss: copy.reveal.losesMatch}[decision.result]}</b>` : ''
+          }</small></div>`;
         })
         .join('')
     }</div>`
@@ -152,31 +155,65 @@ export function victoryMarkup(rows, lastMatch, archived = false) {
     </div></div>`;
 }
 
+const decimal = (n) => (Math.round(n * 10) / 10).toFixed(1);
+// Short notes from recorded board modifiers and results. No counterfactuals.
+function reviewNotes(review) {
+  const notes = copy.tournament, items = [];
+  if (review.forecast) items.push(notes.forecastNote(label(review.forecast.points), decimal(review.forecast.expected)));
+  const trait = review.specialist;
+  items.push(trait.games ? notes.traitNote(trait.games, Math.round(trait.elo / trait.games), label(trait.points)) : notes.noTraitNote);
+  const fatigue = review.fatigue;
+  items.push(fatigue.games ? `${notes.fatigueNote(fatigue.games, label(fatigue.elo))} ${
+    notes.fatiguePeak(fatigue.peak.player, label(fatigue.peak.fatigue), fatigue.peak.round)}` : notes.noFatigueNote);
+  if (review.full.length) items.push(notes.everyRound(review.full.map(p => notes.finalLoad(p.player, p.load)).join(', ')));
+  items.push(review.returns.games ? notes.returnNote(review.returns.games, label(review.returns.points)) : notes.noReturnNote);
+  return items;
+}
+
+function decisiveList(run, review, archived) {
+  const notes = copy.tournament;
+  if (!review.decisive.length) return `<p class="planning-note">${notes.noDecisive}</p>`;
+  return `<ol class="decisive-boards">${review.decisive.map(d => {
+    const tags = [d.rested && notes.rested, d.specialist && notes.traitTag(label(d.trait))].filter(Boolean);
+    return `<li class="${d.match}"><button data-action="${archived ? 'run-round' : 'story-round'}"${
+      archived ? ` data-id="${esc(run.id)}"` : ''} data-round="${d.round}"><span class="decisive-round">${
+      notes.decisiveBoard(d.round, d.board)}</span><strong>${esc(notes.decisiveResult[d.score](d.player, d.opponent))}</strong>` +
+      `<small>${notes.decisiveMatch[d.match](scoreLabel(d.points, 4 - d.points))}${
+        tags.length ? ` · ${tags.map(esc).join(' · ')}` : ''}</small><span class="sr-only">${
+      notes.decisiveReview(d.round, d.board)}</span></button></li>`;
+  }).join('')}</ol>`;
+}
+
 export function storyPanel(run, archived = false) {
   const story = tournamentStory(run),
+    review = tournamentReview(run, story),
+    notes = copy.tournament,
     leader = story.players[0],
     upset = story.upset,
-    closest = story.closest;
+    closest = story.closest,
+    titleId = archived ? 'run-story-title' : 'story-title';
   return (
-    `<section class="tournament-story" aria-label="Tournament story">` +
-    `<h2>${copy.tournament.summary}</h2>${archived && run.rank === 1 ?
+    `<section class="tournament-story" aria-labelledby="${titleId}">` +
+    `<h2 id="${titleId}">${notes.summary}</h2>${archived && run.rank === 1 ?
       `<div class="round-intro">${victoryMarkup(run.standings, run.rounds.at(-1).match, true)}</div>` : ''}
-    <div class="story-highlights"><article><span>TOP SCORER</span><strong>${
+    <div class="story-highlights"><article><span>${notes.topScorer}</span><strong>${
       playerName(run.squad.find(p => p.id === leader.id))
-    }</strong><p>${label(leader.points)} points from ${leader.games} games</p></article>
-    <article><span>BIGGEST UPSET WIN</span><strong>${
-      upset ? esc(upset.player) : 'No underdog wins'
+    }</strong><p>${notes.scorerLine(label(leader.points), leader.games)}</p></article>
+    <article><span>${notes.upsetWin}</span><strong>${
+      upset ? esc(upset.player) : notes.noUpset
     }</strong><p>${
       upset
-        ? `Round ${upset.round} vs ${esc(upset.opponent)} · ${
-          Math.round(upset.win * 100)
-        }% pre-match win chance`
-        : 'Your board wins came with at least equal expected chances.'
+        ? esc(notes.upsetLine(upset.round, upset.opponent, Math.round(upset.win * 100)))
+        : notes.noUpsetHelp
     }</p></article>
-    <article><span>CLOSEST MATCH</span><strong>${
+    <article><span>${notes.closest}</span><strong>${
       scoreLabel(closest.points, 4 - closest.points)
-    }</strong><p>Round ${closest.round} vs ${esc(closest.opponent)}</p></article></div>
-    <h3>Your place after each round</h3><ol class="rank-trail">${
+    }</strong><p>${esc(notes.closestLine(closest.round, closest.opponent))}</p></article></div>
+    <div class="story-columns"><div class="story-review"><h3>${notes.review}</h3><ul class="review-notes">${
+      reviewNotes(review).map(item => `<li>${esc(item)}</li>`).join('')
+    }</ul></div><div class="story-decisive"><h3>${notes.decisiveTitle}</h3><p class="planning-note">${
+      notes.decisiveHelp}</p>${decisiveList(run, review, archived)}</div></div>
+    <h3>${notes.rankTrail}</h3><ol class="rank-trail">${
       story.ranks
         .map(
           (r) =>
@@ -186,26 +223,25 @@ export function storyPanel(run, archived = false) {
                 : ''
             } data-round="${r.round}"><span>R${r.round}</span><strong>#${
               r.rank
-            }</strong><small>${r.mp} MP</small><span class="sr-only">${copy.tournament.reviewRound(r.round, r.rank, run.standings.length)}</span></button></li>`,
+            }</strong><small>${r.mp} MP</small><span class="sr-only">${notes.reviewRound(r.round, r.rank, run.standings.length)}</span></button></li>`,
         )
         .join('')
     }</ol>
-    <div class="report-table-wrap" tabindex="0" role="region" aria-label="Player scoreboard">` +
-    `<table class="player-scoreboard"><caption>Your five · individual board scores</caption><thead><tr>` +
-    `<th scope="col">Player</th><th scope="col">Games</th><th scope="col">W–D–L</th>` +
-    `<th scope="col">Points</th><th scope="col">Forecast total</th></tr></thead><tbody>${
+    <div class="report-table-wrap" tabindex="0" role="region" aria-label="${notes.scoreboardLabel}">` +
+    `<table class="player-scoreboard"><caption>${notes.scoreboard}</caption><thead><tr>${
+      notes.scoreboardColumns.map(name => `<th scope="col">${name}</th>`).join('')}</tr></thead><tbody>${
       story.players
         .map(
           (p) =>
             `<tr><th scope="row">${playerName(run.squad.find(e => e.id === p.id))}</th><td>${p.games}</td><td>${p.w}–${p.d}–${
               p.l
             }</td><td><strong>${label(p.points)}</strong></td><td>${
-              p.expected === null ? 'Unavailable' : p.expected.toFixed(2)
+              p.expected === null ? notes.unavailable : p.expected.toFixed(2)
             }</td></tr>`,
         )
         .join('')
     }</tbody></table></div>
-    <p class="planning-note">${copy.tournament.forecastHelp}</p></section>`
+    <p class="planning-note">${notes.forecastHelp}</p></section>`
   );
 }
 export function ordinal(n) {

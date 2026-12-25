@@ -19,6 +19,7 @@ import { enableOffline, useOfflineUpdate } from './app-offline.js';
 import { endMatchReveal } from './app-reveal.js';
 import { runHistory, runDetails } from './app-run-history.js';
 import { runComparison } from './app-run-comparison.js';
+import { resultCardDialog, downloadCard, shareCard, copyCardText } from './app-result-card.js';
 import { rules, teamProfiles, traitsGuide, ratingGuide } from './app-guides.js';
 import { playerExplorer, playerHistory, renderPeople } from './app-player-explorer.js';
 import {
@@ -356,6 +357,10 @@ export function registerEvents() {
     if (action === 'reset') reset();
     if (action === 'confirm-reset') newDraft();
     if (action === 'share') await share();
+    if (action === 'result-card') resultCardDialog(target.dataset.id);
+    if (action === 'card-download') await downloadCard();
+    if (action === 'card-share') await shareCard();
+    if (action === 'card-copy') await copyCardText();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ui.reveal?.setPaused(true);
