@@ -161,31 +161,31 @@ export const copy = {
     // Additions to existing approved style notes. Each paragraph retains its own evidence.
     styles: {
       "chessmetrics:19593": {
-        text: "Capablanca placed endgame study at the centre of chess improvement. Botvinnik described the depth beneath his apparently simple positions, while Tal singled out his technique. His reputation for clarity rests on the handling of the pieces and the conversion of advantages, as well as on combinations.",
+        text: "Capablanca placed endgame study at the centre of chess improvement. Botvinnik described the depth beneath the simplicity of his games, and Tal said that everyone who hopes to reach the top tries to learn from his subtle technique.",
         sources: ["https://museum.fide.com/champions/jose-raul-capablanca"],
       },
       "chessmetrics:2138": {
-        text: "Euwe described Alekhine’s attacks as carefully prepared sequences of threats. An initial assault could draw the defence into place for a second wave. He also kept favourable endgames in view, so the combinations were part of a broader plan rather than an obligation to attack at every turn.",
+        text: "Euwe described Alekhine’s attacks as carefully prepared sequences of threats. An initial assault could draw the defence into place for a second wave. During these combinations, Euwe added, Alekhine never lost sight of simplifications that could reach a favourable or won ending.",
         sources: ["https://museum.fide.com/champions/alexander-alekhin"],
       },
       "historical:tal mikhail n": {
-        text: "Tal repeatedly sought the initiative through combinations and material sacrifices. His willingness to enter positions that were difficult to calculate put practical demands on the defender. That attacking reputation sits alongside a later run of 95 competitive games without defeat in 1973–1974; it does not describe every phase of his career.",
+        text: "Tal repeatedly sought the initiative through combinations and material sacrifices. Spassky recalled telling him during analysis that his sacrifices did not work; Tal answered that he knew, but wanted to play them. The reputation does not cover every phase of his career: between October 1973 and October 1974 he played 95 competitive games without defeat.",
         sources: ["https://museum.fide.com/champions/mikhail-tal"],
       },
       "fide:4100026": {
-        text: "Karpov described himself as an active positional player. In his own account, strong endgame play went together with resourceful defence: he looked for ways to resist positions that others might abandon. His preference for positional play therefore included both converting advantages and saving difficult games.",
+        text: "Karpov described himself as an active positional player. In his own account, strong endgame play went together with resourceful defence: he looked for ways to resist positions that others might abandon. He called himself stubborn, a fighter who never gave up.",
         sources: ["https://bigthink.com/videos/big-think-interview-with-anatoly-karpov/"],
       },
       "fide:4100018": {
-        text: "Kasparov’s preparation developed alongside the arrival of strong chess computers. Karpov credited his early adoption of them, and Kramnik emphasised how readily he absorbed new ideas. His opening work was part of an adaptable approach, with sustained tension and the initiative recurring in his own accounts of competitive play.",
+        text: "Kasparov’s preparation developed alongside the arrival of strong chess computers. Karpov credited his early adoption of them, and Kramnik emphasised how readily he absorbed new ideas. Kasparov’s own maxims return to letting tension persist and to the attacker’s advantage.",
         sources: ["https://museum.fide.com/champions/garry-kasparov"],
       },
       "fide:4101588": {
-        text: "In a 2006 interview, Kramnik identified positional play and endgames as his strengths. Discussing what he valued in a game, he put accuracy and depth of ideas ahead of the number of sacrifices. The account gives a more precise picture than treating every quiet position as cautious play.",
+        text: "In a 2006 interview, Kramnik identified positional play and endgames as his strengths. He said he enjoyed pure positional games as much as complicated ones, and valued the quality of play over its style: a complicated game full of sacrifices and mistakes gave him less pleasure.",
         sources: ["https://en.chessbase.com/post/kramnik-on-health-plans-and-computers"],
       },
       "fide:1503014": {
-        text: "Carlsen’s opponents and colleagues repeatedly point to his persistence. Kasparov described the difficulty of escaping his pressure, while Anand stressed his willingness to play a game through to its end. His study of classic games accompanies extensive experience at fast time controls, rather than a reliance on opening preparation alone.",
+        text: "Carlsen’s opponents and colleagues repeatedly point to his persistence. Kasparov described the difficulty of escaping his pressure, while Anand stressed his willingness to play a game through to its end. Peter Heine Nielsen notes that thousands of fast online games went together with careful study of the classics.",
         sources: ["https://museum.fide.com/champions/magnus-carlsen"],
       },
     },
@@ -546,8 +546,8 @@ export const copy = {
       0.5: (number, _name, variant) => variant ? `Board ${number} is drawn.` : `Board ${number}: half a point each.`,
       0: (number, name, variant) => variant ? `Board ${number}: ${name} loses.` : `Board ${number} goes to the opposition.`,
     },
-    upset: (number, name, gap) => `Board ${number}: ${name} wins against a ${gap}-point higher game rating.`,
-    reverseUpset: (number, name, gap) => `Board ${number}: ${name} wins despite a ${gap}-point lower game rating.`,
+    upset: (number, name, gap) => `Board ${number}: ${name} beats an opponent whose game rating is ${gap} points higher.`,
+    reverseUpset: (number, name, gap) => `Board ${number}: ${name} wins despite a game rating ${gap} points lower.`,
     level: "The match is level.", ahead: "Your team leads.", behind: "Your team trails.",
     secured: "The match win is secured. Board points remain at stake.",
     conceded: "The opposition has secured the match. Board points remain at stake.",
@@ -584,8 +584,8 @@ export const copy = {
     partialImport: "The game was imported, but some records could not be saved. Keep the backup file.",
     preview: "Backup contents",
     loaded: "Latest game loaded.",
-    incompatibleSave: "The game rules or archive have changed. Your previous save is preserved in a backup; a fresh draft is ready.",
-    incompatibleRecorded: "The game rules or archive have changed. Your completed tournament is recorded as a report, and the save is preserved in a backup. A fresh draft is ready.",
+    incompatibleSave: "The game rules or player catalogue have changed. Your previous save is preserved in a backup; a fresh draft is ready.",
+    incompatibleRecorded: "The game rules or player catalogue have changed. Your completed tournament is recorded as a report, and the save is preserved in a backup. A fresh draft is ready.",
     historyUnreadable: "Your unreadable best-run records were preserved in a backup. New completed runs can be recorded.",
     historyUnavailable: "Best-run records could not be loaded. Browser storage is unavailable; new records will last for this tab only.",
     backupBlocked: "Your previous save could not be backed up. Its original browser copy is preserved; this new game lasts in this tab until you download it.",
