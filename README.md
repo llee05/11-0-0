@@ -62,7 +62,7 @@ The read-only audit freezes the top decile of 10,000 seeded Quick Draft squads b
 node scripts/audit-drafts.mjs --runs 256 --workers 4 --output /tmp/drafts.json
 ```
 
-Compare the highest eligible game rating, Quick Draft’s individual estimate and a preference for new specialist options among close alternatives. Every squad uses the same reserve planner and board-order search in all six fields. The read-only audit includes seed offsets, frozen source hashes, exact assignments, per-pick decisions and paired outcomes. See [the 16 December draft comparison](reports/draft-strategy-2026-12-16.md). `--candidate <directory>` adds a fourth policy: Quick Draft from another copy of `dist/` on the same seeds. Its squads play with this working tree's engine, and `pairedVsProfile` compares them with this tree's Quick Draft.
+Compare the highest eligible game rating, Quick Draft’s individual estimate and a preference for new specialist options among close alternatives. Every squad uses the same reserve planner and board-order search in all six fields. The read-only audit includes seed offsets, frozen source hashes, exact assignments, per-pick decisions and paired outcomes. See [the 16 December draft comparison](reports/draft-strategy-2026-12-16.md). `--candidate <directory>` adds a fourth policy: Quick Draft from another copy of `dist/` on the same seeds. Its squads play with this working tree's engine, and `pairedVsProfile` compares them with this tree's Quick Draft. See [the draft quality report](reports/draft-quality-2026-12-25.md).
 
 ## Captaincy audit
 
