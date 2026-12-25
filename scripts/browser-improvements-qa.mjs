@@ -30,7 +30,8 @@ try{
   await page.getByRole('button',{name:'Compare candidates'}).click();
   assert.equal(await page.locator('.comparison-card').count(),5);
   assert.deepEqual(await page.locator('.comparison-card .draft-fit').allTextContents(),fitNotes);
-  assert.match(await page.locator('.comparison-grid').textContent(),/reference board score/);
+  const comparisonText=await page.locator('.comparison-grid').textContent();
+  assert.match(comparisonText,/squad estimate/);assert.match(comparisonText,/Player \d+(\.\d)?% · squad fit [+−-]?\d/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),before);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));}
   const id=await page.locator('.comparison-card [data-action="pick"]').first().getAttribute('data-id');
@@ -82,7 +83,7 @@ try{
   await expertPage.goto(url);await expertPage.getByRole('button',{name:'Expert Ratings hidden'}).click();
   await expertPage.getByRole('button',{name:'Draw an offer'}).click();await expertPage.getByRole('button',{name:'Compare candidates'}).click();
   const expertText=await expertPage.locator('.comparison-grid').textContent();
-  assert.ok(!/reference board score|game Elo|Best available estimate/.test(expertText));
+  assert.ok(!/squad estimate|squad fit|game Elo|Best available estimate/.test(expertText));
   assert.equal(await expertPage.locator('.comparison-card').count(),5);
   assert.equal(await expertPage.locator('.comparison-card .draft-fit').count(),5);
   assert.ok((await expertPage.locator('.draft-fit').allTextContents()).every(text=>!/\d|Elo|%|rank/.test(text)));
