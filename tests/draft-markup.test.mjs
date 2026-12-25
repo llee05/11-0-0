@@ -1,4 +1,4 @@
-// Draft markup: the Classic squad estimate on offer cards, the
+// Draft and squad markup: the Classic squad estimate on offer cards, the
 // aligned candidate comparison and Expert privacy. A Node markup harness
 // receives generated strings; browser layout is covered by the QA scripts.
 import test from 'node:test';
@@ -8,6 +8,7 @@ import {readCatalogue} from '../server/catalog.mjs';
 import {openDatabase} from '../server/sqlite.mjs';
 import {ui} from '../dist/app-state.js';
 import {renderDraft, compareDraft} from '../dist/app-draft.js';
+import {renderTournament} from '../dist/app-tournament.js';
 
 const db = openDatabase(':memory:');
 try {game.configureCatalogue(await readCatalogue(db));} finally {db.close();}
@@ -59,4 +60,15 @@ test('Expert hides rating-derived estimates on offer cards and in the comparison
   for (const html of [renderDraft(), comparison()]) {
     assert.doesNotMatch(html, /candidate-estimate|squad estimate|squad fit|best-estimate|\d{4}<\/strong> game Elo/);
   }
+});
+
+test('the squad column uses sentence-case readouts and hides decorative status marks', () => {
+  const completed = game.completeDraft(draft, game.random(23));
+  const tournament = game.startTournament(completed.squad, completed.teamName, 831, completed.traits, completed.profiles);
+  ui.state = {...completed, phase: 'tournament', tournament: game.simulateRound(tournament)};
+  ui.view = 'matches';
+  const html = renderTournament().split('<div class="live-squad">')[1];
+  assert.match(html, /\d{4} game Elo · \d{4} source/);
+  assert.doesNotMatch(html, /CONSECUTIVE ROUNDS|GAME ELO ·/);
+  assert.equal((html.match(/class="energy[^"]*" aria-hidden="true"/g) || []).length, 5);
 });

@@ -1055,3 +1055,35 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
   .match-score>div>strong{font-size:16px;overflow-wrap:break-word;hyphens:auto}
   .result-card-preview svg{max-height:none}
 }
+
+/* Compact player readouts: trait, style and form share one line, with the
+   stamina and consistency levels beneath, so match reports and the squad
+   column stay short on phones without hiding any value. */
+.board-result>div,.live-player>strong{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:5px}
+.board-result>div>*,.live-player>strong>*{flex-basis:100%;margin-top:0}
+.board-result>div>.trait-badge,.live-player>strong>.trait-badge{flex-basis:auto;margin:0}
+.board-result>div>.player-profile,.live-player>strong>.player-profile{display:contents}
+.board-result>div>:not(strong,.trait-badge,.player-profile),.live-player>strong>:not(.player-name,.trait-badge,.player-profile){order:2}
+.board-result .profile-levels,.live-player .profile-levels{order:1;flex-basis:100%}
+.board-result>div>strong,.live-player>strong>.player-name{margin-bottom:1px}
+.board-result .board-breakdown{margin-top:2px}
+.live-player{align-items:flex-start}
+.live-player-position,.live-player>span:nth-child(2){line-height:32px}
+
+/* Standings and the player scoreboard: names get the room and a reading size. */
+.mini-leaderboard .crosstable .team-column{width:56%}
+.mini-leaderboard-heading .text-button{font-size:14px}
+.player-scoreboard tbody th{font-weight:400}
+.player-scoreboard tbody .player-name{font-size:16px}
+.decisive-tags{white-space:nowrap}
+
+/* Reveal: pending boards recede; revealed results take the report colours. */
+.reveal-boards .board-score{border:1px dashed var(--line);background:transparent;color:var(--muted);font-weight:500}
+.reveal-boards li.revealed .board-score{border:1px solid var(--line);background:var(--surface-inset);color:var(--ink);font-weight:700}
+.reveal-boards li.revealed .board-score.win{background:var(--success-surface);border-color:var(--success-line);color:var(--success-text)}
+.reveal-boards li.revealed .board-score.loss{background:var(--danger-surface);border-color:var(--danger-line);color:var(--danger-text)}
+.reveal-controls .primary-button:disabled{opacity:1;background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.reveal-controls .secondary-button:disabled{color:var(--muted);border:1px dashed var(--line);background:transparent}
+
+/* Result card actions keep their labels on one line at phone widths. */
+.result-card-actions .primary-button{justify-content:center;gap:12px;padding-inline:14px;white-space:nowrap}
