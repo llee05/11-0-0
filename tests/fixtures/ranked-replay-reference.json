@@ -3,39 +3,39 @@
  "identity": {
   "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
   "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
-  "opponentPolicy": "historical-fields-2",
+  "opponentPolicy": "historical-fields-3",
   "rankedVersion": 1
  },
  "games": [
   {
    "difficulty": "normal",
    "format": "swiss",
-   "gameDigest": "020737671ad0d70f58013b3546726de823f866d0eca5fc330ce7ba9cae86b022"
+   "gameDigest": "217542c6f92fa57f7f143c7a8e1b19befbb93516e462946101746f9c4f534c53"
   },
   {
    "difficulty": "normal",
    "format": "round-robin",
-   "gameDigest": "40eba6e5a79dae6c66343d7ba7f6e1edb142a544b2991053f8d1a20fceb49610"
+   "gameDigest": "952275dd0e11b3dd57d4ef3e9db849b2eb1c54bdd52e0593b193463afa2fb7be"
   },
   {
    "difficulty": "master",
    "format": "swiss",
-   "gameDigest": "9c1b29d62c9ad2702f6dc36dcbcbd4bf47f6cc42b1941aa6c1383bc5c55c87c1"
+   "gameDigest": "f50ec28790579614383b177055383482241ee2345449d7c1acceb67ffe58c9ca"
   },
   {
    "difficulty": "master",
    "format": "round-robin",
-   "gameDigest": "cf61c5e78e10480823aa6c8197bca2ed76b506aadaa6cdda29c1eea103f368e5"
+   "gameDigest": "8a3298bd2659bc08018ba5a8f4a8daeab216e1db61a7086703fbc8186b320ccd"
   },
   {
    "difficulty": "grandmaster",
    "format": "swiss",
-   "gameDigest": "8f00c0a89ddbc8a44f839532a955524222b409339f19f9de3e299323de514cd5"
+   "gameDigest": "d910a0f04dac5fb2c04902d20aa015a57bf7f8a2dd53e12a0fda2a2074e8d86c"
   },
   {
    "difficulty": "grandmaster",
    "format": "round-robin",
-   "gameDigest": "263778eee0162e671b8b8f2f8a22c158bd54f32668539bf8fb50838ee7305163"
+   "gameDigest": "d3d7c49b729255f8264118e0da306045ff74e4443dc988c1405772575e12b3d4"
   }
  ],
  "rounds": [
@@ -50,10 +50,10 @@
     "f35fb2de3cf205423d324f0f914ae020ba296ffb241e7a54a350b54a8d09b98c",
     "2168f8039a3336a6cf95c4d52a7a32ed5ca942ab548851bf3b5c02300743c36c",
     "cccb419e562b5579376543f3c88e7eb6139bbcd6182fd197a53a6236aaa96c87",
-    "eb209ccaa176518770029903e860a3fc2691282363ffd0d8faa4152440b65ed6",
-    "49ccb185c111ddf9b4421f374cd5610fb707fd88cc3d4df345b15b21b2ce3c83",
-    "88311f5ba0d64abf1bf05f3e39411933d30cf00100e60469f7caa46e5e13bad7",
-    "123764d0dfad0bac48bb54f3a3187dae29617d6fdbf50d8aecdaed43d328eeb7"
+    "317a8157db542a1a022233e7f23aa96304dda737044becd3fcdb21ca54047ff6",
+    "35f0b9b4260e4f9971d60023a75461b44a87f3e966c5dde1eb0ee0184fef2d45",
+    "30366929a44c0d035d7b437b6168fe36aa63846bb054cddbb20d9d97b9621b83",
+    "772b2c0a40c380a7c928036805ec84c976310b1c77cc95d09fb83f9e1cbceb06"
    ]
   },
   {
@@ -61,16 +61,16 @@
    "format": "round-robin",
    "rounds": [
     "5586fc1eae844eff24cb49d8a6cecc5848d8de852cbd3861df18e19f47063dd7",
-    "ebd758c4fb3d60158a7c648692bd429d72b11588d0a05590b3574fd753a8cfe6",
-    "5045e63d8c760731a9a962cc63bdbd8bce99814e8da083e5bd47c115da94e694",
-    "74873fcb76fb80544e337842c5fb7981281c7dc5e42f147e44ca33fe8d25d4c1",
-    "44c941e9659752626ec9c5a49b520a30403221e6b713f07dbdf564292ec3ba8d",
-    "e606c5e90721335fe44c59afe001176b09a955f284cc114d89cf81d859250028",
-    "56d6af3b6c98606303ae4d4aaef2afa0aa3bb2ed7851b08c18aa3560b9777884",
-    "2d60e034271c584df23da1a7dc837a2136e8d8e4c7d284aab8b0b61e63fd48db",
-    "03341e8168a02624cd74d538c2abd587668010c2d6e75b94b37685934b734a67",
-    "50b4ce5a50cd773017b89bd8ea4f6257aeeef1958d24cdf1ca67587e5c92aa11",
-    "80c8d760d5abb19f90884a0d866fbf2e5bf858c1f2abe66335c782ea6c311c51"
+    "91ee22eb88d57fcb7558e0cbff7f4338221bbe68ed2de29503926a390da0fdf8",
+    "2ae2636eec10d53e83966a60b84a616fe07e65dec733227406e321343f656d79",
+    "90b33b76ee52a0d61a8698aa75fa10bacb02507db12cef72d6439fe277d7792a",
+    "17a9886504a4463d4292adc0122f736992e560da3f973a6c84a34c34078235a2",
+    "8a093e0dad04345ff7649710b616c158bb937b20772948e01e0892328c4b325b",
+    "d1c3a3eef1e99d170cffb8a3a317bd3d8feb55e970fe4bb3ff4fc81d72928152",
+    "6bef44efd821765ac24644bf142ed4d0432241c7dcdb18ae6b5c606b1eb23e25",
+    "4c41ed6db2da55ca446a152800cf2c08924d375f1caf9244d52720fe487f20c1",
+    "e432a293c8c9b6e779d2b6df92d58e6cd700528e5fe925d9a51a4da6d2450587",
+    "d027082f423aeb77a8322c0f8bf02f58dc3412f53cb045d63d7ebffd2953e0fe"
    ]
   }
  ]
