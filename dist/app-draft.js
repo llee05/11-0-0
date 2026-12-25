@@ -28,7 +28,7 @@ import {
   eraNotice,
 } from './app-markup.js';
 import { traitById, TRAIT_CONDITIONS } from './traits.js';
-import { SWINGS, FORM_ELO } from './player-profile.js';
+import { SWINGS } from './player-profile.js';
 import { candidateFit, squadFit } from './squad-strategy.js';
 
 function fitNotes(trait, profile, available = true, squad = ui.state.squad) {
@@ -143,62 +143,49 @@ function squadPanel() {
 
 export function compareDraft() {
   if (ui.state.phase !== 'draft' || !ui.state.offer) return;
-  const offer = ui.state.offer,
+  const offer = ui.state.offer, c = copy.draft,
     classic = ui.state.mode === 'classic';
   const estimates = classic ? draftEstimates(offer, ui.state.squad, ui.state.traits, ui.state.profiles) : [];
+  // Each card has the same seven rows so that the grid can align them across
+  // candidates: heading, rating, estimate, trait, profile, notes and action.
+  const card = (id) => {
+    const p = playerById(id), profile = offer.profiles[id], trait = offer.traits[id],
+      available = canDraft(p, ui.state.squad), estimate = estimates.find(e => e.id === id),
+      best = estimate && estimate.id === estimates[0].id;
+    return `<article class="comparison-card${best ? ' best-estimate' : ''}${available ? '' : ' entered-candidate'}">
+      <header><span class="section-number">#${p.rank} · ${esc(playerOrigin(p))} ${p.year}${
+        available ? '' : ` · ${c.alreadyDrafted}`}</span><h3>${playerName(p, true)}</h3></header>
+      <p class="comparison-rating">${classic ? `<strong>${p.rating}</strong> ${c.gameRating} · ${eraLine(p)}` : c.expertHidden}</p>
+      <div class="comparison-estimate">${estimate ? `<p class="comparison-outlook"><strong>${
+        (estimate.value * 100).toFixed(1)}%</strong> ${c.squadEstimate}${best ? ` · ${c.bestEstimate}` : ''}<small>${
+        c.estimateParts((estimate.individual * 100).toFixed(1), signed(Number((estimate.composition * 100).toFixed(1))))}</small></p>` : ''}</div>
+      <div class="comparison-trait">${traitBadge(p, trait)}<p>${esc(traitById(trait)?.description || c.noModifier)}</p></div>
+      <div class="comparison-profile">${profileMarkup(profile, profile.form, true)}<dl>
+        <div><dt>${c.staminaLevel(profile.stamina)}</dt><dd>${c.workload(14 - profile.stamina)}</dd></div>
+        <div><dt>${c.consistencyLevel(profile.consistency)}</dt><dd>${c.swing(SWINGS[profile.consistency])}</dd></div></dl></div>
+      <div class="comparison-notes">${fitNotes(trait, profile, available)}${available ? estimateNotes(id) : ''}</div>
+      <button class="secondary-button" data-action="pick" data-id="${esc(id)}" ${available ? '' : 'disabled'}>${
+        available ? c.enter : c.entered}<span class="comparison-name"> ${esc(p.name)}</span></button></article>`;
+  };
   modal(
-    `<h2 id="dialog-title">${copy.draft.compare}</h2>
-    <div class="comparison-grid">${
-        offer.players
-          .map((id) => {
-            const p = playerById(id),
-              profile = offer.profiles[id],
-              trait = offer.traits[id],
-              available = canDraft(p, ui.state.squad);
-            const estimate = estimates.find(e => e.id === id);
-            return (
-              `<article class="comparison-card"><span class="section-number">#${p.rank} · ${
-                esc(playerOrigin(p))
-              } ${p.year}${available ? '' : ' · ALREADY DRAFTED'}</span><h3>${playerName(p, true)}</h3>
-        ${
-                classic
-                  ? `<p><strong>${p.rating}</strong> game Elo · ${
-                    eraLine(p)
-                  }</p>${estimate ? `<p class="comparison-outlook"><strong>${
-                    (estimate.value * 100).toFixed(1)
-                  }%</strong> ${copy.draft.squadEstimate}${
-                    estimate.id === estimates[0].id ? ` · ${copy.draft.bestEstimate}` : ''
-                  }<small>${copy.draft.estimateParts((estimate.individual * 100).toFixed(1), signed(Number((estimate.composition * 100).toFixed(1))))}</small></p>` : ''}`
-                  : '<p class="comparison-outlook">Expert · ratings and rating-derived estimates hidden</p>'
-              }
-        ${traitBadge(p, trait)}<p>${
-                esc(traitById(trait)?.description || 'No trait modifier.')
-              }</p>${profileMarkup(profile)}
-        <dl><div><dt>Workload per game</dt><dd>+${
-                14 - profile.stamina
-              } load</dd></div><div><dt>Daily swing</dt><dd>±${
-                SWINGS[profile.consistency]
-              } Elo</dd></div><div><dt>Starting form</dt><dd>${
-                signed(profile.form * FORM_ELO)
-              } ${copy.draft.formChange}</dd></div>` +
-              `</dl>${fitNotes(trait, profile, available)}${available ? estimateNotes(id) : ''}
-        <button class="secondary-button" data-action="pick" data-id="${esc(id)}" ${
-                available ? '' : 'disabled'
-              }>Enter ${esc(p.name)} ↗</button></article>`
-            );
-          })
-          .join('')
-      }</div>
-    <p class="planning-note">${copy.strategy.basis}</p><p class="planning-note">${
-        classic
-          ? copy.draft.reference
-          : copy.draft.expert
-      }</p>` +
-      `<button class="primary-button" data-action="close">Back to the offer →</button>`,
-    'planning',
+    `<h2 id="dialog-title">${c.compare}</h2>
+    <div class="comparison-grid">${offer.players.map(card).join('')}</div>
+    <p class="planning-note">${copy.strategy.basis}</p><p class="planning-note">${classic ? c.reference : c.expert}</p>` +
+      `<button class="primary-button" data-action="close">${c.backToOffer}</button>`,
+    'compare',
   );
 }
-function candidateCard(id) {
+// Classic shows the shared squad estimate beside the rating so that the
+// trade-off between rating and squad fit reads without opening the notes.
+function candidateEstimate(id, estimates) {
+  const estimate = estimates.find(e => e.id === id);
+  if (!estimate) return '';
+  const best = estimate.id === estimates[0].id;
+  return `<span class="candidate-estimate${best ? ' best' : ''}"><b>${(estimate.value * 100).toFixed(1)}%</b> ${
+    copy.draft.squadEstimate}${best ? ` · ${copy.draft.bestMark}` : ''}</span>`;
+}
+
+function candidateCard(id, estimates = []) {
   const p = playerById(id), offer = ui.state.offer;
   const available = canDraft(p, ui.state.squad);
   const trait = offer.traits[id], profile = offer.profiles[id];
@@ -210,6 +197,7 @@ function candidateCard(id) {
     </div>
     <div class="candidate-rating">${rating(p)} <small>${c.gameRating}</small>
       <span class="source-rating">${revealed() ? `${eraLine(p)} · ${p.estimated ? c.estimate : c.official}` : c.hidden}</span>
+      ${available ? candidateEstimate(id, estimates) : ''}
     </div>
     <div class="candidate-profile">
       ${traitBadge(p, trait)}${profileMarkup(profile)}
@@ -228,13 +216,14 @@ function draftConsole() {
   const offer = ui.state.offer, c = copy.draft;
   const disabled = ui.busy ? 'disabled' : '';
   if (offer) {
-    const nation = nationById(offer.nation);
+    const nation = nationById(offer.nation),
+      estimates = ui.state.mode === 'classic' ? draftEstimates(offer, ui.state.squad, ui.state.traits, ui.state.profiles) : [];
     return `<section class="draft-console has-offer">
       <div class="offer-tools">
         <button class="text-button" data-action="draft-compare">${c.compare} ↗</button>
         <button class="text-button" data-action="snapshot-source"><span class="nation-code">${esc(nation.code)}</span> ${nation.kind === 'legends' ? c.legends : c.list} ↗</button>
       </div>
-      <div class="candidate-list">${offer.players.map(candidateCard).join('')}</div>
+      <div class="candidate-list">${offer.players.map(id => candidateCard(id, estimates)).join('')}</div>
       <div class="offer-tools"><button class="reroll-button" data-action="reroll" ${!ui.state.rerolls || ui.busy ? 'disabled' : ''}>
         ${icons.spin} ${c.redraw} <span>${c.left(ui.state.rerolls)}</span>
       </button><small>${c.permanent}</small></div>
