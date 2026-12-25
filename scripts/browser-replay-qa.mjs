@@ -118,6 +118,7 @@ try {
   await migration.close();
   // Retired-mode saves and reports load through browser persistence as ordinary
   // runs, keeping completed IDs and totals across reloads and report browsing.
+  // Once their captured identity retires, the save is backed up and the reports remain.
   const old=JSON.parse(gunzipSync(readFileSync(new URL('../tests/fixtures/legacy-daily.json.gz',import.meta.url))));
   const legacy=await browser.newContext({viewport:{width:390,height:844}});
   await legacy.addInitScript(({completed,history,career})=>{
@@ -129,10 +130,24 @@ try {
     }
   },old);
   const resumed=await legacy.newPage();resumed.on('pageerror',e=>errors.push(e.message));
-  await resumed.goto(home);await resumed.getByRole('button',{name:'Copy result'}).waitFor();
-  await resumed.waitForFunction(()=>!Object.hasOwn(JSON.parse(localStorage.getItem('11-0-0:save:v4')),'challenge'));
-  assert.equal(await resumed.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).completedRunId),old.completedRunId);
-  await resumed.reload();await resumed.getByRole('button',{name:'Copy result'}).waitFor();
+  await resumed.goto(home);
+  const copyResult=resumed.getByRole('button',{name:'Copy result'}),drawOffer=resumed.getByRole('button',{name:'Draw an offer'});
+  await copyResult.or(drawOffer).first().waitFor();
+  // The saves restore only under the identity they were captured with. After that identity
+  // retires, the completed save is backed up unchanged and its report stays readable.
+  const current=await copyResult.isVisible();
+  const backups=()=>resumed.evaluate(()=>Object.keys(localStorage).filter(k=>k.startsWith('11-0-0:save:v4:backup')).sort());
+  if(current){
+    await resumed.waitForFunction(()=>!Object.hasOwn(JSON.parse(localStorage.getItem('11-0-0:save:v4')),'challenge'));
+    assert.equal(await resumed.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).completedRunId),old.completedRunId);
+    await resumed.reload();await copyResult.waitFor();
+  }else{
+    assert.equal(await resumed.evaluate(()=>localStorage.getItem('11-0-0:save:v4:backup')),JSON.stringify(old.completed));
+    assert.match(await resumed.locator('#toast').textContent(),/preserved in a backup.*A fresh draft is ready\.|preserved in a backup; a fresh draft is ready\./);
+    assert.notEqual(await resumed.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')??'{}').completedRunId),old.completedRunId);
+    await resumed.reload();await drawOffer.waitFor();
+    assert.deepEqual(await backups(),['11-0-0:save:v4:backup']);
+  }
   assert.equal(await resumed.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')).records.length),2);
   await resumed.locator('nav [data-action="career"]').click();
   assert.equal(await resumed.locator('.career-metrics strong').first().textContent(),'1');
@@ -141,14 +156,15 @@ try {
   assert.equal(await resumed.locator('.run-card').count(),1);
   await resumed.locator('[data-action="run-details"]').click();
   assert.equal(await resumed.locator('.run-detail .round-tabs button').count(),11);
-  assert.equal(await resumed.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).completedRunId),old.completedRunId);
+  if(current)assert.equal(await resumed.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).completedRunId),old.completedRunId);
   await resumed.keyboard.press('Escape');
   const kept=await resumed.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   const retiredLink=new URL(home);retiredLink.hash='daily=1&date=2026-12-11&difficulty=normal';
   await resumed.goto(retiredLink.href);
-  await resumed.getByRole('button',{name:'Copy result'}).waitFor();
+  await (current?copyResult:drawOffer).waitFor();
   assert.equal(await resumed.locator('#dialog').evaluate(el=>el.open),false);
   assert.equal(await resumed.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),kept);
+  if(!current)assert.deepEqual(await backups(),['11-0-0:save:v4:backup']);
   await legacy.close();assert.deepEqual(errors,[]);
   console.log(`Replay QA passed: ${home} · round robin, career, saved offers, reserve alternatives, desktop/mobile${process.env.QA_REPLAY_OFFLINE==='1'?', offline subpath':''}.`);
 } finally {await browser.close();}
