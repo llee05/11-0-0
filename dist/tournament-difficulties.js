@@ -26,7 +26,13 @@ export function historicalRosters(nations, lookup) {
 // one roster per federation. Neither historical field repeats a person.
 export function selectHistorical(pool, lookup, count, seed, difficulty, policy = OPPONENT_POLICY) {
   const usedCodes=new Map(),usedPeople=new Set(),chosen=[];
-  const available=()=>pool.filter(team=>!usedCodes.has(team.code)&&team.players.every(id=>!usedPeople.has(lookup(id).personId)));
+  // Eligibility only ever narrows, so each draw filters the previous draw's
+  // candidates, in pool order. Each roster's people and weight are computed once.
+  let remaining=null;
+  const available=weight=>{
+    remaining??=pool.map(team=>({team,people:team.players.map(id=>lookup(id).personId),weight:weight(team)}));
+    return remaining=remaining.filter(({team,people})=>!usedCodes.has(team.code)&&people.every(id=>!usedPeople.has(id)));
+  };
   const take=team=>{chosen.push(team);usedCodes.set(team.code,(usedCodes.get(team.code)??0)+1);for(const id of team.players)usedPeople.add(lookup(id).personId);};
   const rng=random(seed^0x4649454c), early=policy===OPPONENT_POLICY&&count===11;
   const editionLimit=early?1:2, weightScale=early?22:20;
@@ -41,11 +47,10 @@ export function selectHistorical(pool, lookup, count, seed, difficulty, policy =
     // A rise of 20 points (Swiss) or 22 (round robin) in four-board mean
     // doubles an edition's selection weight. Previous fields retain 20.
     for(let i=0;i<count;i++) {
-      const candidates=available();
+      const candidates=available(team=>2**((total(team,lookup)/4-2600)/weightScale));
       if(!candidates.length)break;
-      const weights=candidates.map(team=>2**((total(team,lookup)/4-2600)/weightScale));
-      let ticket=rng()*weights.reduce((sum,w)=>sum+w,0),chosenTeam=candidates.at(-1);
-      for(let j=0;j<candidates.length;j++){ticket-=weights[j];if(ticket<0){chosenTeam=candidates[j];break;}}
+      let ticket=rng()*candidates.reduce((sum,{weight})=>sum+weight,0),chosenTeam=candidates.at(-1).team;
+      for(let j=0;j<candidates.length;j++){ticket-=candidates[j].weight;if(ticket<0){chosenTeam=candidates[j].team;break;}}
       take(chosenTeam);
     }
   }
