@@ -4,7 +4,7 @@ import { TEAM_COUNT } from './tournament-rules.js';
 import { ROUND_COUNT } from './engine-rules.js';
 import { random } from './engine-random.js';
 import { planLineup } from './engine-planning.js';
-import { matchContext } from './traits.js';
+import { matchContext, contextWeights } from './traits.js';
 import { performanceSeed } from './player-profile.js';
 export function standings(t) {
   const sb = team => team.history.reduce(
@@ -77,9 +77,10 @@ export function matchSetup(t, aid, bid) {
   const a = t.teams.find(team => team.id === aid), b = t.teams.find(team => team.id === bid);
   const ah = colourHistory(t, a), bh = colourHistory(t, b);
   const key = [aid, bid].sort().join('|');
+  const weights = contextWeights([a, b].flatMap(team => team.players.map(id => team.traits[id])));
   const contexts = Array.from(
     {length: 4},
-    (_, i) => matchContext(random(performanceSeed(t.seed, t.round, key, `context:${i}`))));
+    (_, i) => matchContext(random(performanceSeed(t.seed, t.round, key, `context:${i}`)), weights));
   const projectedA = {...a, lineup: planLineup(a, 1)},
         projectedB = {...b, lineup: planLineup(b, 1)};
   const cost = firstWhite => {

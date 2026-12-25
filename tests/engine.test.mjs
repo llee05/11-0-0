@@ -45,7 +45,7 @@ test('automatic drafting keeps existing picks and the current offer assignments 
   s.offer=createOffer(s.squad,random(4));
   const reserve=s.offer.players[0];s=selectPlayer(s,reserve,4);
   s.offer=createOffer(s.squad,random(7));
-  const offered=rankedCandidates(s.offer,s.squad)[0],before=structuredClone(s);
+  const offered=rankedCandidates(s.offer,s.squad,s.traits,s.profiles)[0],before=structuredClone(s);
   const completed=completeDraft(s,()=>0);
   assert.deepEqual(s,before);
   assert.ok(validSave(completed));
@@ -377,7 +377,7 @@ test('recommendations preserve chosen board slots and use the current order in t
 
 test('era-balanced rules resume current saves and reject earlier rules without mutating them',()=>{
   const s=draft(97),before=structuredClone(s);assert.strictEqual(restoreSave(s),s);
-  for(const rulesVersion of [RULES_VERSION.replace('olympiad-8','olympiad-7'),RULES_VERSION.replace('era-balanced-1','source-ratings-v1')]){
+  for(const rulesVersion of [RULES_VERSION.replace(/olympiad-\d+/,'olympiad-8'),RULES_VERSION.replace('era-balanced-1','source-ratings-v1')]){
     const legacy={...s,rulesVersion};assert.equal(restoreSave(legacy),null);assert.equal(validSave(legacy),false);
   }
   assert.deepEqual(s,before);
@@ -388,7 +388,7 @@ test('era-balanced rules resume current saves and reject earlier rules without m
   assert.equal(restoreSave({...current,catalogueRelease:'old-catalogue'}),null);
   while(t.round<11)t=simulateRound(t);
   const completed={...current,phase:'results',tournament:t};assert.strictEqual(restoreSave(completed),completed);
-  assert.equal(restoreSave({...completed,rulesVersion:completed.rulesVersion.replace('olympiad-8','olympiad-7')}),null);
+  assert.equal(restoreSave({...completed,rulesVersion:completed.rulesVersion.replace(/olympiad-\d+/,'olympiad-8')}),null);
 });
 
 test('save validation rejects corrupt and incompatible browser data',()=>{
