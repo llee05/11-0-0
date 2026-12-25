@@ -137,7 +137,7 @@ for(const draftPolicy of (args['skip-probes']?[]:['random','rating']))for(let se
 }
 
 const names=['random-auto','rating-auto','rating-manual','profile-auto','elite-auto'],samples=Object.fromEntries(names.map(name=>[name,[]]));
-const telemetry={games:0,observed:[0,0,0],predicted:[0,0,0],variance:[0,0,0],contexts:{},timePressure:0,colors:[],maxColorStreak:0,maxColorExample:null,ownAverageFatigueByRound:Array(11).fill(0),opponentAverageFatigueByRound:Array(11).fill(0)};
+const telemetry={games:0,observed:[0,0,0],predicted:[0,0,0],variance:[0,0,0],contexts:{},timePressure:0,colors:[],maxColorStreak:0,maxColorExample:null,sameColorRuns:{user:{maxRun:0,runsAtLeast4:0,games:0},opponents:{maxRun:0,runsAtLeast4:0,games:0}},ownAverageFatigueByRound:Array(11).fill(0),opponentAverageFatigueByRound:Array(11).fill(0)};
 let profileChoices=0,profileLowerRatedChoices=0;
 for(let run=0;run<runs;run++){
   const seed=(0x1BFD_A550+Math.imul(run+1,997))>>>0,states={random:draft('random',seed),rating:draft('rating',seed),profile:draft('profile',seed,(chosen,eligible)=>{
@@ -163,6 +163,8 @@ for(let run=0;run<runs;run++){
           const key=`${teamId}:${player.id}`,record=colors.get(key)||{team:teamId,player:player.name,playerId:player.id,white:0,black:0,last:null,streak:0,games:0,appearances:[]};
           record.appearances.push({round:round+1,color:white?'white':'black'});
           record[white?'white':'black']++;record.streak=record.last===white?record.streak+1:1;record.last=white;record.games++;colors.set(key,record);telemetry.maxColorStreak=Math.max(telemetry.maxColorStreak,record.streak);
+          // The user's boards keep their order between rounds, opponents' follow rating; compare both.
+          const runs=telemetry.sameColorRuns[teamId==='YOU'?'user':'opponents'];runs.games++;runs.maxRun=Math.max(runs.maxRun,record.streak);if(record.streak===4)runs.runsAtLeast4++;
           if(teamId==='YOU')telemetry.ownAverageFatigueByRound[round]+=player.fatigue/(runs*4);else telemetry.opponentAverageFatigueByRound[round]+=player.fatigue/(runs*game.OPPONENTS.length*4);
         }
       })));
@@ -222,7 +224,7 @@ const result={
     playersAtLeast8Games:telemetry.colors.length,
     playersColorImbalanceAtLeast6:telemetry.colors.filter(p=>Math.abs(p.white-p.black)>=6).length,
     maxColorImbalance:Math.max(...telemetry.colors.map(p=>Math.abs(p.white-p.black))),
-    maxConsecutiveSameColor:telemetry.maxColorStreak,maxColorExample:telemetry.maxColorExample,
+    maxConsecutiveSameColor:telemetry.maxColorStreak,sameColorRuns:telemetry.sameColorRuns,maxColorExample:telemetry.maxColorExample,
     meanOwnFatigueByRound:telemetry.ownAverageFatigueByRound,
     meanOpponentFatigueByRound:telemetry.opponentAverageFatigueByRound,
   },

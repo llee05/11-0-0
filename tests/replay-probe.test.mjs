@@ -11,22 +11,23 @@ import {CATALOGUE,RULES_VERSION,previewRound,previewTeams,recommendedLineup,appl
   simulateRound,rotateReserve,setBoardOrder} from '../dist/engine.js';
 import {replayTournament} from '../dist/engine-tournament.js';
 import {clearPlanningCaches,HISTORICAL_OPPONENTS,playerById} from '../dist/engine-catalogue.js';
-import {selectHistorical,rankRosters,PREVIOUS_OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
+import {selectHistorical,rankRosters,PREVIOUS_OPPONENT_POLICY,OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
 import {random} from '../dist/engine-random.js';
 
 await loadCatalogue();
 // Recorded from the 68dd9db identity (the polish-pass before evidence keeps the
 // same probe as probe-68dd9db.json.gz). It applies only while that identity is current.
 const RECORDED={rulesVersion:'career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1',
-  catalogueRelease:'92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be',
+  catalogueRelease:'92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be',opponentPolicy:'historical-fields-2',
   digest:'10bbcc40cf47438a73206dca794dc1731f891e7dd53005c003347cb82c987700'};
-const recorded=RULES_VERSION===RECORDED.rulesVersion&&CATALOGUE.release===RECORDED.catalogueRelease;
+const recorded=RULES_VERSION===RECORDED.rulesVersion&&CATALOGUE.release===RECORDED.catalogueRelease&&
+  OPPONENT_POLICY===RECORDED.opponentPolicy;
 clearPlanningCaches();
 const probe=captureProbe(2),tournaments=probe.saves.filter(save=>save.game.tournament);
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 test('the probe saves equal the recorded 68dd9db probe',
-  {skip:recorded?false:'The rules or catalogue changed; the recorded probe digest belongs to 68dd9db.'},()=>{
+  {skip:recorded?false:'The rules, catalogue or opponent policy changed; the recorded probe digest belongs to 68dd9db.'},()=>{
     assert.equal(probe.saves.length,72);
     assert.equal(digest(probe.saves),RECORDED.digest);
   });
