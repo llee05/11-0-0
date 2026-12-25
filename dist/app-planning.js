@@ -25,7 +25,7 @@ import {
 import { finalRoundStakes, finalRoundTarget } from './tournament-story.js';
 import { contextLabel, traitLabel } from './traits.js';
 import { styleById, nextFatigue } from './player-profile.js';
-import { reserveOptions, boardPlacementOptions, matchupStatus, restTradeoff } from './squad-strategy.js';
+import { reserveOptions, boardPlacementOptions, matchupStatus, restTradeoff, specialistOrder } from './squad-strategy.js';
 
 function matchupNote(player, opponent, context) {
   const notes = copy.planning, status = matchupStatus(player, opponent, context);
@@ -50,6 +50,21 @@ function placementComparison(options, context) {
         option.from + 1, signed(+option.there.toFixed(2)))}</small>`}</th>
       ${expert ? '' : `<td class="placement-estimate">${signed(Number(option.change.toFixed(2)))}</td>`}</tr>`;
     }).join('')}</tbody></table></details>`;
+}
+
+// Explains the best arrangement of the current starters for the visible
+// conditions. Expert names the moves without rating-derived estimates.
+function specialistPlacement(tournament) {
+  const notes = copy.planning, plan = specialistOrder(tournament), expert = ui.state.mode === 'expert';
+  if (!plan) return '';
+  const moves = plan.moves.map(move => notes.specialistMove(playerById(move.id).name, move.to + 1,
+    contextLabel(move.context), move.preferred));
+  return `<section class="specialist-placement" aria-labelledby="specialist-placement-title">
+    <h3 id="specialist-placement-title">${notes.specialist}</h3><p>${notes.specialistHelp}</p>
+    ${moves.length ? `<ul>${moves.map(text => `<li>${esc(text)}</li>`).join('')}</ul>${expert ? '' :
+      `<p><strong>${esc(notes.specialistChange(signed(Number(plan.change.toFixed(2)))))}</strong></p>`}
+      <button class="secondary-button" data-action="board-specialist">${notes.specialistApply}</button>` :
+      `<p>${notes.specialistKeep}</p>`}</section>`;
 }
 
 function reserveComparison(tournament, own) {
@@ -193,7 +208,7 @@ export function matchPreparation(focusBoard = null, message = '') {
     <p id="board-order-help" class="planning-note">Swap starters using a board ` +
       `selector or move buttons. Changes save immediately. Opponents, colours, conditions and each player's ` +
       `daily performance stay fixed.</p>
-    <p class="board-order-status" role="status">${esc(message)}</p>
+    <p class="board-order-status" role="status">${esc(message)}</p>${specialistPlacement(t)}
     <div class="match-forecast">${
         match.boards
           .map((b, i) => {

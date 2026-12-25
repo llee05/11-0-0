@@ -31,6 +31,7 @@ import {
 } from './app-catalogue.js';
 import { matchPreview, arrangeBoards, rotate, matchPreparation } from './app-planning.js';
 import { compareDraft } from './app-draft.js';
+import { specialistOrder } from './squad-strategy.js';
 import { modal, $, render, toast } from './app-ui.js';
 import { count, esc } from './app-markup.js';
 import {
@@ -316,6 +317,14 @@ export function registerEvents() {
         to,
         `${playerById(order[to]).name} moved to board ${to + 1}. Your lineup is saved.`,
       );
+    }
+    if (action === 'board-specialist' && ui.state.phase === 'tournament' && !ui.busy) {
+      const plan = specialistOrder(ui.state.tournament);
+      if (!plan) return;
+      ui.state.tournament = setBoardOrder(ui.state.tournament, plan.order);
+      render();
+      arrangeBoards(null, copy.planning.specialistApplied);
+      $('#board-order-0')?.focus();
     }
     if (action === 'board-sort' && ui.state.phase === 'tournament' && !ui.busy) {
       const t = ui.state.tournament,
