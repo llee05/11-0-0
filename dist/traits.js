@@ -1,5 +1,5 @@
 // Career-inspired labels; the numerical effects are fictional game rules.
-export const TRAIT_RULESET = 'career-traits-6';
+export const TRAIT_RULESET = 'career-traits-7';
 export const TRAIT_BONUS_CAP = 80;
 import {TRAITS,CAREER_PROFILES} from './trait-data.js';
 export {TRAITS,CAREER_PROFILES} from './trait-data.js';
@@ -24,8 +24,22 @@ export function validTraits(ids, traits, lookup) {
 const attacking = new Set(['attacker', 'sacrificer', 'dynamic', 'tactician']);
 const theory = new Set(['preparation', 'specialist', 'innovator']);
 export const CONTEXTS = ['theory', 'sharp', 'quiet', 'technical'];
-export function matchContext(rng) {
-  const kind = CONTEXTS[Math.floor(rng() * CONTEXTS.length)];
+// Condition specialists steer the games of both teams toward their condition.
+// Weights use both complete rosters, so board order, substitutions and
+// proposed lineups never change a fixture. Equal weights keep the uniform draw.
+export const STEERING_PULL = 1;
+export const TRAIT_CONDITIONS = Object.freeze({
+  attacker: ['sharp'], sacrificer: ['sharp'], dynamic: ['sharp'], tactician: ['sharp'], calculator: ['sharp'],
+  unorthodox: ['sharp'], positional: ['quiet'], exchange: ['quiet'], coordinator: ['quiet'],
+  endgame: ['technical'], rook: ['technical'], simplifier: ['technical'], grinder: ['technical'],
+  preparation: ['theory'], specialist: ['theory'], intuitive: ['sharp', 'quiet'], 'time-trouble': ['sharp', 'theory'],
+});
+export const contextWeights = traits => CONTEXTS.map(kind => 1 + STEERING_PULL *
+  traits.reduce((sum, trait) => sum + ((TRAIT_CONDITIONS[trait] || []).includes(kind) ? 1 / TRAIT_CONDITIONS[trait].length : 0), 0));
+export function matchContext(rng, weights = [1, 1, 1, 1]) {
+  let ticket = rng() * weights.reduce((sum, weight) => sum + weight, 0), index = 0;
+  while (index < CONTEXTS.length - 1 && ticket >= weights[index]) ticket -= weights[index++];
+  const kind = CONTEXTS[index];
   return {kind, ending: kind === 'technical' ? (rng() < 0.5 ? 'rook' : 'minor') : null, timePressure: rng() < 0.2};
 }
 export function validContext(c) {

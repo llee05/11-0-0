@@ -6,6 +6,7 @@ export {ROUND_COUNT,SAVE_VERSION,SIMULATION_RULESET,ELO_SCALE,DRAFT_RULESET,RULE
 export {NATIONS,PLAYERS,OPPONENTS,CATALOGUE,configureCatalogue,nationById,playerById,average,sortBoards} from './engine-catalogue.js';
 export {random,shuffle} from './engine-random.js';
 export {canDraft,createOffer,offerWeight,draftValue,rankedCandidates,initialState,selectPlayer,completeDraft,drawOffer} from './engine-draft.js';
+export {draftEstimates,conditionMix} from './engine-draft.js';
 export {boardProbabilities,expectedMatchPoints} from './engine-match.js';
 export {lineupExpectation,planLineup} from './engine-planning.js';
 export {standings,pairTeams,roundFixtures} from './engine-fixtures.js';

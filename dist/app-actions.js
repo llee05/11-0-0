@@ -11,12 +11,12 @@ import {
   applyRecommendedLineup,
   simulateRound,
   standings,
-  playerById,
 } from './engine.js';
 import { $, render, toast, modal } from './app-ui.js';
 import { count, esc } from './app-markup.js';
 import { canMutate } from './app-storage.js';
-import { ordinal } from './app-reports.js';
+import { snapshotRun } from './run-history.js';
+import { resultCard, resultCardText } from './result-card.js';
 import { beginMatchReveal, endMatchReveal } from './app-reveal.js';
 export function newDraft() {
   endMatchReveal();
@@ -28,9 +28,10 @@ export function newDraft() {
   ui.busy = false;
   $('#dialog').close();
   render();
+  // Reduced motion also applies to scripted scrolling.
   window.scrollTo({
     top: 0,
-    behavior: 'smooth',
+    behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth',
   });
   toast(copy.actions.newDraft);
 }
@@ -161,20 +162,8 @@ export async function advance(all = false, reveal = false) {
   }
 }
 export async function share() {
-  const t = ui.state.tournament,
-    me = t.teams.find((x) => x.id === 'YOU'),
-    rank = standings(t).findIndex((x) => x.id === 'YOU') + 1;
-  const link = `${copy.actions.shareLink} ${location.origin}${location.pathname}`;
-  const result =
-    `11–0–0 · Fantasy Chess Olympiad\n${ui.state.teamName}: ${me.w}–${me.d}–${me.l} | ${
-      ordinal(rank)
-    } · ${copy.difficulty.names[t.difficulty]} / ${t.teams.length} | ${me.mp} match points\n${
-      t.squad
-        .slice(0, 4)
-        .map((id) => playerById(id).name)
-        .join(' · ')
-    }\n${link}`;
-  await copyShare(result,copy.actions.share,copy.actions.resultToCopy,copy.actions.copied);
+  const link = `${location.origin}${location.pathname}`;
+  await copyShare(resultCardText(resultCard(snapshotRun(ui.state)), link),copy.actions.share,copy.actions.resultToCopy,copy.actions.copied);
 }
 async function copyShare(text,title,label,copied) {
   try {

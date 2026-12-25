@@ -9,7 +9,8 @@ import {
   playerById,
   average,
   canDraft,
-  draftValue,
+  draftEstimates,
+  conditionMix,
 } from './engine.js';
 import { modal } from './app-ui.js';
 import {
@@ -26,7 +27,7 @@ import {
   revealed,
   eraNotice,
 } from './app-markup.js';
-import { traitById } from './traits.js';
+import { traitById, TRAIT_CONDITIONS } from './traits.js';
 import { SWINGS, FORM_ELO } from './player-profile.js';
 import { candidateFit, squadFit } from './squad-strategy.js';
 
@@ -34,13 +35,44 @@ function fitNotes(trait, profile, available = true, squad = ui.state.squad) {
   const notes = copy.strategy, fit = candidateFit(trait, profile, squad, ui.state.traits, ui.state.profiles);
   const conditions = ids => ids.map(id => notes.conditions[id]).join(', ');
   const targets = ids => ids.map(id => notes.targets[id]).join(', ');
+  const steers = TRAIT_CONDITIONS[trait];
   return `<span class="draft-fit">${[
     fit.conditions.length ? notes.preferred(conditions(fit.conditions)) : notes.steady,
+    steers ? notes.steers(steers.map(kind => notes.kinds[kind]).join(', ')) : '',
     ...(available && squad.some(Boolean) ? [fit.adds.length ? notes.adds(conditions(fit.adds)) : fit.conditions.length ? notes.shares : ''] : []),
     fit.counters.length ? notes.counters(targets(fit.counters)) : '',
     available && squad.some(Boolean) && fit.addsCounters.length ? notes.addsCounters(targets(fit.addsCounters)) : '',
     fit.cautions.length ? notes.cautions(targets(fit.cautions)) : '',
   ].filter(Boolean).map(text => `<span>${esc(text)}</span>`).join('')}</span>`;
+}
+
+// Classic only: the shared Quick Draft estimate, split into the player's own
+// value and what the player adds to the current squad. Expert shows none.
+function estimateNotes(id) {
+  if (ui.state.mode !== 'classic' || !ui.state.offer) return '';
+  const notes = copy.strategy, state = ui.state;
+  const estimates = draftEstimates(state.offer, state.squad, state.traits, state.profiles);
+  const own = estimates.find(e => e.id === id);
+  if (!own) return '';
+  const points = value => signed(Number((value * 100).toFixed(1)));
+  const p = playerById(id), top = estimates.reduce((a, b) => playerById(b.id).rating > playerById(a.id).rating ? b : a);
+  const board = state.squad.filter(other => other && playerById(other).rating >= p.rating).length + 1;
+  return `<span class="draft-estimate">${[
+    board > 4 ? notes.likelyReserve : notes.likelyBoard(board),
+    state.squad.some(Boolean) ? notes.squadFit(points(own.composition)) : notes.ownFit(points(own.composition)),
+    own.id === estimates[0].id ? notes.bestFit : '',
+    playerById(top.id).rating > p.rating ? notes.tradeoff(playerById(top.id).name, playerById(top.id).rating - p.rating, points(own.value - top.value)) : '',
+  ].filter(Boolean).map(text => `<span>${esc(text)}</span>`).join('')}</span>`;
+}
+
+function conditionOutlook() {
+  const notes = copy.strategy, state = ui.state;
+  const traits = state.squad.filter(Boolean).map(id => state.traits[id]);
+  const mix = conditionMix(traits);
+  return `<p class="condition-mix"><strong>${notes.mixTitle}</strong> ${esc(Object.keys(notes.kinds).map(kind => {
+    const share = mix.reduce((sum, value, i) => sum + (['theory', 'sharp', 'quiet', 'technical', 'technical'][i] === kind ? value : 0), 0);
+    return notes.mixShare(notes.kinds[kind], Math.round(share * 100));
+  }).join(' · '))}</p><p>${notes.mixHelp}</p>`;
 }
 
 function squadOptions() {
@@ -54,7 +86,7 @@ function squadOptions() {
     const players = fit.filter(p => p.counters.includes(key));
     return players.length ? `<div><dt>${esc(label)}</dt><dd>${players.map(p => `${esc(playerById(p.id).name)}${p.id === reserve ? ` (${notes.reserveRole})` : ''}`).join(', ')}</dd></div>` : '';
   }).join('');
-  return `<details class="squad-options"><summary>${notes.title}</summary><p>${notes.help}</p>${
+  return `<details class="squad-options"><summary>${notes.title}</summary><p>${notes.help}</p>${conditionOutlook()}${
     fit.length ? `<dl>${rows || `<div><dd>${notes.noSpecialty}</dd></div>`}</dl>` : `<p>${notes.empty}</p>`
   }${counters ? `<h4>${notes.matchup}</h4><dl>${counters}</dl>` : ''}${reserve ? `<h4>${notes.reserve}</h4><p>${notes.reserveHelp}</p>${
     fitNotes(state.traits[reserve], state.profiles[reserve], true, state.squad.slice(0, 4))
@@ -113,12 +145,7 @@ export function compareDraft() {
   if (ui.state.phase !== 'draft' || !ui.state.offer) return;
   const offer = ui.state.offer,
     classic = ui.state.mode === 'classic';
-  const values = classic
-    ? offer.players
-        .filter((id) => canDraft(playerById(id), ui.state.squad))
-        .map((id) => draftValue(playerById(id), offer.traits[id], offer.profiles[id]))
-    : [];
-  const best = Math.max(...values);
+  const estimates = classic ? draftEstimates(offer, ui.state.squad, ui.state.traits, ui.state.profiles) : [];
   modal(
     `<h2 id="dialog-title">${copy.draft.compare}</h2>
     <div class="comparison-grid">${
@@ -128,7 +155,7 @@ export function compareDraft() {
               profile = offer.profiles[id],
               trait = offer.traits[id],
               available = canDraft(p, ui.state.squad);
-            const value = classic ? draftValue(p, trait, profile) : null;
+            const estimate = estimates.find(e => e.id === id);
             return (
               `<article class="comparison-card"><span class="section-number">#${p.rank} · ${
                 esc(playerOrigin(p))
@@ -137,11 +164,11 @@ export function compareDraft() {
                 classic
                   ? `<p><strong>${p.rating}</strong> game Elo · ${
                     eraLine(p)
-                  }</p><p class="comparison-outlook"><strong>${
-                    (value * 100).toFixed(1)
-                  }%</strong> reference board score${
-                    available && Math.abs(value - best) < 1e-12 ? ` · ${copy.draft.bestEstimate}` : ''
-                  }</p>`
+                  }</p>${estimate ? `<p class="comparison-outlook"><strong>${
+                    (estimate.value * 100).toFixed(1)
+                  }%</strong> ${copy.draft.squadEstimate}${
+                    estimate.id === estimates[0].id ? ` · ${copy.draft.bestEstimate}` : ''
+                  }<small>${copy.draft.estimateParts((estimate.individual * 100).toFixed(1), signed(Number((estimate.composition * 100).toFixed(1))))}</small></p>` : ''}`
                   : '<p class="comparison-outlook">Expert · ratings and rating-derived estimates hidden</p>'
               }
         ${traitBadge(p, trait)}<p>${
@@ -154,7 +181,7 @@ export function compareDraft() {
               } Elo</dd></div><div><dt>Starting form</dt><dd>${
                 signed(profile.form * FORM_ELO)
               } ${copy.draft.formChange}</dd></div>` +
-              `</dl>${fitNotes(trait, profile, available)}
+              `</dl>${fitNotes(trait, profile, available)}${available ? estimateNotes(id) : ''}
         <button class="secondary-button" data-action="pick" data-id="${esc(id)}" ${
                 available ? '' : 'disabled'
               }>Enter ${esc(p.name)} ↗</button></article>`
@@ -188,7 +215,7 @@ function candidateCard(id) {
       ${traitBadge(p, trait)}${profileMarkup(profile)}
       <details class="candidate-notes"><summary>${c.matchups}<span class="sr-only"> · ${esc(p.name)}</span></summary>
         <span class="trait-description">${esc(traitById(trait)?.description || c.noModifier)}</span>
-        ${fitNotes(trait, profile, available)}
+        ${fitNotes(trait, profile, available)}${available ? estimateNotes(id) : ''}
       </details>
     </div>
     <button class="entry-action" data-action="pick" data-id="${esc(p.id)}" ${ui.busy || !available ? 'disabled' : ''}>

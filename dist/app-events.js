@@ -19,6 +19,7 @@ import { enableOffline, useOfflineUpdate } from './app-offline.js';
 import { endMatchReveal } from './app-reveal.js';
 import { runHistory, runDetails } from './app-run-history.js';
 import { runComparison } from './app-run-comparison.js';
+import { resultCardDialog, downloadCard, shareCard, copyCardText } from './app-result-card.js';
 import { rules, teamProfiles, traitsGuide, ratingGuide } from './app-guides.js';
 import { playerExplorer, playerHistory, renderPeople } from './app-player-explorer.js';
 import {
@@ -31,6 +32,7 @@ import {
 } from './app-catalogue.js';
 import { matchPreview, arrangeBoards, rotate, matchPreparation } from './app-planning.js';
 import { compareDraft } from './app-draft.js';
+import { specialistOrder } from './squad-strategy.js';
 import { modal, $, render, toast } from './app-ui.js';
 import { count, esc } from './app-markup.js';
 import {
@@ -317,6 +319,14 @@ export function registerEvents() {
         `${playerById(order[to]).name} moved to board ${to + 1}. Your lineup is saved.`,
       );
     }
+    if (action === 'board-specialist' && ui.state.phase === 'tournament' && !ui.busy) {
+      const plan = specialistOrder(ui.state.tournament);
+      if (!plan) return;
+      ui.state.tournament = setBoardOrder(ui.state.tournament, plan.order);
+      render();
+      arrangeBoards(null, copy.planning.specialistApplied);
+      $('#board-order-0')?.focus();
+    }
     if (action === 'board-sort' && ui.state.phase === 'tournament' && !ui.busy) {
       const t = ui.state.tournament,
         active = t.teams
@@ -347,6 +357,10 @@ export function registerEvents() {
     if (action === 'reset') reset();
     if (action === 'confirm-reset') newDraft();
     if (action === 'share') await share();
+    if (action === 'result-card') resultCardDialog(target.dataset.id);
+    if (action === 'card-download') await downloadCard();
+    if (action === 'card-share') await shareCard();
+    if (action === 'card-copy') await copyCardText();
   });
   document.addEventListener('visibilitychange', () => {
     if (document.hidden) ui.reveal?.setPaused(true);

@@ -57,7 +57,7 @@ export function completeRankedDraft(state) {
   for(let i=0;i<5;i++) {
     if(next.squad[i])continue;
     if(!next.offer)next=rankedAction(next,{type:'draw'});
-    next=rankedAction(next,{type:'pick',id:rankedCandidates(next.offer,next.squad)[0],slot:i});
+    next=rankedAction(next,{type:'pick',id:rankedCandidates(next.offer,next.squad,next.traits,next.profiles)[0],slot:i});
   }
   return next;
 }

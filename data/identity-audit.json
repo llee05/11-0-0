@@ -1,0 +1,147 @@
+{
+  "version": 1,
+  "notes": [
+    "Groups of separate canonical people whose catalogue display names normalize identically. tests/data-integrity.test.mjs requires every such group to be listed here with its exact person IDs, and every listed group to still exist.",
+    "Listing a group records a reviewed decision to keep the people separate; it never merges them. Merges use data/identity-links.json or the identities in data/historical-affiliations.json, each with a source.",
+    "Seventeen groups present on the coordinator base were linked on 25 December 2026 with sourced entries in data/identity-links.json; see reports/data-audit-2026-12-25.md."
+  ],
+  "separate": [
+    {
+      "name": "jobe mopati",
+      "personIds": [
+        "fide:11300078",
+        "fide:11300167"
+      ],
+      "status": "separate-unverified",
+      "reason": "ID 11300078 is printed \"Jobe, M.\" in 1994–2002 and \"Mopati, Jobe\" in 2004; ID 11300167 is \"Mopati, Jobe\" in 2000. FIDE now assigns 11300167 to Gorata Sebetso, born 1991. No birth date links the records.",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/M/Mopati%2C%20Jobe.html",
+        "https://ratings.fide.com/profile/11300078",
+        "https://ratings.fide.com/profile/11300167"
+      ]
+    },
+    {
+      "name": "phemelo khetho",
+      "personIds": [
+        "fide:11300280",
+        "fide:11300485"
+      ],
+      "status": "separate-unverified",
+      "reason": "ID 11300485 (2004) now belongs to David Mooketsi, born 1991; 11300280 (2006–2022) is Phemelo Khetho, born 1983. The 2004 record has no birth date.",
+      "sources": [
+        "https://ratings.fide.com/profile/11300485",
+        "https://ratings.fide.com/profile/11300280"
+      ]
+    },
+    {
+      "name": "ali al ghasra",
+      "personIds": [
+        "fide:11200052",
+        "fide:11200057",
+        "historical:al ghasra ali"
+      ],
+      "status": "separate-unverified",
+      "reason": "Records from 1992 (no ID), 1994–2004 (11200052, no current profile) and 2008–2026 (11200057, born 1959). No birth date links the earlier records.",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/A/Al-Ghasra%2C%20Ali.html",
+        "https://ratings.fide.com/profile/11200057"
+      ]
+    },
+    {
+      "name": "mosab gator",
+      "personIds": [
+        "fide:1312383",
+        "fide:9200967"
+      ],
+      "status": "separate-unverified",
+      "reason": "ID 9200967 (Libya 2010) has no current profile; 1312383 (Libya 2012) is born 1990. No birth date links them.",
+      "sources": [
+        "https://ratings.fide.com/profile/9200967",
+        "https://ratings.fide.com/profile/1312383"
+      ]
+    },
+    {
+      "name": "jean francois nelis",
+      "personIds": [
+        "fide:5400155",
+        "fide:623830"
+      ],
+      "status": "separate-unverified",
+      "reason": "ID 5400155 (Monaco 1998–2000) has no current profile; 623830 (Monaco 2010) is born 1968. No birth date links them.",
+      "sources": [
+        "https://ratings.fide.com/profile/5400155",
+        "https://ratings.fide.com/profile/623830"
+      ]
+    },
+    {
+      "name": "husam al takrori",
+      "personIds": [
+        "fide:11501200",
+        "fide:11501243"
+      ],
+      "status": "separate-unverified",
+      "reason": "ID 11501200 (Palestine 2014) has no current profile; 11501243 (2022–2024) is born 1994. No birth date links them.",
+      "sources": [
+        "https://ratings.fide.com/profile/11501200",
+        "https://ratings.fide.com/profile/11501243"
+      ]
+    },
+    {
+      "name": "boonsueb saeheng",
+      "personIds": [
+        "fide:6200184",
+        "fide:6200192"
+      ],
+      "status": "separate-unverified",
+      "reason": "Both IDs are in the Thailand 1998 top five: 6200184 printed \"Sae Neg, Boousueb\" (later Saeheng, Boonsueb, born 1966) and 6200192 printed \"Saeheng, Boonsueb\" (now Nuttapon Jaturakosol, born 1992). Possibly one player listed twice; merging would change a source-ranked top five, so both stay.",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/S/Saeheng%2C%20Boonsueb.html",
+        "https://ratings.fide.com/profile/6200184",
+        "https://ratings.fide.com/profile/6200192"
+      ]
+    },
+    {
+      "name": "marat mamadshoev",
+      "personIds": [
+        "fide:14700069",
+        "fide:14700123"
+      ],
+      "status": "separate-unverified",
+      "reason": "Both IDs are in the Tajikistan 1998 top five and the source marks the second \"Mamadshoev, Marat (2)\". OlimpBase gives 14700069 a birth date of 22 February 1967 and FIDE gives 14700123 a birth year of 1967. Possibly one player listed twice; merging would change a source-ranked top five, so both stay.",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/M/Mamadshoev%2C%20Marat.html",
+        "https://www.olimpbase.org/Elo/player/M/Mamadshoev%2C%20Marat%20(2).html",
+        "https://ratings.fide.com/profile/14700123"
+      ]
+    },
+    {
+      "name": "rashid khouseinov",
+      "personIds": [
+        "fide:14700093",
+        "fide:14700107"
+      ],
+      "status": "separate-unverified",
+      "reason": "OlimpBase shows both IDs on one name page without a birth date, and FIDE now assigns 14700107 to Sabrina Muhammadzova. Continuity is unverified.",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/K/Khouseinov%2C%20Rashid.html",
+        "https://ratings.fide.com/profile/14700093",
+        "https://ratings.fide.com/profile/14700107"
+      ]
+    },
+    {
+      "name": "hatim al hadarani",
+      "personIds": [
+        "fide:9400125",
+        "fide:9400273"
+      ],
+      "status": "separate-unverified",
+      "reason": "ID 9400125 (1994–2002) and 9400273 (2004–2026, born 1959). FIDE now assigns 9400125 to Mada Elshereif, born 1982, and the 1998 list also has \"Al-Hadarani, Hatim (2)\" (9400230). Continuity is unverified.",
+      "sources": [
+        "https://www.olimpbase.org/Elo/player/A/Al-Hadarani%2C%20Hatim.html",
+        "https://www.olimpbase.org/Elo/player/A/Al-Hadarani%2C%20Hatim%20(2).html",
+        "https://ratings.fide.com/profile/9400273",
+        "https://ratings.fide.com/profile/9400125"
+      ]
+    }
+  ]
+}

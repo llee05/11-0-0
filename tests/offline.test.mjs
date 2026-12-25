@@ -30,6 +30,7 @@ test('one complete verified cohort serves the app, catalogue and assets offline 
     assert.equal((await e.request(new URL('squad-strategy.js',scope))).status,200);
     assert.equal((await e.request(new URL('career.js',scope))).status,200);
     for(const name of ['run-comparison.js','app-run-comparison.js','run-comparison.css'])assert.equal((await e.request(new URL(name,scope))).status,200,name);
+    for(const name of ['result-card.js','app-result-card.js'])assert.equal((await e.request(new URL(name,scope))).status,200,name);
     assert.equal(await (await e.request(new URL('catalog.json',scope))).text(),catalogueText);
     assert.equal(await e.request(new URL('missing/nested/page',scope)),null);assert.equal(await e.request('https://other.test/app.js'),null);
     e.handlers.message({data:{type:'ACTIVATE_UPDATE'}});assert.equal(e.activated,true);

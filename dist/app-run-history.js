@@ -117,6 +117,7 @@ export function runDetails(id) {
     }">Download this report ↓</button>` +
       `<button class="text-button" data-action="history">← Best runs</button>` +
       (ui.bestRuns.length > 1 ? `<button class="text-button" data-action="compare-runs" data-id="${esc(run.id)}">${copy.runComparison.title}</button>` : '') +
+      `<button class="text-button" data-action="result-card" data-id="${esc(run.id)}">${copy.resultCard.open} ↗</button>` +
       `<span class="section-number">COMPLETED OLYMPIAD / ${
         run.mode === 'expert' ? 'EXPERT' : 'CLASSIC'
       }</span><h2 id="dialog-title">${esc(run.teamName)}</h2><p class="dialog-lead">${

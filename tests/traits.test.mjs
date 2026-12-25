@@ -107,3 +107,23 @@ test('small defender penalties survive JSON saves without negative zero',()=>{
   assert.equal(effects.a.bonus,0);
   assert.deepEqual(JSON.parse(JSON.stringify(effects)),effects);
 });
+
+test('condition specialists steer board conditions by roster, keeping the uniform draw without them', async () => {
+  const {contextWeights, TRAIT_CONDITIONS, CONTEXTS, STEERING_PULL} = await import('../dist/traits.js');
+  assert.deepEqual(contextWeights([null, 'universal', 'defender', 'counterattacker']), [1, 1, 1, 1]);
+  for (const id of Object.keys(TRAIT_CONDITIONS)) assert.ok(traitById(id), id);
+  assert.deepEqual(contextWeights(['attacker', 'tactician']), [1, 1 + 2 * STEERING_PULL, 1, 1]);
+  assert.deepEqual(contextWeights(['intuitive']), [1, 1 + STEERING_PULL / 2, 1 + STEERING_PULL / 2, 1]);
+  // Equal weights draw exactly as before, from the same random stream.
+  for (let seed = 0; seed < 500; seed++) {
+    const a = random(seed), b = random(seed), value = random(seed)();
+    assert.deepEqual(matchContext(a), matchContext(b, [1, 1, 1, 1]));
+    assert.equal(matchContext(random(seed)).kind, CONTEXTS[Math.floor(value * 4)]);
+  }
+  const counts = {theory: 0, sharp: 0, quiet: 0, technical: 0}, weights = contextWeights(Array(5).fill('endgame'));
+  const rng = random(9);
+  for (let i = 0; i < 20000; i++) {const c = matchContext(rng, weights); counts[c.kind]++; assert.ok(validContext(c));}
+  const expected = weights[3] / weights.reduce((a, b) => a + b, 0);
+  assert.ok(Math.abs(counts.technical / 20000 - expected) < 0.015);
+  assert.ok(counts.technical > 1.5 * counts.sharp);
+});

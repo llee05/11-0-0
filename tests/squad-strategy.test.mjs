@@ -6,8 +6,11 @@ import {resolveBoard} from '../dist/engine-match.js';
 import {playerFit, candidateFit, squadFit, reserveOptions, restTradeoff} from '../dist/squad-strategy.js';
 import {configureCatalogue, initialState, completeDraft, random, startTournament, simulateRound,
   previewRound, rotateReserve, setBoardOrder, roundFixtures, validSave, restoreSave,
-  drawOffer, selectPlayer, quickSim, canDraft, playerById} from '../dist/engine.js';
-import {nextFatigue} from '../dist/player-profile.js';
+  drawOffer, selectPlayer, quickSim, canDraft, playerById, NATIONS, sortBoards, draftEstimates,
+  rankedCandidates} from '../dist/engine.js';
+import {careerProfile} from '../dist/traits.js';
+import {signed} from '../dist/app-markup.js';
+import {nextFatigue, fixedProfile} from '../dist/player-profile.js';
 
 const db = openDatabase(':memory:');
 configureCatalogue(await readCatalogue(db));
@@ -145,4 +148,83 @@ test('rest costs compare the next round after playing or sitting, including grin
   team.loads.c = 99;
   assert.deepEqual(restTradeoff(team, 'c'), {restLoad: 69, playLoad: 100, restPenalty: 22.5, playPenalty: 38});
   assert.equal(team.loads.c, 99);
+});
+
+// Concrete offers where a strictly lower-rated condition specialist suits the
+// squad better. Traits and profiles are fixed here; none of these players has
+// a career trait. The forecast check uses production fixtures (with their
+// steered conditions) and the board resolver, averaged over round-robin seeds.
+const specialistOffers = [
+  {name: 'sharp squad', top: ['ESP-2020:fide:2205530', 'endgame', 'positional'], pick: ['ESP-2020:fide:2285525', 'sacrificer', 'attacking'],
+    squad: [['attacker', 'attacking'], ['tactician', 'attacking'], ['dynamic', 'attacking']]},
+  {name: 'technical squad', top: ['CZE-2014:fide:309095', 'attacker', 'attacking'], pick: ['CZE-2014:fide:316385', 'endgame', 'positional'],
+    squad: [['endgame', 'positional'], ['rook', 'positional'], ['grinder', 'positional']]},
+  {name: 'quiet squad', top: ['YUG-1956:chessmetrics:58111', 'tactician', 'attacking'], pick: ['YUG-1956:chessmetrics:44611', 'positional', 'positional'],
+    squad: [['positional', 'positional'], ['coordinator', 'positional'], ['exchange', 'positional']]},
+];
+const drafted = ['AZE-2026:fide:13401653', 'AZE-2026:fide:13402129', 'AZE-2026:fide:13413937'], filler = 'NOR-2026:fide:1503707';
+function specialistState({top, pick, squad}) {
+  const nation = top[0].split(':')[0], players = NATIONS.find(n => n.id === nation).players;
+  const offer = {nation, players: [...players],
+    traits: Object.fromEntries(players.map(id => [id, id === top[0] ? top[1] : id === pick[0] ? pick[1] : careerProfile(playerById(id))?.trait ?? null])),
+    profiles: Object.fromEntries(players.map(id => [id, id === top[0] ? profile(top[2]) : id === pick[0] ? profile(pick[2]) :
+      {...profile('universal'), ...fixedProfile(playerById(id))}]))};
+  return {...initialState(), squad: [...drafted, null, null], offer,
+    traits: Object.fromEntries(drafted.map((id, i) => [id, squad[i][0]])),
+    profiles: Object.fromEntries(drafted.map((id, i) => [id, profile(squad[i][1])]))};
+}
+const roundOneForecast = (state, [id, trait, style], seeds = 48) => {
+  const squad = sortBoards([...drafted, id, filler]);
+  const traits = {...state.traits, [id]: trait, [filler]: null}, profiles = {...state.profiles, [id]: profile(style), [filler]: profile('universal')};
+  let total = 0;
+  for (let seed = 1; seed <= seeds; seed++) {
+    const match = previewRound(startTournament(squad, 'T', seed, traits, profiles, 'round-robin', 'normal'));
+    total += match.boards.reduce((sum, b) => sum + (match.a === 'YOU' ? b.probabilities.win : b.probabilities.loss) + b.probabilities.draw / 2, 0);
+  }
+  return total / seeds;
+};
+
+test('three concrete offers prefer a strictly lower-rated specialist in the estimate, forecasts and comparison', async () => {
+  const {ui} = await import('../dist/app-state.js');
+  const {compareDraft} = await import('../dist/app-draft.js');
+  const {copy} = await import('../dist/content.js');
+  const nodes = new Map(), previousDocument = Object.getOwnPropertyDescriptor(globalThis, 'document'), previousState = ui.state;
+  Object.defineProperty(globalThis, 'document', {configurable: true, value: {activeElement: {dataset: {}}, querySelector(selector) {
+    if (!nodes.has(selector)) nodes.set(selector, {innerHTML: '', open: false, scrollTop: 0, classList: {toggle() {}}, focus() {}, showModal() {this.open = true;}});
+    return nodes.get(selector);
+  }}});
+  try {
+    for (const scenario of specialistOffers) {
+      const state = specialistState(scenario), top = playerById(scenario.top[0]), pick = playerById(scenario.pick[0]);
+      for (const id of [...drafted, filler, top.id, pick.id]) assert.equal(careerProfile(playerById(id)), undefined, id);
+      const eligible = state.offer.players.filter(id => canDraft(playerById(id), state.squad)).map(playerById);
+      assert.equal(Math.max(...eligible.map(p => p.rating)), top.rating, scenario.name);
+      assert.ok(top.rating > pick.rating, scenario.name);
+      const before = structuredClone(state), estimates = draftEstimates(state.offer, state.squad, state.traits, state.profiles);
+      assert.deepEqual(state, before);
+      assert.equal(estimates[0].id, pick.id, scenario.name);
+      assert.equal(rankedCandidates(state.offer, state.squad, state.traits, state.profiles)[0], pick.id);
+      const own = estimates[0], rival = estimates.find(e => e.id === top.id);
+      assert.ok(own.individual < rival.individual, 'the specialist is weaker on their own');
+      assert.ok(own.composition > rival.composition, 'and adds more to this squad');
+      assert.ok(roundOneForecast(state, scenario.pick) > roundOneForecast(state, scenario.top), scenario.name);
+      // Quick Draft follows the estimate for the same offer.
+      assert.equal(completeDraft({...state, squad: [...drafted, null, null]}, random(1)).squad.includes(pick.id), true);
+      ui.state = {...state, mode: 'classic'};
+      compareDraft();
+      const html = document.querySelector('#dialog-content').innerHTML;
+      const tradeoff = copy.strategy.tradeoff(top.name, top.rating - pick.rating, signed(Number(((own.value - rival.value) * 100).toFixed(1))));
+      assert.ok(html.includes(tradeoff.replaceAll('’', '’')), `${scenario.name}: ${tradeoff}`);
+      assert.ok(html.includes(copy.strategy.bestFit));
+      assert.ok(html.includes(copy.strategy.steers(copy.strategy.kinds[scenario.pick[1] === 'sacrificer' ? 'sharp' : scenario.pick[1] === 'endgame' ? 'technical' : 'quiet'])));
+      ui.state = {...state, mode: 'expert'};
+      compareDraft();
+      const expert = document.querySelector('#dialog-content').innerHTML;
+      assert.equal(expert.includes(copy.draft.squadEstimate), false);
+      assert.equal(expert.includes(String(top.rating - pick.rating) + ' Elo below'), false);
+    }
+  } finally {
+    ui.state = previousState;
+    if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument); else delete globalThis.document;
+  }
 });

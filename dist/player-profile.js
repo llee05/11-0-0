@@ -84,6 +84,30 @@ export function profileOutlook(trait,style,rating){
   }
   return {bonus,draw};
 }
+// The same reference mix split by board condition, for draft composition
+// estimates. Weights follow matchContext: four kinds, two technical endings and
+// time pressure on one board in five. profileOutlook stays the planner's input.
+export const CONDITIONS = [
+  {id:'theory',kind:'theory',ending:null,weight:0.25},{id:'sharp',kind:'sharp',ending:null,weight:0.25},
+  {id:'quiet',kind:'quiet',ending:null,weight:0.25},{id:'rook',kind:'technical',ending:'rook',weight:0.125},
+  {id:'minor',kind:'technical',ending:'minor',weight:0.125},
+];
+const references=[{trait:null,style:'universal',weight:0.25},...[
+  ['attacker','attacking'],['preparation','positional'],['endgame','positional'],['defender','defensive'],
+].map(([trait,style])=>({trait,style,weight:0.1875}))];
+export function conditionOutlook(trait,style,rating){
+  return CONDITIONS.map(({kind,ending})=>{
+    let bonus=0,draw=0;
+    for(const other of references)for(const timePressure of [false,true]){
+      const context={kind,ending,timePressure},weight=other.weight*(timePressure?0.2:0.8);
+      const a=styleEffect(style,other.style,context),b=styleEffect(other.style,style,context);
+      const effects=matchupEffects(trait,other.trait,context,rating+a.bonus,2720+b.bonus);
+      bonus+=weight*(a.bonus+effects.a.bonus-b.bonus-effects.b.bonus);
+      draw+=weight*(a.draw+b.draw+effects.a.draw+effects.b.draw);
+    }
+    return {bonus,draw};
+  });
+}
 // Independent per player/round; previewing or moving boards
 // never rerolls a player's daily performance.
 export function performanceSeed(seed,round,teamId,playerId) {

@@ -321,3 +321,21 @@ test('the first board to secure either side survives skipping, for every four-bo
     assert.match(highlights[0].highlight, final === 2 ? /draw/ : final > 2 ? /match win/ : /opposition/);
   }
 });
+
+test('match reports mark the same deciding board as the reveal, in either orientation', async () => {
+  const {matchReport} = await import('../dist/app-reports.js');
+  const draft = completeDraft(initialState(), random(4242));
+  let tournament = startTournament(draft.squad, draft.teamName, 4242, draft.traits, draft.profiles);
+  for (let round = 1; round <= 11; round++) {
+    tournament = simulateRound(tournament);
+    const report = tournament.rounds.at(-1).find(m => m.a === 'YOU' || m.b === 'YOU');
+    const view = revealView(skipReveal(createMatchReveal(report, {round})));
+    const decided = view.boards.find(b => b.highlight.match(/Secured|Settled/));
+    const markup = matchReport(round, {...draft, tournament});
+    const rows = markup.split('<div class="board-result">').slice(1);
+    assert.equal(rows.length, 4);
+    rows.forEach((row, i) => assert.equal(row.includes('board-decider'), decided.number === i + 1, `round ${round} board ${i + 1}`));
+    const label = decided.highlight.split(' · ').at(-1);
+    assert.ok(rows[decided.number - 1].includes(label));
+  }
+});

@@ -12,4 +12,5 @@ export const BROWSER_ASSETS=[
   ...portraits,
   'fonts/BarlowSemiCondensed-Bold.ttf','fonts/BarlowSemiCondensed-Medium.ttf','fonts/BarlowSemiCondensed-OFL.txt','fonts/BarlowSemiCondensed-Regular.ttf','fonts/BarlowSemiCondensed-SemiBold.ttf','fonts/Caveat-OFL.txt','fonts/Caveat-VF.ttf',
   'fonts/ScorebookSymbols.ttf','fonts/NotoFlags.ttf','fonts/Noto-OFL.txt',
+  'result-card.js','app-result-card.js',
 ];

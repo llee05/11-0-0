@@ -27,11 +27,9 @@ function tournamentSquad() {
   return (
     `<div class="live-squad"><div class="live-squad-title">` +
     `<span class="section-number">${copy.tournament.squad}</span>` +
-    `<button class="text-button" data-action="rotate" ${
-      ui.state.phase === 'results' ? 'disabled' : ''
-    }>Rotate reserve ${
+    (ui.state.phase === 'results' ? '' : `<button class="text-button" data-action="rotate">Rotate reserve ${
       icons.spin
-    }</button></div><button class="text-button profile-button" data-action="profiles">Team profiles ` +
+    }</button>`) + `</div><button class="text-button profile-button" data-action="profiles">Team profiles ` +
     `↗</button><div class="live-player-list">${
       t.squad
         .map((id, i) => {
@@ -79,7 +77,8 @@ function tournamentActions(done, rows) {
       ? `<button class="primary-button" data-action="share">Copy result <span>↗</span></button>` +
         `<button class="secondary-button" data-action="reset">Build another team ${
           icons.spin
-        }</button><button class="text-button" data-action="career">${copy.replay.career} ↗</button>`
+        }</button><button class="text-button" data-action="result-card">${copy.resultCard.open} ↗</button>` +
+        `<button class="text-button" data-action="career">${copy.replay.career} ↗</button>`
       : `<button class="secondary-button preview-button" data-action="preview" ${
         ui.busy ? 'disabled' : ''
       }>Match sheet ↗</button><button class="primary-button" data-action="next" ${

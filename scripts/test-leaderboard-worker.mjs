@@ -19,7 +19,7 @@ test('Worker and local D1 issue, replay, rank and reject duplicate submissions',
     const scriptPath=join(scratch,'worker.mjs');
     await build({entryPoints:[join(root,'backend/leaderboard/worker.mjs')],bundle:true,format:'esm',platform:'browser',outfile:scriptPath});
     mf=new Miniflare(convertV4MiniflareOptions({rootPath:scratch,modulesRoot:scratch,modules:true,scriptPath,compatibilityDate:'2026-10-01',
-      d1Databases:{LEADERBOARD_DB:'local-leaderboard-test'},bindings:{RATE_LIMIT_SALT:'local-test-only',ALLOWED_ORIGINS:'http://localhost:4174'}}));
+      d1Databases:{LEADERBOARD_DB:'local-leaderboard-test'},bindings:{RATE_LIMIT_SALT:'local-test-only',ALLOWED_ORIGINS:'http://localhost:4174',AUTH_RETURN_URLS:'http://localhost:4174/'}}));
     await mf.ready;const db=await mf.getD1Database('LEADERBOARD_DB');
     for(const name of (await readdir(join(root,'drizzle'))).filter(n=>n.endsWith('.sql')).sort()){
       const sql=await readFile(join(root,'drizzle',name),'utf8');
@@ -30,10 +30,16 @@ test('Worker and local D1 issue, replay, rank and reject duplicate submissions',
     await db.prepare('INSERT INTO leaderboard_sessions VALUES (?,?,?)').bind(await digest(session),'test-account',now+3600).run();
     const headers={Origin:'http://localhost:4174',Authorization:`Bearer ${session}`,'Content-Type':'application/json'};
     const call=(path,method='GET',body)=>mf.dispatchFetch(`http://localhost/v1${path}`,{method,headers,...(body===undefined?{}:{body:JSON.stringify(body)})});
-    const config=await(await call('/config')).json();assert.ok(config.catalogueRelease);
+    const configured=await call('/config');assert.match(configured.headers.get('Access-Control-Expose-Headers'),/Retry-After/);
+    const config=await configured.json();assert.ok(config.catalogueRelease);
+    // Without OAuth credentials, sign-in returns to the app with a fixed code rather than a JSON page.
+    const signIn=await mf.dispatchFetch('http://localhost/v1/auth/start?return_to=http%3A%2F%2Flocalhost%3A4174%2F',{redirect:'manual'});
+    assert.equal(signIn.status,302);assert.equal(signIn.headers.get('Location'),'http://localhost:4174/#leaderboard_error=configuration');
     const issued=await call('/runs','POST',{...config,difficulty:'normal',format:'swiss'});assert.equal(issued.status,201);const ticket=await issued.json();
     const catalogue=JSON.parse(await readFile(join(root,'cloudflare/leaderboard/.generated/catalogue.json'),'utf8'));configureCatalogue(catalogue);
     const game=finishRankedRun(rankedState(ticket)),expected=snapshotRun(game);
+    const malformed=await call(`/runs/${ticket.id}/submissions`,'POST',{actions:'not a list'});
+    assert.equal(malformed.status,400);assert.deepEqual(await malformed.json(),{error:'submission'});
     const submitted=await call(`/runs/${ticket.id}/submissions`,'POST',{actions:game.ranked.actions,mp:999});
     assert.equal(submitted.status,200,await submitted.clone().text());const scored=await submitted.json();
     assert.deepEqual(scored.summary,expected.summary);assert.equal(scored.rank,expected.rank);
