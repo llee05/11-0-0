@@ -55,12 +55,11 @@ function colourHistory(t, team) {
     match.boards.forEach(
       board => record(players.get(board[side].id), side === 'a' ? board.white : !board.white));
   }
-  // Predict the next four from readiness, independently of manual proposals.
-  // This also anticipates board shifts when a reserve is likely to rotate in.
-  const reference = planLineup(team, 1).slice(0, 4);
-  return {players, first, reference};
+  return {players, first};
 }
-function colourCost(history, firstWhite, reference = history.reference) {
+// The reference is each side's planned four for this fixture, independent of
+// manual proposals; it anticipates board shifts when a reserve rotates in.
+function colourCost(history, firstWhite, reference) {
   const penalty = (entry, white) => {
     const imbalance = Math.abs(entry.balance + (white ? 1 : -1));
     return 2 * imbalance ** 2 + 16 * Math.max(0, imbalance - 2) ** 2 +

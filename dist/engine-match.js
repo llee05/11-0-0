@@ -41,6 +41,7 @@ export function resolveBoard(a, b, context, white) {
 // non-reentrant, and only slots below the current length are ever read.
 let current = new Float64Array(9), following = new Float64Array(9);
 export function expectedMatchPoints(probabilities) {
+  if (probabilities.length === 4) return fourBoardMatchPoints(probabilities);
   const size = 2 * probabilities.length + 1;
   if (current.length < size) {
     current = new Float64Array(size);
@@ -63,4 +64,21 @@ export function expectedMatchPoints(probabilities) {
   let sum = 0;
   for (let i = 5; i < length; i++) sum += distribution[i];
   return (length > 4 ? distribution[4] : undefined) + 2 * sum;
+}
+// The four-board case unrolls the loop above with the same operations in the
+// same order, including each slot's initial 0 +, so it is bit-identical. Only
+// the slots that the match-point sum reads (four to eight) are formed last.
+function fourBoardMatchPoints([p1, p2, p3, p4]) {
+  const l1 = p1.loss, d1 = p1.draw, w1 = p1.win;
+  const a0 = 0 + 1 * l1, a1 = 0 + 1 * d1, a2 = 0 + 1 * w1;
+  const l2 = p2.loss, d2 = p2.draw, w2 = p2.win;
+  const b0 = 0 + a0 * l2, b1 = 0 + a0 * d2 + a1 * l2, b2 = 0 + a0 * w2 + a1 * d2 + a2 * l2,
+        b3 = 0 + a1 * w2 + a2 * d2, b4 = 0 + a2 * w2;
+  const l3 = p3.loss, d3 = p3.draw, w3 = p3.win;
+  const c2 = 0 + b0 * w3 + b1 * d3 + b2 * l3, c3 = 0 + b1 * w3 + b2 * d3 + b3 * l3,
+        c4 = 0 + b2 * w3 + b3 * d3 + b4 * l3, c5 = 0 + b3 * w3 + b4 * d3, c6 = 0 + b4 * w3;
+  const l4 = p4.loss, d4 = p4.draw, w4 = p4.win;
+  const e4 = 0 + c2 * w4 + c3 * d4 + c4 * l4, e5 = 0 + c3 * w4 + c4 * d4 + c5 * l4,
+        e6 = 0 + c4 * w4 + c5 * d4 + c6 * l4, e7 = 0 + c5 * w4 + c6 * d4, e8 = 0 + c6 * w4;
+  return e4 + 2 * (0 + e5 + e6 + e7 + e8);
 }

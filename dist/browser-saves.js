@@ -62,3 +62,60 @@ export function createSaveStore(storage,key,initialRaw,withLock=fn=>fn()){
     },
   };
 }
+// A full browser store (about five million characters in Chromium) cannot hold
+// a late-tournament save, its backup and the Best runs together. Backups that do
+// not fit are kept gzip-compressed and base64-encoded behind this prefix, about
+// a tenth of the size; readBackup returns the original text.
+export const COMPRESSED_BACKUP = '11-0-0:gzip-base64:';
+export const quotaExceeded = error => ['QuotaExceededError', 'NS_ERROR_DOM_QUOTA_REACHED'].includes(error?.name) ||
+  [22, 1014].includes(error?.code);
+const canCompress = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
+const piped = async (bytes, stream) =>
+  new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+export async function compressBackup(raw) {
+  const bytes = await piped(new TextEncoder().encode(raw), new CompressionStream('gzip'));
+  let binary = '';
+  for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
+  return COMPRESSED_BACKUP + btoa(binary);
+}
+export async function readBackup(value) {
+  if (typeof value !== 'string' || !value.startsWith(COMPRESSED_BACKUP)) return value;
+  const bytes = Uint8Array.from(atob(value.slice(COMPRESSED_BACKUP.length)), c => c.charCodeAt(0));
+  return new TextDecoder().decode(await piped(bytes, new DecompressionStream('gzip')));
+}
+// Replace each uncompressed copy under these backup keys with its compressed
+// form when that is smaller. Nothing is removed and every copy stays readable.
+export async function compactBackups(storage, keys) {
+  if (!canCompress()) return 0;
+  let released = 0;
+  for (const key of keys) for (let n = 1; n <= MAX_BACKUPS; n++) {
+    const target = n === 1 ? key : `${key}:${n}`, raw = storage.getItem(target);
+    if (raw === null) break;
+    if (raw.startsWith(COMPRESSED_BACKUP)) continue;
+    const compressed = await compressBackup(raw);
+    // Backup slots are only ever filled, never rewritten, by other tabs.
+    if (compressed.length < raw.length && storage.getItem(target) === raw) {
+      storage.setItem(target, compressed);
+      released += raw.length - compressed.length;
+    }
+  }
+  return released;
+}
+// preserveBackup for a store that is full: compact the existing backups, then
+// keep this copy uncompressed if it now fits, otherwise compressed. A copy that
+// is already kept in either form is not stored again.
+export async function preserveCompactBackup(storage, key, raw, keys = [key]) {
+  if (!canCompress()) return preserveBackup(storage, key, raw);
+  await compactBackups(storage, keys);
+  for (let n = 1; n <= MAX_BACKUPS; n++) {
+    const target = n === 1 ? key : `${key}:${n}`, existing = storage.getItem(target);
+    if (existing === null) break;
+    if (existing === raw || await readBackup(existing) === raw) return target;
+  }
+  try {
+    return preserveBackup(storage, key, raw);
+  } catch (error) {
+    if (!quotaExceeded(error)) throw error;
+    return preserveBackup(storage, key, await compressBackup(raw));
+  }
+}

@@ -12,12 +12,15 @@ import { ui } from './app-state.js';
 import { endMatchReveal } from './app-reveal.js';
 import { initialState, restoreSave } from './engine.js';
 import { carriedForward } from './engine-save.js';
-import { createSaveStore, preserveBackup, recoverCompletedSave } from './browser-saves.js';
+import {
+  createSaveStore, preserveBackup, recoverCompletedSave, compactBackups, preserveCompactBackup, quotaExceeded,
+} from './browser-saves.js';
 import { $, toast, render, modal } from './app-ui.js';
 import { esc } from './app-markup.js';
 import { serializeBackup, MAX_BACKUP_SIZE, parseBackup } from './portable-save.js';
 import { offlineControls } from './app-offline.js';
 const SAVE_KEY = '11-0-0:save:v4';
+const BACKUP_KEYS = [SAVE_KEY, HISTORY_KEY, CAREER_KEY].map((key) => `${key}:backup`);
 let historyWritable = true,
   recordedTournament = null;
 const withBrowserLock = (name, fn) =>
@@ -53,46 +56,21 @@ export function initializeStorage() {
     }).catch(() => {ui.careerNotice = copy.replay.storageFailure; toast(ui.careerNotice);});
   } catch {ui.careerNotice = copy.replay.storageFailure;}
   ui.state = initialState();
+  const initial = ui.state;
   try {
     const previous = localStorage.getItem(SAVE_KEY);
     ui.initialSaveRaw = previous;
-    if (previous) {
-      let saved;
-      try {
-        saved = JSON.parse(previous);
-      } catch {
-        /* Preserve malformed saves too. */
-      }
-      const restored = restoreSave(saved);
-      if (restored) {
-        // A save carried forward to updated rules keeps its original as a backup.
-        if (carriedForward(saved, restored)) {
-          preserveBackup(localStorage, `${SAVE_KEY}:backup`, previous);
-          ui.saveNotice = copy.storage.carriedForward;
-        }
-        ui.state = restored;
-      } else {
-        // Record a completed tournament before replacing its save, then keep
-        // every distinct incompatible copy rather than the latest one only.
-        let recovered = null;
-        try {
-          recovered = recoverCompletedSave(saved, ui.bestRuns, ui.career.records);
-          if (recovered) recordRun(recovered.run, recovered.record);
-        } catch {
-          recovered = null; /* A failed record must not block the backup. */
-        }
-        preserveBackup(localStorage, `${SAVE_KEY}:backup`, previous);
-        ui.saveNotice = recovered ? copy.storage.incompatibleRecorded : copy.storage.incompatibleSave;
-      }
-    } else if (
+    if (previous) restoreActiveSave(previous, (raw) => preserveBackup(localStorage, `${SAVE_KEY}:backup`, raw));
+    else if (
       localStorage.getItem('11-0-0:save:v3') ||
       localStorage.getItem('11-0-0:save:v2') ||
       localStorage.getItem('11-0-0:save:v1')
     )
       ui.saveNotice =
         copy.storage.oldRules;
-  } catch {
+  } catch (error) {
     ui.backupBlocked = ui.initialSaveRaw !== null; /* Never replace a save whose backup failed. */
+    if (ui.backupBlocked && quotaExceeded(error)) restoreInFullStorage(ui.initialSaveRaw, initial);
   }
   ui.selectedSlot = Math.max(0, ui.state.squad.indexOf(null));
   try {
@@ -113,6 +91,54 @@ export function initializeStorage() {
       }
     }
   });
+}
+// Restore the stored active save, keeping its original first whenever it is
+// carried forward or replaced. keep(raw) stores that backup and may throw.
+function restoreActiveSave(previous, keep) {
+  let saved;
+  try {
+    saved = JSON.parse(previous);
+  } catch {
+    /* Preserve malformed saves too. */
+  }
+  const restored = restoreSave(saved);
+  if (restored) {
+    // A save carried forward to updated rules keeps its original as a backup.
+    if (carriedForward(saved, restored)) {
+      keep(previous);
+      ui.saveNotice = copy.storage.carriedForward;
+    }
+    ui.state = restored;
+  } else {
+    // Record a completed tournament before replacing its save, then keep
+    // every distinct incompatible copy rather than the latest one only.
+    let recovered = null;
+    try {
+      recovered = recoverCompletedSave(saved, ui.bestRuns, ui.career.records);
+      if (recovered) recordRun(recovered.run, recovered.record);
+    } catch {
+      recovered = null; /* A failed record must not block the backup. */
+    }
+    keep(previous);
+    ui.saveNotice = recovered ? copy.storage.incompatibleRecorded : copy.storage.incompatibleSave;
+  }
+}
+// A full store cannot hold a large save beside its backup. Compact the existing
+// backups and keep this one compressed if need be, then restore as usual unless
+// the player or another tab has moved on meanwhile.
+async function restoreInFullStorage(previous, initial) {
+  try {
+    const target = await preserveCompactBackup(localStorage, `${SAVE_KEY}:backup`, previous, BACKUP_KEYS);
+    if (ui.state !== initial || localStorage.getItem(SAVE_KEY) !== previous) return;
+    restoreActiveSave(previous, () => target);
+    ui.backupBlocked = false;
+    ui.selectedSlot = Math.max(0, ui.state.squad.indexOf(null));
+    saveStatus();
+    render();
+    if (ui.saveNotice) toast(ui.saveNotice);
+  } catch {
+    /* The save stays blocked with its original browser copy intact. */
+  }
 }
 function saveStatus() {
   const el = $('#save-status');
@@ -170,11 +196,17 @@ export function save() {
         saveStatus();
       }
     })
-    .catch(() => {
-      if (!ui.storageFailed)
-        toast(copy.storage.unavailable);
-      ui.storageFailed = true;
-      saveStatus();
+    .catch((error) => {
+      const failed = () => {
+        if (!ui.storageFailed)
+          toast(copy.storage.unavailable);
+        ui.storageFailed = true;
+        saveStatus();
+      };
+      // A full store may fit once uncompressed backups are compacted.
+      if (quotaExceeded(error))
+        compactBackups(localStorage, BACKUP_KEYS).then((released) => (released > 0 ? save() : failed()), failed);
+      else failed();
     });
 }
 export function canLeaveSavedGame() {
