@@ -2,6 +2,8 @@
 
 This checklist is for the owner deploying the optional ranked leaderboard. Development and CI never run these steps: they create no Cloudflare resources, register no OAuth application and handle no secrets. The commands use the repository's own Wrangler (`npm --prefix backend ci` installs it) and the ignored production configuration described in the [leaderboard guide](leaderboard.md#deployment-actions-for-the-owner). Values shown as `OWNER`, `ACCOUNT` or `<…>` are placeholders. Never commit a real database ID, account ID, client ID, client secret, salt, token or `.dev.vars` file.
 
+Status on 25 December 2026: the Worker, migrations, client, error copy and tests are complete, and nothing is deployed. Activating the leaderboard needs only the owner steps below: a Workers Paid account, a separate D1 database, a production OAuth application, three secrets, the ignored production configuration, the `LEADERBOARD_API_URL` Actions variable, then sections 4 and 9. The decisions at the end are owed before a public launch.
+
 Shorthand used below:
 
 ```bash
@@ -71,7 +73,7 @@ Run in this order from the repository root.
 
 ## 6. Releasing a rules or catalogue change (pending-run drain)
 
-A new catalogue release, rules version, opponent policy or ranked replay version opens new boards. Runs issued under the old identity but not yet submitted can no longer be accepted, and the updated game backs up incompatible saves before a fresh draft. Drain them first.
+A new catalogue release, rules version, opponent policy or ranked replay version opens new boards. Runs issued under the old identity but not yet submitted can no longer be accepted: the server answers `409 version_changed` and leaves them issued. Ranked saves never carry forward to new rules (their ticket names the old identity), so the updated game keeps such a run as a backup and records a finished one as a local report. Ordinary unfinished games carry forward only when `SAVE_UPGRADES` lists the old identity and the new rules replay them exactly. Drain ranked runs first.
 
 1. [ ] Confirm the change is versioned: the guard fixture records the new identity and keeps the old one under `retired` (see the [release pass plan](release-pass-plan.md#ruleset-versioning-rule)).
 2. [ ] Announce the change and the drain window (suggested: 7 days; runs may be finished offline and submitted later).
