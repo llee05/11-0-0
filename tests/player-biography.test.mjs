@@ -271,3 +271,20 @@ test('career-trait rationales and biography style notes agree and keep their aud
   const li = CAREER_PROFILES.find(p => p.personId === 'fide:8604436');
   assert.match(li.reason, /does not describe his style/);
 });
+
+test('audited birth dates follow primary sources', () => {
+  const bio = id => PLAYER_BIOS.players[id].en;
+  // Confirmed by the official Biel 2007 booklet, the player's own site and Winter's survey of the standard date.
+  assert.equal(bio('fide:2803895').birthDate.value, '1978-02-10');
+  assert.ok(bio('fide:2803895').birthDate.sources.some(url => url.includes('bielchessfestival.ch')));
+  assert.equal(bio('fide:623539').birthDate.value, '1990-10-21');
+  assert.ok(bio('fide:623539').birthDate.sources.includes('https://www.mvlchess.com/en/biography/'));
+  assert.equal(bio('chessmetrics:58966').birthDate.value, '1868-05-25');
+  assert.ok(bio('chessmetrics:58966').birthDate.sources.includes('https://www.chesshistory.com/winter/extra/janowsky.html'));
+  // The Russian Chess Federation profile gives Smirin's birth date, previously missing.
+  assert.deepEqual(bio('fide:2801990').birthDate, {value: '1968-01-12', sources: ['https://ruchess.ru/en/persons_of_day/ilia_smirin/']});
+  assert.equal(ageOn(bio('fide:2801990').birthDate.value, '2001-07-01'), 33);
+  // The Russian Chess Federation profile records a third consecutive Ukrainian title at the end of 1940.
+  const ukraine = bio('chessmetrics:14127').achievements.find(a => a.text === 'Ukrainian champion, 1938–1940.');
+  assert.ok(ukraine.sources.includes('https://www.ruchess.ru/en/persons_of_day/isaac_boleslavsky/'));
+});

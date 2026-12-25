@@ -668,7 +668,8 @@ export const PLAYER_BIOS = {
         "birthDate": {
           "value": "1868-05-25",
           "sources": [
-            "https://en.wikipedia.org/w/index.php?title=Dawid_Janowski&oldid=1367387287"
+            "https://en.wikipedia.org/w/index.php?title=Dawid_Janowski&oldid=1367387287",
+            "https://www.chesshistory.com/winter/extra/janowsky.html"
           ]
         },
         "deathDate": {
@@ -3276,7 +3277,8 @@ export const PLAYER_BIOS = {
         "birthDate": {
           "value": "1990-10-21",
           "sources": [
-            "https://en.wikipedia.org/w/index.php?title=Maxime_Vachier-Lagrave&oldid=1386861746"
+            "https://en.wikipedia.org/w/index.php?title=Maxime_Vachier-Lagrave&oldid=1386861746",
+            "https://www.mvlchess.com/en/biography/"
           ]
         },
         "peakRating": {
@@ -8111,6 +8113,12 @@ export const PLAYER_BIOS = {
             ]
           }
         ],
+        "birthDate": {
+          "value": "1968-01-12",
+          "sources": [
+            "https://ruchess.ru/en/persons_of_day/ilia_smirin/"
+          ]
+        },
         "peakRating": {
           "value": 2702,
           "date": "2001-07-01",
@@ -9298,7 +9306,8 @@ export const PLAYER_BIOS = {
         "birthDate": {
           "value": "1978-02-10",
           "sources": [
-            "https://en.wikipedia.org/w/index.php?title=Boris_Avrukh&oldid=1389823803"
+            "https://en.wikipedia.org/w/index.php?title=Boris_Avrukh&oldid=1389823803",
+            "https://www.bielchessfestival.ch/dam/jcr:8b4c0277-6fa6-4993-820c-1435614cd8df/2007b_gmt_bio_en.pdf"
           ]
         },
         "peakRating": {
@@ -11404,9 +11413,10 @@ export const PLAYER_BIOS = {
         },
         "achievements": [
           {
-            "text": "Ukrainian champion, 1938 and 1939.",
+            "text": "Ukrainian champion, 1938–1940.",
             "sources": [
-              "https://en.wikipedia.org/w/index.php?title=Isaac_Boleslavsky&oldid=1363388853"
+              "https://en.wikipedia.org/w/index.php?title=Isaac_Boleslavsky&oldid=1363388853",
+              "https://www.ruchess.ru/en/persons_of_day/isaac_boleslavsky/"
             ]
           },
           {
