@@ -1139,13 +1139,13 @@ export const PLAYER_BIOS = {
           "text": "Li Chao's career took shape on the international open circuit, with early journeys to Sweden, Malaysia and the Philippines. Winning the C group at Wijk aan Zee gave him entry to the next section, but much of his subsequent work remained in large, demanding Swiss tournaments. His friendship with Wang Yue dated from childhood, and he assisted Wang's preparation on several occasions. The two later appeared together in European club competition, including the Siberia team that won the European Club Cup in 2015.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Li_Chao_%28chess_player%29&oldid=1363399511",
-            "https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster/1000"
+            "https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster"
           ]
         },
         "style": {
-          "text": "GM Kevin Goh describes Li Chao’s recurring aggressive attacking play and opening preparation across his open-tournament career.",
+          "text": "GM Kevin Goh’s 2020 interview recalls beating Li Chao, then China’s second-ranked player, at the 2012 Asian Team Championship. It does not describe his style, and no published assessment supporting the attacking trait was found; the trait is a game assignment.",
           "sources": [
-            "https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster/1000"
+            "https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster"
           ]
         },
         "achievements": [
@@ -1941,7 +1941,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "style": {
-          "text": "FIDE’s career profile describes his opening innovations and extensive preparation.",
+          "text": "FIDE’s museum quotes Carlsen: Kasparov “could find ideas that nobody else could.” The opening-innovator trait is a game interpretation of that assessment.",
           "sources": [
             "https://museum.fide.com/champions/garry-kasparov"
           ]
@@ -3254,7 +3254,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "style": {
-          "text": "In his own Q&A he explains his deep Najdorf and Grünfeld repertoire.",
+          "text": "In his own 2018 Q&A he calls his narrow Black repertoire a deliberate choice and says the Najdorf and Grünfeld will remain his main weapons.",
           "sources": [
             "https://www.mvlchess.com/en/2018/02/13/maxime-vous-repond/"
           ]
@@ -5720,13 +5720,13 @@ export const PLAYER_BIOS = {
           "text": "Gashimov pursued his international career while living with serious illness. A brain tumour was discovered after he fell ill as a teenager, long before his arrival among the world's leading players. His brother Sarkhan managed his affairs as he continued travelling and competing.\n\nHis place in Azerbaijan's strong generation was not always secure. A dispute with the federation and its former coach kept him out of the 2010 Olympiad team. At the board, his sustained use of the Modern Benoni brought renewed attention to an opening then seldom trusted by elite players. Treatment eventually took him away from competition, and he died in Heidelberg at twenty-seven. The memorial tournament established in Shamkir later brought many of his former opponents back together.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Vugar_Gashimov&oldid=1379997067",
-            "https://astrakhan2010.fide.com/11th-round-press-conferences-2.html"
+            "https://web.archive.org/web/20100526004035/http://astrakhan2010.fide.com/11th-round-press-conferences-2.html"
           ]
         },
         "style": {
           "text": "Ponomariov’s first-hand assessment identifies Gashimov’s habitual Modern Benoni repertoire against 1.d4.",
           "sources": [
-            "https://astrakhan2010.fide.com/11th-round-press-conferences-2.html"
+            "https://web.archive.org/web/20100526004035/http://astrakhan2010.fide.com/11th-round-press-conferences-2.html"
           ]
         },
         "achievements": [
@@ -5804,7 +5804,7 @@ export const PLAYER_BIOS = {
         "openings": {
           "text": "Modern Benoni against 1.d4, identified as a regular choice by Ruslan Ponomariov.",
           "sources": [
-            "https://astrakhan2010.fide.com/11th-round-press-conferences-2.html"
+            "https://web.archive.org/web/20100526004035/http://astrakhan2010.fide.com/11th-round-press-conferences-2.html"
           ]
         }
       }
@@ -5825,7 +5825,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "style": {
-          "text": "Duda explains his preference for variety, trying new openings and deliberately maintaining a broad repertoire.",
+          "text": "Duda says he needs variety in his work, spends most of his training on openings and prepared the Dragon against So as a surprise. The opening-chameleon trait is a game interpretation of that approach.",
           "sources": [
             "https://www.chess.com/article/view/dawid-czerw-duda-interview"
           ]
@@ -6191,7 +6191,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "style": {
-          "text": "IM Sagar Shah describes Vidit’s established thoroughness in opening preparation, alongside a direct interview and assessment.",
+          "text": "ChessBase introduces Vidit as known for thorough opening preparation and a solid style, in a report on IM Sagar Shah’s blindfold-solving session with him.",
           "sources": [
             "https://en.chessbase.com/post/blindfold-challenge-with-vidit-gujrathi"
           ]
@@ -11976,13 +11976,13 @@ export const PLAYER_BIOS = {
           "text": "Short left school for professional chess after developing through Lancashire clubs and the British championship. His first international years coincided with the growth of a strong English team, but the individual championship required a longer apprenticeship. Speelman stopped one Candidates campaign before Short reversed their result in the next.\n\nHe then defeated Karpov and Timman to earn a match with Kasparov. The decision to stage it outside FIDE divided the championship, and the London contest became a major British television event. Kasparov won convincingly, while FIDE held a separate match between the two contenders Short had eliminated.\n\nShort's later work included coaching, newspaper columns and chess administration. He eventually took a development role at FIDE, the organisation from which he and Kasparov had broken. His first personally written book, Winning, appeared during the pandemic; he acknowledged that earlier books bearing his name had been ghostwritten.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=Nigel_Short&oldid=1379550372",
-            "https://www.englishchess.org.uk/wp-content/uploads/2025/06/Yearbook-2025-complete-compressed.pdf"
+            "https://web.archive.org/web/20250804021056/https://www.englishchess.org.uk/wp-content/uploads/2025/06/Yearbook-2025-complete-compressed.pdf"
           ]
         },
         "style": {
           "text": "The English Chess Federation’s career profile describes universal strength with a preference for attacking positions.",
           "sources": [
-            "https://www.englishchess.org.uk/wp-content/uploads/2025/06/Yearbook-2025-complete-compressed.pdf"
+            "https://web.archive.org/web/20250804021056/https://www.englishchess.org.uk/wp-content/uploads/2025/06/Yearbook-2025-complete-compressed.pdf"
           ]
         },
         "achievements": [
@@ -12156,13 +12156,13 @@ export const PLAYER_BIOS = {
           "text": "Nunn entered Oxford to study mathematics at fifteen, completed a doctorate and taught there before choosing professional chess. The analytical work continued in another form through his books and his role in Gambit Publications.\n\nHis contribution to endgame literature made early use of computer tablebases. Rather than simply reporting machine verdicts, Secrets of Rook Endings and its successors sought strategies that a human player could understand and use.\n\nProblem composition and solving supplied a further field of competition, separate from his tournament career. After reducing his appearances in ordinary events he continued in solving and later returned to senior chess.",
           "sources": [
             "https://en.wikipedia.org/w/index.php?title=John_Nunn&oldid=1382727357",
-            "https://mitpressbookstore.mit.edu/book/9781904600343"
+            "https://web.archive.org/web/20260120233616/http://www.gambitbooks.com/books/Grandmaster_Chess_Move_by_Move.html"
           ]
         },
         "style": {
           "text": "The publisher description of Nunn’s own career collection Grandmaster Chess Move by Move identifies his direct, aggressive approach.",
           "sources": [
-            "https://mitpressbookstore.mit.edu/book/9781904600343"
+            "https://web.archive.org/web/20260120233616/http://www.gambitbooks.com/books/Grandmaster_Chess_Move_by_Move.html"
           ]
         },
         "achievements": [

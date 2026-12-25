@@ -254,3 +254,20 @@ test('audited peak corrections follow the official list rather than a later summ
   const peak = PLAYER_BIOS.players['historical:adorjan andras'].en.peakRating;
   assert.deepEqual(peak, {value: 2580, date: '1984-07-01', sources: ['https://www.olimpbase.org/Elo/player/A/Adorjan%2C%20Andras.html']});
 });
+
+test('career-trait rationales and biography style notes agree and keep their audited citations', () => {
+  // The 25 December history audit checked every rationale against its cited page.
+  for (const profile of CAREER_PROFILES) {
+    const style = PLAYER_BIOS.players[profile.personId].en.style;
+    assert.equal(style.text, profile.reason, profile.name);
+    assert.ok(style.sources.includes(profile.source), profile.name);
+  }
+  // Removed or unreachable pages are cited through their current or archived copies.
+  const retired = ['https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster/1000', 'https://astrakhan2010.fide.com/',
+    'https://www.englishchess.org.uk/wp-content/uploads/2025/06/Yearbook-2025-complete-compressed.pdf', 'https://mitpressbookstore.mit.edu/'];
+  const cited = [...CAREER_PROFILES.map(p => p.source), ...JSON.stringify(PLAYER_BIOS).match(/"https?:[^"]+"/g).map(url => url.slice(1, -1))];
+  for (const url of cited) assert.ok(!retired.some(prefix => url.startsWith(prefix)), url);
+  // The Goh interview mentions Li Chao only as an opponent; the rationale must not claim a style assessment.
+  const li = CAREER_PROFILES.find(p => p.personId === 'fide:8604436');
+  assert.match(li.reason, /does not describe his style/);
+});
