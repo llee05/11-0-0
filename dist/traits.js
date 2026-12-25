@@ -1,5 +1,5 @@
 // Career-inspired labels; the numerical effects are fictional game rules.
-export const TRAIT_RULESET = 'career-traits-6';
+export const TRAIT_RULESET = 'career-traits-7';
 export const TRAIT_BONUS_CAP = 80;
 import {TRAITS,CAREER_PROFILES} from './trait-data.js';
 export {TRAITS,CAREER_PROFILES} from './trait-data.js';
