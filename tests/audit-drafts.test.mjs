@@ -65,3 +65,20 @@ test('draft audit pairs every field and reuses identical seeded squads without l
     assert.equal(row.matchWinRate, result.coverage.wins / 11);
   }
 });
+
+test('draft audit compares a candidate Quick Draft with main on the same seeds and engine', () => {
+  const root = fileURLToPath(new URL('../', import.meta.url));
+  const report = JSON.parse(execFileSync(process.execPath,
+    ['scripts/audit-drafts.mjs', '--runs', '1', '--workers', '2', '--offset', '100', '--candidate', 'dist'], {cwd: root, timeout: 120000}));
+  // The working tree as its own candidate repeats Profile exactly and plays nothing extra.
+  assert.deepEqual(report.candidateHashes, report.hashes);
+  assert.equal(report.tournamentsPlayed, 12);
+  assert.equal(report.trials[0].indices.candidate, report.trials[0].indices.profile);
+  assert.deepEqual(report.trials[0].picks.candidate, report.trials[0].picks.profile);
+  const row = report.overall.find(r => r.policy === 'candidate');
+  assert.equal(row.picksDifferentFromMain, 0);
+  assert.equal(row.differentFromProfileSquads, 0);
+  assert.equal(row.pairedVsProfile.mean, 0);
+  assert.equal(report.table.length, 24);
+  for (const result of report.trials[0].results) assert.deepEqual(result.candidate, result.profile);
+});
