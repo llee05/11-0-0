@@ -5,6 +5,8 @@ import {readCatalogue} from '../server/catalog.mjs';
 import {configureCatalogue,validSave,rotateReserve} from '../dist/engine.js';
 import {rankedState,rankedAction,completeRankedDraft,finishRankedRun,replayRankedRun} from '../dist/ranked-run.js';
 import {snapshotRun,compareRuns} from '../dist/run-history.js';
+import {readFileSync} from 'node:fs';
+import {copy} from '../dist/content.js';
 import {leaderboardFetch,currentBoard,boardKey,cleanupLeaderboard,rateLimit,BEST_UPSERT_SQL} from '../server/leaderboard.mjs';
 import {digest,challenge,token} from '../server/leaderboard-auth.mjs';
 const database=openDatabase(':memory:');configureCatalogue(await readCatalogue(database));
@@ -112,7 +114,9 @@ test('OAuth uses PKCE, a browser-bound state, exact callbacks and one-use sessio
   const start=await call(`/auth/start?${params}`,{auth:false});assert.equal(start.status,302);
   const location=new URL(start.headers.get('Location')),oauthState=location.searchParams.get('state'),cookie=start.headers.get('Set-Cookie').split(';')[0];
   assert.equal(location.searchParams.get('code_challenge_method'),'S256');assert.equal(location.searchParams.get('redirect_uri'),env.AUTH_CALLBACK_URL);
-  assert.equal((await call(`/auth/callback?state=${oauthState}&code=abc`,{auth:false})).status,400);
+  // Without the browser-bound cookie the callback returns to the app with a fixed error code.
+  const unbound=await call(`/auth/callback?state=${oauthState}&code=abc`,{auth:false});
+  assert.equal(unbound.status,302);assert.equal(new URL(unbound.headers.get('Location')).hash,'#leaderboard_error=auth_callback');
   let providerCalls=0;
   const fetcher=async(url,options)=>{
     providerCalls++;
@@ -129,6 +133,100 @@ test('OAuth uses PKCE, a browser-bound state, exact callbacks and one-use sessio
   assert.equal((await call('/auth/exchange',{method:'POST',auth:false,body:{code,verifier:pkce}})).status,400);
   assert.equal((await call('/auth/logout',{method:'POST',body:{},headers:{Authorization:`Bearer ${sessionToken}`}})).status,200);
   assert.equal((await call('/me',{headers:{Authorization:`Bearer ${sessionToken}`}})).status,401);
+});
+// Each case below triggers one server error code. Separate clock minutes keep the
+// per-minute IP and authentication limiter buckets of these requests apart.
+let minute=10;
+const tick=()=>now+60*(minute++);
+const later=(path,options={})=>call(path,{at:tick(),...options});
+const raw=(path,init)=>leaderboardFetch(new Request(`https://example.workers.dev/v1${path}`,init),env,{now:tick(),log:()=>{}});
+const fragment=response=>Object.fromEntries(new URLSearchParams(new URL(response.headers.get('Location')).hash.slice(1)));
+const pkcePair=async()=>{const verifier=token();return {state:token(),challenge:await challenge(verifier)};};
+async function startedSignIn(){
+  const {state,challenge:pkce}=await pkcePair(),at=tick();
+  const start=await call(`/auth/start?${new URLSearchParams({return_to:`${origin}/11-0-0/`,challenge:pkce,state})}`,{auth:false,at});
+  return {at,oauthState:new URL(start.headers.get('Location')).searchParams.get('state'),cookie:start.headers.get('Set-Cookie').split(';')[0]};
+}
+const serverCodes=['server/leaderboard.mjs','server/leaderboard-auth.mjs'].flatMap(file=>
+  [...readFileSync(new URL(`../${file}`,import.meta.url),'utf8').matchAll(/new ApiError\('([a-z_]+)'/g)].map(m=>m[1]));
+const errorCases={
+  origin:async()=>call('/config',{auth:false,headers:{Origin:'https://evil.invalid'}}),
+  configuration:async()=>leaderboardFetch(new Request('https://example.workers.dev/v1/config'),{...env,RATE_LIMIT_SALT:''},{now:tick()}),
+  not_found:async()=>later('/runs/00000000-0000-4000-8000-000000000000'),
+  rate_limit:async()=>{const at=tick();for(let i=0;i<120;i++)await call('/config',{auth:false,at});return call('/config',{auth:false,at});},
+  json_required:async()=>raw('/me',{method:'PATCH',headers:{Origin:origin,Authorization:`Bearer ${session}`,'Content-Type':'text/plain'},body:'{}'}),
+  too_large:async()=>later('/runs',{method:'POST',body:{text:'x'.repeat(33000)}}),
+  invalid_json:async()=>raw('/me',{method:'PATCH',headers:{Origin:origin,Authorization:`Bearer ${session}`,'Content-Type':'application/json'},body:'{'}),
+  board:async()=>later('/boards?difficulty=impossible',{auth:false}),
+  sign_in:async()=>later('/me',{auth:false}),
+  display_name:async()=>later('/me',{method:'PATCH',body:{displayName:'<b>'}}),
+  run_request:async()=>later('/runs',{method:'POST',body:{...currentBoard('normal'),format:'blitz'}}),
+  version_changed:async()=>later('/runs',{method:'POST',body:{...currentBoard('normal'),rulesVersion:'old',format:'swiss'}}),
+  duplicate:async()=>later(`/runs/${firstTicket.id}/submissions`,{method:'POST',body:{actions:firstGame.ranked.actions}}),
+  invalid_replay:async()=>{const ticket=await issue('grandmaster');return later(`/runs/${ticket.id}/submissions`,{method:'POST',body:{actions:[{type:'start'}]}});},
+  submission:async()=>{const ticket=await issue('grandmaster');return later(`/runs/${ticket.id}/submissions`,{method:'POST',body:{actions:'start'}});},
+  auth_request:async()=>later('/auth/exchange',{method:'POST',auth:false,body:{code:'x',verifier:'y'}}),
+  auth_expired:async()=>later('/auth/exchange',{method:'POST',auth:false,body:{code:token(),verifier:token()}}),
+  auth_callback:async()=>later(`/auth/callback?state=${token()}&code=abc`,{auth:false}),
+  auth_denied:async()=>{const {at,oauthState,cookie}=await startedSignIn();return call(`/auth/callback?state=${oauthState}&error=access_denied`,{auth:false,at,headers:{Cookie:cookie}});},
+  auth_provider:async()=>{const {at,oauthState,cookie}=await startedSignIn();return call(`/auth/callback?state=${oauthState}&code=abc`,{auth:false,at,headers:{Cookie:cookie},fetcher:async()=>new Response('no',{status:500})});},
+  starts_paused:async()=>leaderboardFetch(new Request('https://example.workers.dev/v1/runs',{method:'POST',headers:{Origin:origin,Authorization:`Bearer ${session}`,'Content-Type':'application/json'},
+    body:JSON.stringify({...currentBoard('normal'),format:'swiss'})}),{...env,RANKED_STARTS_PAUSED:'true'},{now:tick(),log:()=>{}}),
+  unavailable:async()=>{const {at,oauthState,cookie}=await startedSignIn();return call(`/auth/callback?state=${oauthState}&code=abc`,{auth:false,at,headers:{Cookie:cookie},fetcher:async()=>{throw new TypeError('network');}});},
+};
+test('every error code the server can return has player-facing copy and a triggering case',async()=>{
+  for(const code of new Set([...serverCodes,'unavailable'])){
+    assert.ok(Object.hasOwn(copy.leaderboard.errors,code),`copy for ${code}`);
+    assert.ok(errorCases[code],`a test case for ${code}`);
+  }
+  for(const [code,trigger] of Object.entries(errorCases)){
+    const response=await trigger();
+    const received=response.status===302?fragment(response).leaderboard_error:(await response.json()).error;
+    assert.equal(received,code,`${code}: status ${response.status}`);
+  }
+});
+test('rate limits expose their wait to the cross-origin app',async()=>{
+  const at=tick();
+  for(let i=0;i<120;i++)await call('/config',{auth:false,at:at+5});
+  const limited=await call('/config',{auth:false,at:at+5});
+  assert.equal(limited.status,429);assert.equal(limited.headers.get('Retry-After'),'55');
+  assert.match(limited.headers.get('Access-Control-Expose-Headers'),/Retry-After/);
+  assert.deepEqual(await limited.json(),{error:'rate_limit',retryAfter:55});
+  // Sign-in navigations return to the app with the same wait.
+  const authAt=tick();
+  for(let i=0;i<12;i++)await call(`/auth/start?return_to=x`,{auth:false,at:authAt});
+  const redirected=await call(`/auth/start?${new URLSearchParams({return_to:`${origin}/11-0-0/`})}`,{auth:false,at:authAt});
+  assert.equal(redirected.status,302);assert.deepEqual(fragment(redirected),{leaderboard_error:'rate_limit',retry_after:'60'});
+});
+test('sign-in failures return only to allowlisted application URLs, or stay JSON without one',async()=>{
+  const evil=await later(`/auth/start?${new URLSearchParams({return_to:'https://evil.invalid/',challenge:'x',state:token()})}`,{auth:false});
+  assert.equal(evil.status,302);assert.equal(new URL(evil.headers.get('Location')).origin+new URL(evil.headers.get('Location')).pathname,`${origin}/11-0-0/`);
+  const {at,oauthState,cookie}=await startedSignIn();
+  const denied=await call(`/auth/callback?state=${oauthState}&error=access_denied`,{auth:false,at,headers:{Cookie:cookie}});
+  assert.equal(fragment(denied).leaderboard_error,'auth_denied');assert.match(denied.headers.get('Set-Cookie'),/lb_oauth=;.*Max-Age=0/);
+  assert.equal(fragment(await call(`/auth/callback?state=${oauthState}&error=access_denied`,{auth:false,at,headers:{Cookie:cookie}})).leaderboard_error,
+    'auth_expired','a cancelled sign-in is one-use');
+  const plain=await leaderboardFetch(new Request(`https://example.workers.dev/v1/auth/callback?state=${token()}&code=a`),{...env,AUTH_RETURN_URLS:''},{now:tick()});
+  assert.equal(plain.status,503);assert.deepEqual(await plain.json(),{error:'configuration'});
+});
+test('pausing new runs for a version change still accepts runs already started',async()=>{
+  const paused={...env,RANKED_STARTS_PAUSED:'1'},ticket=await issue('master'),game=finishRankedRun(rankedState(ticket));
+  const send=(path,init={})=>leaderboardFetch(new Request(`https://example.workers.dev/v1${path}`,{...init,headers:{Origin:origin,Authorization:`Bearer ${session}`,'Content-Type':'application/json'}}),paused,{now:tick(),log:()=>{}});
+  assert.equal((await(await send('/config')).json()).startsPaused,true);
+  assert.equal((await(await call('/config',{auth:false,at:tick()})).json()).startsPaused,undefined);
+  const start=await send('/runs',{method:'POST',body:JSON.stringify({...currentBoard('normal'),format:'swiss'})});
+  assert.equal(start.status,503);assert.deepEqual(await start.json(),{error:'starts_paused'});
+  assert.equal((await send(`/runs/${ticket.id}/submissions`,{method:'POST',body:JSON.stringify({actions:game.ranked.actions})})).status,200);
+});
+test('a malformed submission body keeps the run open; legal decisions are still replayed',async()=>{
+  const ticket=await issue('master'),game=finishRankedRun(rankedState(ticket));
+  for(const body of [{},{actions:[]},{actions:[{type:'warp'}]},{actions:Array(129).fill({type:'draw'})},{actions:'x'}]){
+    const response=await later(`/runs/${ticket.id}/submissions`,{method:'POST',body});
+    assert.equal(response.status,400);assert.deepEqual(await response.json(),{error:'submission'});
+  }
+  assert.equal(sqlite.prepare('SELECT status FROM leaderboard_runs WHERE id=?').get(ticket.id).status,'issued');
+  const accepted=await later(`/runs/${ticket.id}/submissions`,{method:'POST',body:{actions:game.ranked.actions}});
+  assert.equal(accepted.status,200);
 });
 test('cleanup removes expired credentials and limiter buckets without changing results',async()=>{
   await cleanupLeaderboard(env,now+8*86400);assert.equal(sqlite.prepare('SELECT count(*) AS n FROM leaderboard_sessions').get().n,0);

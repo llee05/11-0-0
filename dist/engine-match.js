@@ -34,14 +34,33 @@ export function resolveBoard(a, b, context, white) {
     probabilities: boardProbabilities(ap.rating, bp.rating, white, ap.drawShift + bp.drawShift)
   };
 }
+// Distribution of board points for any number of boards. Each slot receives its
+// win, draw and loss terms in the original order (an empty slot starts at 0),
+// so results are bit-identical to the earlier array-callback form. Two reused
+// scratch buffers avoid allocations; the function is synchronous and
+// non-reentrant, and only slots below the current length are ever read.
+let current = new Float64Array(9), following = new Float64Array(9);
 export function expectedMatchPoints(probabilities) {
-  let distribution = [1];
-  for (const p of probabilities) {
-    const next = Array(distribution.length + 2).fill(0);
-    distribution.forEach(
-      (value,
-       i) => [p.loss, p.draw, p.win].forEach((chance, score) => next[i + score] += value * chance));
-    distribution = next;
+  const size = 2 * probabilities.length + 1;
+  if (current.length < size) {
+    current = new Float64Array(size);
+    following = new Float64Array(size);
   }
-  return distribution[4] + 2 * distribution.slice(5).reduce((sum, value) => sum + value, 0);
+  let distribution = current, next = following, length = 1;
+  distribution[0] = 1;
+  for (const p of probabilities) {
+    const loss = p.loss, draw = p.draw, win = p.win;
+    next.fill(0, 0, length + 2);
+    for (let i = 0; i < length; i++) {
+      const value = distribution[i];
+      next[i] += value * loss;
+      next[i + 1] += value * draw;
+      next[i + 2] += value * win;
+    }
+    [distribution, next] = [next, distribution];
+    length += 2;
+  }
+  let sum = 0;
+  for (let i = 5; i < length; i++) sum += distribution[i];
+  return (length > 4 ? distribution[4] : undefined) + 2 * sum;
 }

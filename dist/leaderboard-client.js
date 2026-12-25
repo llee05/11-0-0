@@ -2,29 +2,46 @@
 const opaque=()=>Array.from(crypto.getRandomValues(new Uint8Array(32)),b=>b.toString(16).padStart(2,'0')).join('');
 const pkce=async value=>btoa(String.fromCharCode(...new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(value))))).replaceAll('+','-').replaceAll('/','_').replaceAll('=','');
 export class LeaderboardError extends Error {
-  constructor(code,status=0){super(code);this.code=code;this.status=status;}
+  constructor(code,status=0,retryAfter=null){super(code);this.code=code;this.status=status;this.retryAfter=retryAfter;}
 }
+// Seconds to wait, from the JSON body or the exposed Retry-After header.
+const waitSeconds=(value,response)=>{
+  const seconds=Number(value??response.headers?.get?.('Retry-After'));
+  return Number.isFinite(seconds)&&seconds>0?Math.ceil(seconds):null;
+};
+// Submissions replay a whole tournament on the server; other calls are light.
+export const REQUEST_TIMEOUT_MS=15000, SUBMIT_TIMEOUT_MS=30000;
 export function leaderboardURL(value){
   if(!value)return null;
   const url=new URL(value);
   if((url.protocol!=='https:'&&!(url.protocol==='http:'&&['localhost','127.0.0.1'].includes(url.hostname)))||url.username||url.password||url.search||url.hash||url.pathname!=='/')throw new LeaderboardError('configuration');
   return url.origin;
 }
-export function createLeaderboardClient({baseURL='',storage,fetcher=fetch,now=()=>Date.now()}={}){
+export function createLeaderboardClient({baseURL='',storage,fetcher=fetch,now=()=>Date.now(),online=()=>true}={}){
   const base=leaderboardURL(baseURL),key=`11-0-0:leaderboard:${base}`,pendingKey=`${key}:pending`;
   const session=()=>{
     try{const saved=JSON.parse(storage.getItem(key));if(saved&&/^[a-f0-9]{64}$/.test(saved.token)&&saved.expiresAt*1000>now())return saved;}catch{}
     return null;
   };
-  const request=async(path,{method='GET',body,authenticated=false}={})=>{
+  const request=async(path,{method='GET',body,authenticated=false,timeout=REQUEST_TIMEOUT_MS}={})=>{
     if(!base)throw new LeaderboardError('unconfigured');
     const auth=authenticated?session():null;if(authenticated&&!auth)throw new LeaderboardError('sign_in',401);
+    if(!online())throw new LeaderboardError('offline');
     let response;
     try{response=await fetcher(`${base}/v1${path}`,{method,credentials:'omit',referrerPolicy:'no-referrer',redirect:'error',
+      signal:AbortSignal.timeout(timeout),
       headers:{...(auth?{Authorization:`Bearer ${auth.token}`} : {}),...(body===undefined?{}:{'Content-Type':'application/json'})},
-      ...(body===undefined?{}:{body:JSON.stringify(body)})});}catch{throw new LeaderboardError('unavailable');}
-    let value;try{value=await response.json();}catch{throw new LeaderboardError('unavailable',response.status);}
-    if(!response.ok){if(response.status===401)storage.removeItem(key);throw new LeaderboardError(value.error??'unavailable',response.status);}
+      ...(body===undefined?{}:{body:JSON.stringify(body)})});}catch(error){
+      throw new LeaderboardError(error?.name==='TimeoutError'?'timeout':online()?'unavailable':'offline');
+    }
+    let value;try{value=await response.json();}catch{value=null;}
+    if(!response.ok){
+      if(response.status===401)storage.removeItem(key);
+      // An edge or proxy may answer without the API's JSON body.
+      const code=typeof value?.error==='string'?value.error:response.status===429?'rate_limit':'unavailable';
+      throw new LeaderboardError(code,response.status,code==='rate_limit'?waitSeconds(value?.retryAfter,response):null);
+    }
+    if(!value||typeof value!=='object')throw new LeaderboardError('unavailable',response.status);
     return value;
   };
   return {
@@ -37,7 +54,7 @@ export function createLeaderboardClient({baseURL='',storage,fetcher=fetch,now=()
       rules:identity.rulesVersion,field:identity.opponentPolicy,replay:String(identity.version??1),offset:String(offset)})}`),
     start:(identity,format)=>request('/runs',{method:'POST',body:{...identity,format},authenticated:true}),
     status:id=>request(`/runs/${encodeURIComponent(id)}`,{authenticated:true}),
-    submit:ranked=>request(`/runs/${encodeURIComponent(ranked.id)}/submissions`,{method:'POST',body:{actions:ranked.actions},authenticated:true}),
+    submit:ranked=>request(`/runs/${encodeURIComponent(ranked.id)}/submissions`,{method:'POST',body:{actions:ranked.actions},authenticated:true,timeout:SUBMIT_TIMEOUT_MS}),
     async signInURL(returnTo){
       if(!base)throw new LeaderboardError('unconfigured');
       const target=new URL(returnTo);target.hash='';target.search='';
