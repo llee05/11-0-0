@@ -24,7 +24,7 @@ if(!isMainThread) {
     try {
       const draft=workerData.drafts[task.index];
       const t=engine.quickSim({...draft,format:task.format,difficulty:task.difficulty},task.seed).tournament;
-      parentPort.postMessage({...task,w:t.teams[0].w,d:t.teams[0].d,l:t.teams[0].l});
+      const own=t.teams[0];parentPort.postMessage({...task,w:own.w,d:own.d,l:own.l,mp:own.mp,bp:own.bp});
     }catch(error){parentPort.postMessage({error:error.stack});}
   });
   parentPort.postMessage({ready:true});
@@ -73,9 +73,14 @@ if(!isMainThread) {
       return {format,difficulty,exceptional:summarize('exceptional'),overall:summarize('overall')};
     }));
 
+    const taskKey=r=>`${r.format}/${r.difficulty}/${r.cohort}/${r.seed}`,byTask=new Map(results.map(r=>[taskKey(r),r]));
     const report={catalogueRelease:catalogue.metadata.release,rules:engine.RULES_VERSION,opponentPolicy:selection.OPPONENT_POLICY,nodeVersion:process.version,scriptHash,pool,runs,overall,offset,
       exceptionalDefinition:'Top 10% of seeded Quick Draft squads, ranked before simulation by the mean draftValue of all five assigned players; ties by draft index. No rerolls. First runs members in draft-seed order. All formats and difficulties use identical squads, profiles and tournament seeds. Overall uses the first overall ordinary draft indices.',
-      draftSeed:'(0x44524146 + (offset + index) * 997) >>> 0',tournamentSeed:'(0x544f5552 + (offset + trial) * 1009) >>> 0',decileFloor:Math.min(...exceptional.map(r=>r.strength)),hashes,exceptionalIndices:exceptional.slice(0,runs).map(r=>r.index),exceptionalAssignmentsHash:createHash('sha256').update(JSON.stringify(exceptional.slice(0,runs).map(r=>drafts[r.index]))).digest('hex'),table};
+      draftSeed:'(0x44524146 + (offset + index) * 997) >>> 0',tournamentSeed:'(0x544f5552 + (offset + trial) * 1009) >>> 0',decileFloor:Math.min(...exceptional.map(r=>r.strength)),hashes,exceptionalIndices:exceptional.slice(0,runs).map(r=>r.index),exceptionalAssignmentsHash:createHash('sha256').update(JSON.stringify(exceptional.slice(0,runs).map(r=>drafts[r.index]))).digest('hex'),table,
+      // Per-tournament results in task order, so another tree's report on the same
+      // seeds can be compared tournament by tournament (compare-balance --main-*).
+      trials:tasks.map(task=>{const r=byTask.get(taskKey(task));
+        return {format:task.format,difficulty:task.difficulty,cohort:task.cohort,index:task.index,seed:task.seed,w:r.w,d:r.d,l:r.l,mp:r.mp,bp:r.bp};})};
     const json=JSON.stringify(report,null,2)+'\n';if(a.output)writeFileSync(a.output,json);else console.log(json);
   }finally{await Promise.all(threads.map(w=>w.terminate()));rmSync(directory,{recursive:true,force:true});}
 }
