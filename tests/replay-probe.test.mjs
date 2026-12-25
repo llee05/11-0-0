@@ -16,28 +16,36 @@ import {random} from '../dist/engine-random.js';
 
 await loadCatalogue();
 // Recorded from the 68dd9db identity (the polish-pass before evidence keeps the
-// same probe as probe-68dd9db.json.gz). It applies only while that identity is current.
+// same probe as probe-68dd9db.json.gz). Tournaments registered under its opponent
+// policy keep that policy's rules after a policy bump, so the probe captured under
+// it must still equal the recording while the rules and catalogue are unchanged.
 const RECORDED={rulesVersion:'career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1',
   catalogueRelease:'92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be',opponentPolicy:'historical-fields-2',
   digest:'10bbcc40cf47438a73206dca794dc1731f891e7dd53005c003347cb82c987700'};
-const recorded=RULES_VERSION===RECORDED.rulesVersion&&CATALOGUE.release===RECORDED.catalogueRelease&&
-  OPPONENT_POLICY===RECORDED.opponentPolicy;
+const recorded=RULES_VERSION===RECORDED.rulesVersion&&CATALOGUE.release===RECORDED.catalogueRelease;
 clearPlanningCaches();
-const probe=captureProbe(2),tournaments=probe.saves.filter(save=>save.game.tournament);
+const registered=captureProbe(2,RECORDED.opponentPolicy);
+const probe=OPPONENT_POLICY===RECORDED.opponentPolicy?registered:captureProbe(2);
+const tournamentsOf=saves=>saves.filter(save=>save.game.tournament);
+const tournaments=tournamentsOf(probe.saves);
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 test('the probe saves equal the recorded 68dd9db probe',
-  {skip:recorded?false:'The rules, catalogue or opponent policy changed; the recorded probe digest belongs to 68dd9db.'},()=>{
-    assert.equal(probe.saves.length,72);
-    assert.equal(digest(probe.saves),RECORDED.digest);
+  {skip:recorded?false:'The rules or catalogue changed; the recorded probe digest belongs to 68dd9db.'},()=>{
+    assert.equal(registered.saves.length,72);
+    assert.equal(digest(registered.saves),RECORDED.digest);
   });
 
 test('replayTournament reproduces every probe tournament exactly, cold or warm',()=>{
-  assert.equal(tournaments.length,60);
-  for(const warm of [false,true])for(const {format,difficulty,trial,round,game} of tournaments){
-    if(!warm)clearPlanningCaches();
-    assert.equal(JSON.stringify(replayTournament(game.tournament)),JSON.stringify(game.tournament),
-      `${format} ${difficulty} trial ${trial} round ${round}${warm?' (warm caches)':''}`);
+  const sets=new Set([registered,probe]);
+  for(const set of sets){
+    const games=tournamentsOf(set.saves);
+    assert.equal(games.length,60);
+    for(const warm of [false,true])for(const {format,difficulty,trial,round,game} of games){
+      if(!warm)clearPlanningCaches();
+      assert.equal(JSON.stringify(replayTournament(game.tournament)),JSON.stringify(game.tournament),
+        `${game.tournament.opponentPolicy} ${format} ${difficulty} trial ${trial} round ${round}${warm?' (warm caches)':''}`);
+    }
   }
 });
 

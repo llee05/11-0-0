@@ -16,14 +16,16 @@ import {parseArgs} from 'node:util';
 import {initialState,random,drawOffer,selectPlayer,completeDraft,startTournament,simulateRound,applyRecommendedLineup,
   rotateReserve,validSave,CATALOGUE,RULES_VERSION} from '../dist/engine.js';
 import {explainCarryForward} from '../dist/engine-save.js';
-import {DIFFICULTIES} from '../dist/tournament-difficulties.js';
+import {DIFFICULTIES,OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
 import {FORMATS} from '../dist/tournament-formats.js';
 import {loadCatalogue} from './ruleset-guard.mjs';
 
 export const PROBE_ROUNDS=[0,1,3,6,10];
 const seed=(field,trial,salt)=>(0x43465744+Math.imul(field*64+trial,7919)+salt)>>>0;
 
-export function captureProbe(trials=2){
+// policy registers the tournaments under an earlier released opponent policy, so a
+// newer tree can still reproduce the probe of the identity it replaced.
+export function captureProbe(trials=2,policy=OPPONENT_POLICY){
   const saves=[];
   FORMATS.forEach(({id:format},f)=>DIFFICULTIES.forEach((difficulty,d)=>{
     const field=f*DIFFICULTIES.length+d;
@@ -35,7 +37,7 @@ export function captureProbe(trials=2){
       draft=drawOffer(draft,rng);
       saves.push({format,difficulty,trial,round:null,game:draft});
       const drafted=completeDraft(base,random(seed(field,trial,2)));
-      let t=startTournament(drafted.squad,drafted.teamName,seed(field,trial,3),drafted.traits,drafted.profiles,format,difficulty);
+      let t=startTournament(drafted.squad,drafted.teamName,seed(field,trial,3),drafted.traits,drafted.profiles,format,difficulty,policy);
       for(const round of PROBE_ROUNDS){
         while(t.round<round)t=simulateRound(t.round%3===1?rotateReserve(t,t.round%4):applyRecommendedLineup(t));
         saves.push({format,difficulty,trial,round,game:{...drafted,phase:'tournament',tournament:t}});
