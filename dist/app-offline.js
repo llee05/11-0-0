@@ -4,29 +4,24 @@ import { $, toast } from './app-ui.js';
 import { esc } from './app-markup.js';
 import { ui } from './app-state.js';
 import { canMutate } from './app-storage.js';
+const c = copy.offline;
 let offlineRegistration = null,
-  offlineMessage = copy.offline.help,
+  offlineMessage = c.help,
   offlineBusy = false;
 export function offlineControls() {
   return (
-    `<section class="offline-controls"><h3>${copy.offline.title}</h3>` +
+    `<section class="offline-controls"><h3>${c.title}</h3>` +
     `<p id="offline-status" role="status">${
       esc(offlineMessage)
     }</p><div class="data-actions"><button class="secondary-button" data-action="enable-offline" ${
       offlineBusy || !('serviceWorker' in navigator) ? 'disabled' : ''
     }>${
-      offlineBusy
-        ? 'Preparing offline play…'
-        : offlineRegistration?.active
-          ? 'Check for offline updates'
-          : 'Make available offline'
+      offlineBusy ? c.preparing : offlineRegistration?.active ? c.checkUpdates : c.prepare
     }</button>${
       offlineRegistration?.waiting
-        ? '<button class="primary-button" data-action="offline-update">Reload with the update</button>'
+        ? `<button class="primary-button" data-action="offline-update">${c.reload}</button>`
         : ''
-    }</div><p class="planning-note">Offline play starts after preparation succeeds. Updates wait until ` +
-    `you choose to reload or close the old tabs. Download a backup to keep a separate copy of your ` +
-    `progress.</p></section>`
+    }</div><p class="planning-note">${c.note}</p></section>`
   );
 }
 function refreshOfflineControls() {
@@ -36,11 +31,7 @@ function refreshOfflineControls() {
 function watchOfflineRegistration(registration) {
   offlineRegistration = registration;
   const refresh = () => {
-    offlineMessage = registration.waiting
-      ? 'An offline update is ready. Your current game is saved before reloading.'
-      : registration.active
-        ? 'This release is available offline on this device.'
-        : 'Preparing offline play…';
+    offlineMessage = registration.waiting ? c.updateWaiting : registration.active ? c.ready : c.preparing;
     refreshOfflineControls();
   };
   const watch = () => {
@@ -48,7 +39,7 @@ function watchOfflineRegistration(registration) {
       const worker = registration.installing;
       refresh();
       if (worker?.state === 'redundant') {
-        offlineMessage = 'Offline preparation did not finish. Check your connection and try again.';
+        offlineMessage = c.unfinished;
         refreshOfflineControls();
       }
     });
@@ -60,7 +51,7 @@ function watchOfflineRegistration(registration) {
 export async function enableOffline() {
   if (offlineBusy || !('serviceWorker' in navigator)) return;
   offlineBusy = true;
-  offlineMessage = 'Preparing this release and its catalogue…';
+  offlineMessage = c.preparingRelease;
   refreshOfflineControls();
   try {
     const registration = await navigator.serviceWorker.register('./sw.js', {
@@ -73,7 +64,7 @@ export async function enableOffline() {
     if (worker)
       await new Promise((resolve, reject) => {
         const timer = setTimeout(
-          () => reject(new Error('Preparation is taking too long. Try again when connected.')),
+          () => reject(new Error(c.slow)),
           30000,
         );
         const finish = () => {
@@ -82,24 +73,15 @@ export async function enableOffline() {
             resolve();
           } else if (worker.state === 'redundant') {
             clearTimeout(timer);
-            reject(
-              new Error(
-                'The release changed or a download failed. Try preparing offline play again.',
-              ),
-            );
+            reject(new Error(c.changed));
           }
         };
         worker.addEventListener('statechange', finish);
         finish();
       });
-    offlineMessage = registration.waiting
-      ? copy.offline.updateReady
-      : registration.active
-        ? 'This release is available offline on this device.'
-        : 'Finishing offline preparation…';
+    offlineMessage = registration.waiting ? c.updateReady : registration.active ? c.ready : c.finishing;
   } catch (error) {
-    offlineMessage =
-      error.message || 'Offline preparation could not finish. Try again when connected.';
+    offlineMessage = error.message || c.failed;
   } finally {
     offlineBusy = false;
     refreshOfflineControls();
@@ -109,7 +91,7 @@ export async function useOfflineUpdate() {
   if (!offlineRegistration?.waiting) return;
   await ui.saveStore?.flush();
   if (!canMutate() || ui.storageFailed || ui.backupBlocked) {
-    toast('Download your current game or load the latest save before updating.');
+    toast(c.saveFirst);
     return;
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {
