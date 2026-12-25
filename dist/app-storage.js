@@ -11,6 +11,7 @@ import {
 import { ui } from './app-state.js';
 import { endMatchReveal } from './app-reveal.js';
 import { initialState, restoreSave } from './engine.js';
+import { carriedForward } from './engine-save.js';
 import { createSaveStore, preserveBackup, recoverCompletedSave } from './browser-saves.js';
 import { $, toast, render, modal } from './app-ui.js';
 import { esc } from './app-markup.js';
@@ -63,8 +64,14 @@ export function initializeStorage() {
         /* Preserve malformed saves too. */
       }
       const restored = restoreSave(saved);
-      if (restored) ui.state = restored;
-      else {
+      if (restored) {
+        // A save carried forward to updated rules keeps its original as a backup.
+        if (carriedForward(saved, restored)) {
+          preserveBackup(localStorage, `${SAVE_KEY}:backup`, previous);
+          ui.saveNotice = copy.storage.carriedForward;
+        }
+        ui.state = restored;
+      } else {
         // Record a completed tournament before replacing its save, then keep
         // every distinct incompatible copy rather than the latest one only.
         let recovered = null;

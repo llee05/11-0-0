@@ -568,6 +568,7 @@ export const copy = {
   },
   storage: {
     oldRules: "Your older save uses incompatible rules and remains stored separately. A new draft is ready.",
+    carriedForward: "Your game continues under the updated rules. Its recorded picks and results are unchanged, and a copy of the earlier save is stored separately.",
     title: "Saves &amp; offline",
     help: "Download a backup to keep your game, Best runs and Career records or transfer them to another browser. Imports show a preview before replacing progress. Completed reports from older rules can be imported separately.",
     backupHelp: "Accepts JSON backups up to 10 MB. Saved games need the current catalogue and rules; completed reports can use older versions. Imported reports merge into Best runs, keeping three per difficulty and removing duplicates. Career records merge without repeating completed runs. Back up before moving to another website origin.",

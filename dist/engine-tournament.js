@@ -21,7 +21,8 @@ import { roundFixtures } from './engine-fixtures.js';
 import { resolveBoard } from './engine-match.js';
 import { planLineup } from './engine-planning.js';
 export function startTournament(
-  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null, format = 'swiss', difficulty = 'normal') {
+  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null, format = 'swiss', difficulty = 'normal',
+  policy = OPPONENT_POLICY) {
   if (
     squad.length !== 5 || squad.some(id => !playerById(id)) ||
     new Set(squad.map(id => playerById(id).personId)).size !== 5)
@@ -59,7 +60,7 @@ export function startTournament(
   // caller supplied the user's traits or on later reserve decisions.
   const opponentRng = random(seed ^ 0x41495452), profileRng = random(seed ^ 0x41495052);
   return {
-    seed, difficulty, opponentPolicy: OPPONENT_POLICY,
+    seed, difficulty, opponentPolicy: policy,
     ...(format === 'swiss' ? {} : {format}),
     round: 0,
     squad: lineup,
@@ -67,7 +68,7 @@ export function startTournament(
     loads: Object.fromEntries(squad.map(id => [id, 0])),
     teams: [
       make('YOU', teamName, '✦', lineup, ownTraits, ownProfiles),
-      ...tournamentOpponents(difficulty, rules.teams - 1, seed).map(
+      ...tournamentOpponents(difficulty, rules.teams - 1, seed, false, policy).map(
         o => make(
           o.id, o.name, o.flag, o.players, rollTraits(o.players.map(playerById), opponentRng),
           rollProfiles(o.players.map(playerById), profileRng)))
@@ -207,6 +208,21 @@ function withUserLineup(tournament, lineup) {
   own.lineup = [...lineup];
   own.rating = average(lineup.slice(0, 4));
   return t;
+}
+// Rebuild a stored tournament under the current rules from its seed, registered
+// squad, opponent policy and the lineups the user played, then the lineup the
+// user has set for the next round. Save carry-forward compares it with the save.
+export function replayTournament(stored) {
+  const own = stored.teams.find(team => team.id === 'YOU');
+  let t = startTournament(
+    own.players, own.name, stored.seed, own.traits, own.profiles, stored.format ?? 'swiss',
+    stored.difficulty, stored.opponentPolicy);
+  for (const matches of stored.rounds) {
+    const match = matches.find(m => m.a === 'YOU' || m.b === 'YOU'), side = match.a === 'YOU' ? 'a' : 'b';
+    const starters = match.boards.map(board => board[side].id);
+    t = simulateRound(withUserLineup(t, [...starters, ...own.players.filter(id => !starters.includes(id))]));
+  }
+  return withUserLineup(t, stored.squad);
 }
 export function setBoardOrder(tournament, order) {
   if (

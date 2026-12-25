@@ -3,7 +3,8 @@ import {validDifficulty,difficultyId,validOpponentPolicy} from './tournament-dif
 import {formatById,roundRobinPairs} from './tournament-formats.js';
 import {snapshotRun} from './run-history.js';
 // Active-save compatibility and temporal report validation. No browser storage.
-import { ROUND_COUNT, SAVE_VERSION, RULES_VERSION } from './engine-rules.js';
+import { ROUND_COUNT, SAVE_VERSION, RULES_VERSION, SAVE_UPGRADES } from './engine-rules.js';
+import { replayTournament } from './engine-tournament.js';
 import {
   CATALOGUE,
   tournamentOpponents,
@@ -38,11 +39,54 @@ export function validSave(s) {
     return false;
   }
 }
+// Order-insensitive equality of JSON data. Non-integers may differ by machine
+// roundoff, as stored probabilities can between supported V8 versions.
+function sameData(a, b) {
+  if (typeof a === 'number' && typeof b === 'number')
+    return a === b || !Number.isInteger(a) && !Number.isInteger(b) &&
+      Math.abs(a - b) <= 4 * Number.EPSILON * Math.max(1, Math.abs(a), Math.abs(b));
+  if (Array.isArray(a) || Array.isArray(b))
+    return Array.isArray(a) && Array.isArray(b) && a.length === b.length && a.every((v, i) => sameData(v, b[i]));
+  if (a && b && typeof a === 'object' && typeof b === 'object') {
+    const keys = Object.keys(a);
+    return keys.length === Object.keys(b).length && keys.every(k => Object.hasOwn(b, k) && sameData(a[k], b[k]));
+  }
+  return a === b;
+}
+// Continue an active save from a listed earlier identity (SAVE_UPGRADES) under
+// the current one, only when nothing it records would differ: it must validate in
+// full and the current rules must replay its played rounds exactly. Completed and
+// ranked saves keep their recorded identity (Best runs, tickets), so never carry.
+export const carryForward = (saved, upgrades = SAVE_UPGRADES) => explainCarryForward(saved, upgrades).game;
+// The same decision with its reason, for audits: carried, current, ineligible
+// (not an active, unranked version-4 save), unlisted, invalid or replay.
+export function explainCarryForward(saved, upgrades = SAVE_UPGRADES) {
+  const result = (reason, game = null) => ({reason, game});
+  if (!saved || typeof saved !== 'object' || saved.version !== SAVE_VERSION || saved.difficulty === undefined ||
+      saved.ranked !== undefined || Object.hasOwn(saved, 'challenge') || !['draft', 'tournament'].includes(saved.phase))
+    return result('ineligible');
+  if (saved.rulesVersion === RULES_VERSION && saved.catalogueRelease === CATALOGUE.release) return result('current');
+  const entry = upgrades.find(u => u.rulesVersion === saved.rulesVersion && u.catalogueRelease === saved.catalogueRelease);
+  if (!entry?.phases.includes(saved.phase)) return result('unlisted');
+  const game = {...saved, rulesVersion: RULES_VERSION, catalogueRelease: CATALOGUE.release};
+  if (!validSave(game)) return result('invalid');
+  try {
+    if (game.phase === 'tournament' &&
+        !sameData(JSON.parse(JSON.stringify(replayTournament(game.tournament))), game.tournament)) return result('replay');
+  } catch {
+    return result('replay');
+  }
+  return result('carried', game);
+}
+// True when restoreSave moved a save to the current identity, so the caller can
+// keep the original and tell the player.
+export const carriedForward = (saved, restored) => !!saved && !!restored && saved.difficulty !== undefined &&
+  (saved.rulesVersion !== restored.rulesVersion || saved.catalogueRelease !== restored.catalogueRelease);
 export function restoreSave(saved) {
   if(!saved)return null;
   const legacy=saved.difficulty===undefined;
   const compatible=saved.catalogueRelease===CATALOGUE.release || legacy && CATALOGUE.compatibleReleases?.includes(saved.catalogueRelease);
-  if(!compatible)return null;
+  if(!compatible||!legacy&&saved.rulesVersion!==RULES_VERSION)return carryForward(saved);
   let restored=legacy ? {...saved,difficulty:'grandmaster',catalogueRelease:CATALOGUE.release,recordCatalogueRelease:saved.catalogueRelease,
     ...(saved.tournament ? {tournament:{...saved.tournament,difficulty:'grandmaster',opponentPolicy:'legacy-alltime-3'}} : {})} : saved;
   if (!validSave(restored)) return null;

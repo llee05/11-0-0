@@ -9,3 +9,12 @@ export const ELO_SCALE = 320;
 export const DRAFT_RULESET = 'competitive-draft-2';
 export const RULES_VERSION =
   `${TRAIT_RULESET}/${PROFILE_RULESET}/${SIMULATION_RULESET}/${DRAFT_RULESET}/${RATING_RULESET}`;
+// Released earlier identities whose active saves may continue under the current
+// one: {rulesVersion, catalogueRelease, phases[, approval]}, phases drawn from
+// 'draft' and 'tournament'. A listed save still carries forward only if it
+// validates in full and, once rounds are played, the current rules replay them
+// exactly (carryForward in engine-save.js). Results and ranked saves never carry
+// forward. Add the previous identity here in the change that replaces it; if
+// active saves would still retire, `approval` records the captain's decision.
+// See docs/polish-pass-plan.md#save-compatibility.
+export const SAVE_UPGRADES = Object.freeze([]);
