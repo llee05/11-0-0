@@ -34,11 +34,13 @@ function watchOfflineRegistration(registration) {
     offlineMessage = registration.waiting ? c.updateWaiting : registration.active ? c.ready : c.preparing;
     refreshOfflineControls();
   };
+  // A failed install clears registration.installing before its worker turns
+  // redundant, so keep the worker itself to notice the failure.
   const watch = () => {
-    registration.installing?.addEventListener('statechange', () => {
-      const worker = registration.installing;
+    const worker = registration.installing;
+    worker?.addEventListener('statechange', () => {
       refresh();
-      if (worker?.state === 'redundant') {
+      if (worker.state === 'redundant') {
         offlineMessage = c.unfinished;
         refreshOfflineControls();
       }
