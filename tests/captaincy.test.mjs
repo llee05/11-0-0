@@ -123,8 +123,9 @@ test('CLI captaincy results are identical across worker counts and snapshot thei
 
 test('recovery planning can deliberately accept a lower current-round expectation', () => {
   const d = engine.completeDraft(engine.initialState(), engine.random(5));
-  // Tournament seed 25 reaches a ninth round where recovery and immediate planning differ.
-  let t = engine.startTournament(d.squad, d.teamName, 25, d.traits, d.profiles);
+  // Tournament seed 43 reaches a ninth round where recovery and immediate planning
+  // differ (seed 25 did under historical-fields-2, whose Swiss Normal field differs).
+  let t = engine.startTournament(d.squad, d.teamName, 43, d.traits, d.profiles);
   for (let round = 0; round < 8; round++) t = engine.simulateRound(engine.applyRecommendedLineup(t));
   const own = t.teams[0], fixture = engine.roundFixtures(t).find(m => m.a === 'YOU' || m.b === 'YOU');
   const side = fixture.a === 'YOU' ? 'a' : 'b';

@@ -17,7 +17,7 @@ import {
   nextFatigue,
   restedForm,
 } from './player-profile.js';
-import { roundFixtures } from './engine-fixtures.js';
+import { roundFixtures, projectedLineup } from './engine-fixtures.js';
 import { resolveBoard } from './engine-match.js';
 import { planLineup } from './engine-planning.js';
 export function startTournament(
@@ -101,7 +101,7 @@ function cloneTournament(tournament) {
   };
 }
 function projectedLineups(t) {
-  return new Map(t.teams.map(team => [team.id, planLineup(team, 1)]));
+  return new Map(t.teams.map(team => [team.id, projectedLineup(t, team)]));
 }
 // Returns the prepared copy and the fixtures of the unprepared tournament.
 function prepareRound(tournament) {

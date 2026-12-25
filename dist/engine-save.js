@@ -238,6 +238,7 @@ function validateRounds(t, same) {
           {
             format: t.format,
             seed: t.seed,
+            opponentPolicy: t.opponentPolicy,
             round,
             rounds: t.rounds.slice(0, round),
             teams: [{...a, ...tracked.get(a.id)}, {...b, ...tracked.get(b.id)}]

@@ -6,7 +6,8 @@ import {openDatabase} from '../server/sqlite.mjs';
 import {readCatalogue} from '../server/catalog.mjs';
 import * as g from '../dist/engine.js';
 import {tournamentOpponents} from '../dist/engine-catalogue.js';
-import {DIFFICULTIES,OPPONENT_POLICY,PREVIOUS_OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
+import {replayTournament} from '../dist/engine-tournament.js';
+import {DIFFICULTIES,OPPONENT_POLICY,PREVIOUS_OPPONENT_POLICY,OPPONENT_POLICIES,validOpponentPolicy} from '../dist/tournament-difficulties.js';
 import {snapshotRun,validRun,keepBestRuns,parseRunHistory,serializeRunHistory} from '../dist/run-history.js';
 import {careerRecord,emptyCareer,addCareerRecord,careerStats,parseCareer,writeCareer,readCareer,LEGACY_CAREER_KEY,CAREER_KEY} from '../dist/career.js';
 import {parseBackup,serializeBackup} from '../dist/portable-save.js';
@@ -61,8 +62,12 @@ test('legacy saves resume the exact original field and archived completion ident
   let legacy;
   try {
     g.configureCatalogue(oldCatalogue);
+    // Legacy tournaments were played before the user's colours followed their
+    // played board order, so play this one under a policy that projects rating order.
     const state={...draft,difficulty:'grandmaster'};
-    legacy=g.quickSim(state,942);
+    let t=g.startTournament(draft.squad,draft.teamName,942,draft.traits,draft.profiles,'swiss','grandmaster','historical-fields-2');
+    while(t.round<g.ROUND_COUNT)t=g.simulateRound(g.applyRecommendedLineup(t));
+    legacy={...state,phase:'results',tournament:t};
     delete legacy.difficulty;delete legacy.tournament.difficulty;delete legacy.tournament.opponentPolicy;
     legacy.catalogueRelease=catalogue.metadata.compatibleReleases[0];
   }finally{g.configureCatalogue(catalogue);}
@@ -157,13 +162,44 @@ test('registered previous difficulty fields resume with the same next round afte
 });
 
 test('round robin changes selection only; Swiss and Grandmaster fields retain their previous registration',()=>{
+  const second='historical-fields-2';
   for(let seed=0;seed<20;seed++)for(const difficulty of DIFFICULTIES){
-    const old=tournamentOpponents(difficulty,49,seed,false,PREVIOUS_OPPONENT_POLICY),current=tournamentOpponents(difficulty,49,seed);
-    assert.deepEqual(current,old);
-    if(difficulty==='grandmaster')assert.deepEqual(tournamentOpponents(difficulty,11,seed,false,PREVIOUS_OPPONENT_POLICY),tournamentOpponents(difficulty,11,seed));
+    const old=tournamentOpponents(difficulty,49,seed,false,PREVIOUS_OPPONENT_POLICY),previous=tournamentOpponents(difficulty,49,seed,false,second);
+    assert.deepEqual(previous,old);
+    if(difficulty==='grandmaster')assert.deepEqual(tournamentOpponents(difficulty,11,seed,false,PREVIOUS_OPPONENT_POLICY),tournamentOpponents(difficulty,11,seed,false,second));
   }
   const early=tournamentOpponents('master',11,1),swiss=tournamentOpponents('master',49,1);
   assert.equal(new Set(early.map(t=>t.code)).size,11);
   const counts=new Map();for(const t of swiss)counts.set(t.code,(counts.get(t.code)??0)+1);
   assert.ok([...counts.values()].every(n=>n<=2));assert.ok([...counts.values()].some(n=>n===2));
+});
+
+test('the current policy changes only Swiss Normal registration; earlier policies keep theirs',()=>{
+  assert.deepEqual(OPPONENT_POLICIES,['historical-fields-1','historical-fields-2','historical-fields-3']);
+  assert.equal(OPPONENT_POLICY,'historical-fields-3');
+  for(const policy of OPPONENT_POLICIES)assert.ok(validOpponentPolicy(policy));
+  for(const policy of ['historical-fields-4','legacy-alltime-3',undefined,null])assert.equal(validOpponentPolicy(policy),false);
+  assert.throws(()=>tournamentOpponents('normal',49,1,false,'historical-fields-4'),/Invalid opponent policy/);
+  let changed=0;
+  for(let seed=0;seed<20;seed++){
+    for(const difficulty of DIFFICULTIES)for(const count of difficulty==='normal'?[11]:[49,11])
+      assert.deepEqual(tournamentOpponents(difficulty,count,seed),tournamentOpponents(difficulty,count,seed,false,'historical-fields-2'));
+    const field=tournamentOpponents('normal',49,seed);
+    if(JSON.stringify(field)!==JSON.stringify(tournamentOpponents('normal',49,seed,false,'historical-fields-2')))changed++;
+    assert.equal(field.length,49);assert.equal(new Set(field.map(t=>t.code)).size,49);
+    const people=field.flatMap(t=>t.players.map(id=>g.playerById(id).personId));assert.equal(new Set(people).size,people.length);
+  }
+  assert.ok(changed>=18,`${changed} of 20 Swiss Normal fields changed`);
+});
+
+test('a registered historical-fields-2 Swiss Normal tournament keeps its field and replays exactly',()=>{
+  const seed=9031;
+  let t=g.startTournament(draft.squad,draft.teamName,seed,draft.traits,draft.profiles,'swiss','normal','historical-fields-2');
+  const field=tournamentOpponents('normal',49,seed,false,'historical-fields-2').map(o=>o.id);
+  assert.deepEqual(t.teams.slice(1).map(team=>team.id),field);
+  assert.notDeepEqual(g.startTournament(draft.squad,draft.teamName,seed,draft.traits,draft.profiles,'swiss','normal').teams.map(team=>team.id),t.teams.map(team=>team.id));
+  for(let i=0;i<3;i++)t=g.simulateRound(g.applyRecommendedLineup(t));
+  const saved=JSON.parse(JSON.stringify({...draft,phase:'tournament',difficulty:'normal',tournament:t}));
+  assert.ok(g.validSave(saved));assert.deepEqual(g.restoreSave(saved).tournament,saved.tournament);
+  assert.deepEqual(JSON.parse(JSON.stringify(replayTournament(saved.tournament))),saved.tournament);
 });

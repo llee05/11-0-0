@@ -6,8 +6,21 @@ import {copy} from './content.js';
 import {random} from './engine-random.js';
 export const DIFFICULTIES = Object.freeze(['normal','master','grandmaster']);
 export const PREVIOUS_OPPONENT_POLICY = 'historical-fields-1';
-export const OPPONENT_POLICY = 'historical-fields-2';
-export const validOpponentPolicy = value => [PREVIOUS_OPPONENT_POLICY,OPPONENT_POLICY].includes(value);
+export const OPPONENT_POLICY = 'historical-fields-3';
+// Registered tournaments keep the rules of the policy they recorded. For each
+// policy and format: Master's edition limit per federation and Normal's weight
+// scale (the rise in four-board mean that doubles an edition's weight).
+// playedOrder: colour allocation and opponents project the user's next four from
+// the board order the user last played (engine-fixtures.js), rather than from
+// rating order; earlier tournaments keep their recorded colours.
+const POLICY_RULES = Object.freeze({
+  'historical-fields-1': {swiss: {editions: 2, scale: 20}, early: {editions: 2, scale: 20}, playedOrder: false},
+  'historical-fields-2': {swiss: {editions: 2, scale: 20}, early: {editions: 1, scale: 22}, playedOrder: false},
+  'historical-fields-3': {swiss: {editions: 2, scale: 30}, early: {editions: 1, scale: 22}, playedOrder: true},
+});
+export const OPPONENT_POLICIES = Object.freeze(Object.keys(POLICY_RULES));
+export const projectsPlayedOrder = policy => POLICY_RULES[policy]?.playedOrder === true;
+export const validOpponentPolicy = value => OPPONENT_POLICIES.includes(value);
 export const difficultyId = value => value === undefined ? 'grandmaster' : value;
 export const validDifficulty = value => DIFFICULTIES.includes(difficultyId(value));
 const total = (team, lookup) => team.players.slice(0,4).reduce((sum,id)=>sum+lookup(id).rating,0);
@@ -20,10 +33,10 @@ export function historicalRosters(nations, lookup) {
 }
 // Master registers the strongest single-year top fives. Transfers
 // cannot appear twice: stronger rosters register first and claim their people.
-// Swiss allows two editions per federation; early round robin allows one.
-// Previous fields retain their original two-edition registration limit.
-// Normal draws strength-weighted editions from that same historical pool, with
-// one roster per federation. Neither historical field repeats a person.
+// Swiss allows two editions per federation; early round robin allows one
+// (historical-fields-1 allowed two in both). Normal draws strength-weighted
+// editions from that same historical pool, with one roster per federation.
+// Neither historical field repeats a person.
 export function selectHistorical(pool, lookup, count, seed, difficulty, policy = OPPONENT_POLICY) {
   const usedCodes=new Map(),usedPeople=new Set(),chosen=[];
   // Eligibility only ever narrows, so each draw filters the previous draw's
@@ -34,8 +47,9 @@ export function selectHistorical(pool, lookup, count, seed, difficulty, policy =
     return remaining=remaining.filter(({team,people})=>!usedCodes.has(team.code)&&people.every(id=>!usedPeople.has(id)));
   };
   const take=team=>{chosen.push(team);usedCodes.set(team.code,(usedCodes.get(team.code)??0)+1);for(const id of team.players)usedPeople.add(lookup(id).personId);};
-  const rng=random(seed^0x4649454c), early=policy===OPPONENT_POLICY&&count===11;
-  const editionLimit=early?1:2, weightScale=early?22:20;
+  const rng=random(seed^0x4649454c), rules=POLICY_RULES[policy]?.[count===11?'early':'swiss'];
+  if(!rules)throw new Error('Invalid opponent policy.');
+  const editionLimit=rules.editions, weightScale=rules.scale;
   if(difficulty==='master') {
     for(const team of pool) {
       if((usedCodes.get(team.code)??0)<editionLimit&&team.players.every(id=>!usedPeople.has(lookup(id).personId)))take(team);
@@ -44,8 +58,8 @@ export function selectHistorical(pool, lookup, count, seed, difficulty, policy =
   } else {
     // Strength-weighted sampling without replacement keeps strong historical
     // editions common while retaining positive weight for every complete list.
-    // A rise of 20 points (Swiss) or 22 (round robin) in four-board mean
-    // doubles an edition's selection weight. Previous fields retain 20.
+    // A rise of 30 points (Swiss) or 22 (round robin) in four-board mean
+    // doubles an edition's selection weight; earlier policies keep theirs.
     for(let i=0;i<count;i++) {
       const candidates=available(team=>2**((total(team,lookup)/4-2600)/weightScale));
       if(!candidates.length)break;

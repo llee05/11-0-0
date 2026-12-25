@@ -13,7 +13,7 @@ import {SAVE_UPGRADES} from '../dist/engine-rules.js';
 const extra={carryForward,carriedForward,replayTournament,SAVE_UPGRADES};
 const g=new Proxy(engine,{get:(target,key)=>Object.hasOwn(extra,key)?extra[key]:target[key]});
 import {parseBackup,serializeBackup} from '../dist/portable-save.js';
-import {OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
+import {OPPONENT_POLICY,validOpponentPolicy} from '../dist/tournament-difficulties.js';
 import {RANKED_VERSION} from '../dist/ranked-protocol.js';
 import {HISTORY_VERSION} from '../dist/run-history.js';
 import {TRAITS} from '../dist/trait-data.js';
@@ -56,7 +56,10 @@ test('the captured saves cover every active phase under one recorded identity',(
 test('captured saves restore unchanged under their own identity and are never mutated',()=>{
   for(const [name,saved] of Object.entries(saves)){
     const before=structuredClone(saved),restored=g.restoreSave(saved);
-    if(unchanged){assert.deepEqual(restored,saved,name);assert.equal(g.carriedForward(saved,restored),false,name);}
+    // A newer opponent policy keeps registered tournaments, but a ranked ticket is
+    // bound to the server identity it was issued under, so that save no longer restores.
+    if(unchanged&&fixture.identity.opponentPolicy!==OPPONENT_POLICY&&saved.ranked)assert.equal(restored,null,name);
+    else if(unchanged){assert.deepEqual(restored,saved,name);assert.equal(g.carriedForward(saved,restored),false,name);}
     assert.deepEqual(saved,before,`${name} was mutated`);
   }
 });
@@ -174,5 +177,7 @@ test('the save probe reports each carry-forward reason without changing the save
 
 test('carry-forward keeps the storage formats and replay identity recorded with the fixture',()=>{
   assert.equal(g.SAVE_VERSION,fixture.identity.saveVersion);assert.equal(HISTORY_VERSION,fixture.identity.historyVersion);
-  assert.equal(RANKED_VERSION,fixture.identity.rankedVersion);assert.equal(OPPONENT_POLICY,fixture.identity.opponentPolicy);
+  assert.equal(RANKED_VERSION,fixture.identity.rankedVersion);
+  // Tournaments registered under the captured policy stay valid after a policy bump.
+  assert.ok(validOpponentPolicy(fixture.identity.opponentPolicy));
 });

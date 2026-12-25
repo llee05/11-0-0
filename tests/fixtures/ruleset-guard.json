@@ -4,7 +4,7 @@
   "identity": {
    "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
    "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
-   "opponentPolicy": "historical-fields-2",
+   "opponentPolicy": "historical-fields-3",
    "rankedVersion": 1
   },
   "formats": {
@@ -17,22 +17,22 @@
     "format": "swiss",
     "seed": 285212673,
     "summary": {
-     "w": 6,
-     "d": 4,
+     "w": 8,
+     "d": 2,
      "l": 1,
-     "mp": 16,
-     "bp": 26,
-     "sb": 341
+     "mp": 18,
+     "bp": 29.5,
+     "sb": 414
     },
-    "rank": 3,
+    "rank": 2,
     "squad": [
-     "ARG-1956:chessmetrics:91045",
+     "URS-1952:chessmetrics:123392",
      "URS-1968:historical:tal mikhail n",
-     "CZE-2012:fide:309095",
+     "ARG-1956:chessmetrics:91045",
      "URS-1958:chessmetrics:16711",
-     "URS-1952:chessmetrics:123392"
+     "CZE-2012:fide:309095"
     ],
-    "reportDigest": "7183701f1b49b0c96c38911c73ed3d39c6670d429b8350fa3a75c7dbcd94cb62",
+    "reportDigest": "092698ab66cf90dcd6c3606bd28c219c5bf6c62617bf583cefceb9b95a901314",
     "traits": [
      "coordinator",
      "sacrificer",
@@ -72,29 +72,29 @@
       "form": 2
      }
     ],
-    "tournamentDigest": "eea6a3399e84ecb2c059e8e827fe93cb268fcdea86f593510f878499212f60d8"
+    "tournamentDigest": "e84159a7ac30b9d1507c89dfe17f56b4ddb81dc5b0bbafe2f55487ebf3a38462"
    },
    {
     "difficulty": "normal",
     "format": "round-robin",
     "seed": 285220592,
     "summary": {
-     "w": 8,
-     "d": 0,
+     "w": 7,
+     "d": 1,
      "l": 3,
-     "mp": 16,
-     "bp": 25.5,
-     "sb": 245.5
+     "mp": 15,
+     "bp": 26,
+     "sb": 259
     },
     "rank": 3,
     "squad": [
-     "UKR-2000:fide:14100010",
-     "USA-2024:fide:2020009",
      "LEGENDS-3:chessmetrics:67035",
      "BLR-1996:fide:2805677",
-     "GER-2024:fide:12940690"
+     "GER-2024:fide:12940690",
+     "UKR-2000:fide:14100010",
+     "USA-2024:fide:2020009"
     ],
-    "reportDigest": "ae8d26ca3384efb903bd59ae22912311f24e23afbd032667c143012b054a639b",
+    "reportDigest": "33ea2c342903caa9bf9a3594803d7d1c2bfd6e932ed10a0d8ccae0b8a3a832b8",
     "traits": [
      "tactician",
      "calculator",
@@ -134,29 +134,29 @@
       "form": 2
      }
     ],
-    "tournamentDigest": "897d7a75b65e7f6a4fb3c0ca4328d339d89f511f5aee05cbb215d864beaa5c9c"
+    "tournamentDigest": "27a2803e760ef2299ee66a05bd25d4acb0f819d485972454e23b1ba243a0a67c"
    },
    {
     "difficulty": "master",
     "format": "swiss",
     "seed": 285228511,
     "summary": {
-     "w": 7,
-     "d": 3,
+     "w": 8,
+     "d": 2,
      "l": 1,
-     "mp": 17,
-     "bp": 28.5,
-     "sb": 373
+     "mp": 18,
+     "bp": 28,
+     "sb": 377.5
     },
     "rank": 2,
     "squad": [
      "LEGENDS-8:chessmetrics:98485",
-     "URS-1968:historical:tal mikhail n",
      "ARM-2012:fide:13300474",
-     "RUS-2008:fide:4101588",
-     "ARG-1966:chessmetrics:91045"
+     "ARG-1966:chessmetrics:91045",
+     "URS-1968:historical:tal mikhail n",
+     "RUS-2008:fide:4101588"
     ],
-    "reportDigest": "da09390dc2aa635c79a3feda10d5791606e932e77396c4f54c6521c933672f17",
+    "reportDigest": "c93ea0b8bd48250468269aa87b380458b0783e9e29e6c8f0cead7bf6df9ecd87",
     "traits": [
      "innovator",
      "dynamic",
@@ -196,19 +196,19 @@
       "form": 0
      }
     ],
-    "tournamentDigest": "174c7ef7b3ae31ed432d83a0785c08f97b033c02ac893d22da17f340dc71a9d5"
+    "tournamentDigest": "77dd4f668963fd98a70f937ad388ea529cf2d8a8622fcf624d4edda4a5a20bc9"
    },
    {
     "difficulty": "master",
     "format": "round-robin",
     "seed": 285236430,
     "summary": {
-     "w": 7,
-     "d": 2,
-     "l": 2,
+     "w": 6,
+     "d": 4,
+     "l": 1,
      "mp": 16,
      "bp": 27,
-     "sb": 274
+     "sb": 269
     },
     "rank": 1,
     "squad": [
@@ -218,7 +218,7 @@
      "ARM-2020:fide:13300474",
      "BUL-2016:fide:2900084"
     ],
-    "reportDigest": "335a976dc36c677224c3d2991dc19fbd4eb0be610544bf0a69ef086ae53c4e66",
+    "reportDigest": "5d05ac632cfb2847efbb7b4e93f44343848d53236b5b449552868d10c360c382",
     "traits": [
      "endgame",
      "positional",
@@ -258,19 +258,19 @@
       "form": -2
      }
     ],
-    "tournamentDigest": "4abc0eaac678854c88b09858e4f29476ac5547e54e56aac2888432cdf24291fe"
+    "tournamentDigest": "bc364277e1e821270455f8dfe552581717ec0384ac9e918cbdef33484c0f441a"
    },
    {
     "difficulty": "grandmaster",
     "format": "swiss",
     "seed": 285244349,
     "summary": {
-     "w": 10,
-     "d": 0,
-     "l": 1,
-     "mp": 20,
-     "bp": 29,
-     "sb": 383
+     "w": 8,
+     "d": 1,
+     "l": 2,
+     "mp": 17,
+     "bp": 26,
+     "sb": 354.5
     },
     "rank": 1,
     "squad": [
@@ -280,7 +280,7 @@
      "URS-1964:historical:petrosian tigran",
      "IND-2022:fide:5000017"
     ],
-    "reportDigest": "00fba4a44f1b85fc839fad0fa9585406bd4d3224586c8ce1131a5d8f22fda17c",
+    "reportDigest": "26f79ddf5c6869505e7454df4037cf2ace6987e4ba8abe75ddf30dd357fe15f6",
     "traits": [
      "coordinator",
      "sacrificer",
@@ -320,29 +320,29 @@
       "form": 2
      }
     ],
-    "tournamentDigest": "3d9a32aa8dddc98716167987cf7ab350973ced80d30fa3e8c2d4b003a4ba6b11"
+    "tournamentDigest": "847ca2d0d61211e52cc4df16cec4cd8b348b1cf99ca0178526fc718eff28b7ed"
    },
    {
     "difficulty": "grandmaster",
     "format": "round-robin",
     "seed": 285252268,
     "summary": {
-     "w": 7,
-     "d": 3,
+     "w": 9,
+     "d": 1,
      "l": 1,
-     "mp": 17,
-     "bp": 29,
-     "sb": 295
+     "mp": 19,
+     "bp": 30.5,
+     "sb": 309.5
     },
     "rank": 2,
     "squad": [
-     "RUS-2024:fide:4168119",
-     "URS-1974:fide:4100026",
      "URS-1946:chessmetrics:15154",
+     "URS-1974:fide:4100026",
+     "RUS-2008:fide:4101588",
      "NOR-2014:fide:1503014",
-     "RUS-2008:fide:4101588"
+     "RUS-2024:fide:4168119"
     ],
-    "reportDigest": "c637e212b022cb32ff7cca295121e02f8656daaa7247c76d85ce40f5de68493f",
+    "reportDigest": "92952cc942f5a9910050daed4ea325ef1238f48ae26aaab7f1c7af0e5bdb7ff1",
     "traits": [
      "preparation",
      "grinder",
@@ -382,7 +382,7 @@
       "form": 0
      }
     ],
-    "tournamentDigest": "96afabbfa8f8e889a0a8440f1c8c5e018bf396865fddff9fb1206f0ecc01eda0"
+    "tournamentDigest": "0d52d5357c107d2b093f9b94a969a092a003563feced4ee3ea6cf5e76705102e"
    }
   ],
   "ranked": [
@@ -397,7 +397,7 @@
      "format": "swiss",
      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
-     "opponentPolicy": "historical-fields-2"
+     "opponentPolicy": "historical-fields-3"
     },
     "actions": [
      {
@@ -457,78 +457,38 @@
       "type": "play",
       "lineup": [
        "CHN-2024:fide:8603677",
-       "LEGENDS-6:chessmetrics:82695",
+       "URS-1948:chessmetrics:15154",
        "URS-1974:fide:4100026",
+       "LEGENDS-6:chessmetrics:82695",
+       "BUL-2006:fide:2900084"
+      ]
+     },
+     {
+      "type": "play",
+      "lineup": [
        "BUL-2006:fide:2900084",
+       "URS-1948:chessmetrics:15154",
+       "URS-1974:fide:4100026",
+       "LEGENDS-6:chessmetrics:82695",
+       "CHN-2024:fide:8603677"
+      ]
+     },
+     {
+      "type": "play",
+      "lineup": [
+       "BUL-2006:fide:2900084",
+       "CHN-2024:fide:8603677",
+       "URS-1974:fide:4100026",
+       "LEGENDS-6:chessmetrics:82695",
        "URS-1948:chessmetrics:15154"
       ]
      },
      {
       "type": "play",
       "lineup": [
-       "URS-1948:chessmetrics:15154",
-       "LEGENDS-6:chessmetrics:82695",
-       "URS-1974:fide:4100026",
-       "BUL-2006:fide:2900084",
-       "CHN-2024:fide:8603677"
-      ]
-     },
-     {
-      "type": "play",
-      "lineup": [
-       "URS-1948:chessmetrics:15154",
-       "LEGENDS-6:chessmetrics:82695",
-       "URS-1974:fide:4100026",
-       "CHN-2024:fide:8603677",
-       "BUL-2006:fide:2900084"
-      ]
-     },
-     {
-      "type": "play",
-      "lineup": [
-       "URS-1948:chessmetrics:15154",
-       "LEGENDS-6:chessmetrics:82695",
        "BUL-2006:fide:2900084",
        "CHN-2024:fide:8603677",
-       "URS-1974:fide:4100026"
-      ]
-     },
-     {
-      "type": "play",
-      "lineup": [
        "URS-1948:chessmetrics:15154",
-       "URS-1974:fide:4100026",
-       "BUL-2006:fide:2900084",
-       "CHN-2024:fide:8603677",
-       "LEGENDS-6:chessmetrics:82695"
-      ]
-     },
-     {
-      "type": "play",
-      "lineup": [
-       "URS-1948:chessmetrics:15154",
-       "URS-1974:fide:4100026",
-       "BUL-2006:fide:2900084",
-       "LEGENDS-6:chessmetrics:82695",
-       "CHN-2024:fide:8603677"
-      ]
-     },
-     {
-      "type": "play",
-      "lineup": [
-       "URS-1948:chessmetrics:15154",
-       "URS-1974:fide:4100026",
-       "CHN-2024:fide:8603677",
-       "LEGENDS-6:chessmetrics:82695",
-       "BUL-2006:fide:2900084"
-      ]
-     },
-     {
-      "type": "play",
-      "lineup": [
-       "URS-1948:chessmetrics:15154",
-       "BUL-2006:fide:2900084",
-       "CHN-2024:fide:8603677",
        "LEGENDS-6:chessmetrics:82695",
        "URS-1974:fide:4100026"
       ]
@@ -536,41 +496,81 @@
      {
       "type": "play",
       "lineup": [
-       "URS-1948:chessmetrics:15154",
        "BUL-2006:fide:2900084",
        "CHN-2024:fide:8603677",
        "URS-1974:fide:4100026",
+       "LEGENDS-6:chessmetrics:82695",
+       "URS-1948:chessmetrics:15154"
+      ]
+     },
+     {
+      "type": "play",
+      "lineup": [
+       "BUL-2006:fide:2900084",
+       "CHN-2024:fide:8603677",
+       "URS-1974:fide:4100026",
+       "URS-1948:chessmetrics:15154",
        "LEGENDS-6:chessmetrics:82695"
       ]
      },
      {
       "type": "play",
       "lineup": [
-       "URS-1948:chessmetrics:15154",
+       "BUL-2006:fide:2900084",
+       "CHN-2024:fide:8603677",
        "LEGENDS-6:chessmetrics:82695",
+       "URS-1948:chessmetrics:15154",
+       "URS-1974:fide:4100026"
+      ]
+     },
+     {
+      "type": "play",
+      "lineup": [
+       "BUL-2006:fide:2900084",
+       "URS-1974:fide:4100026",
+       "LEGENDS-6:chessmetrics:82695",
+       "URS-1948:chessmetrics:15154",
+       "CHN-2024:fide:8603677"
+      ]
+     },
+     {
+      "type": "play",
+      "lineup": [
        "CHN-2024:fide:8603677",
        "URS-1974:fide:4100026",
+       "LEGENDS-6:chessmetrics:82695",
+       "URS-1948:chessmetrics:15154",
+       "BUL-2006:fide:2900084"
+      ]
+     },
+     {
+      "type": "play",
+      "lineup": [
+       "CHN-2024:fide:8603677",
+       "URS-1974:fide:4100026",
+       "LEGENDS-6:chessmetrics:82695",
+       "URS-1948:chessmetrics:15154",
        "BUL-2006:fide:2900084"
       ]
      }
     ],
     "summary": {
-     "w": 9,
+     "w": 10,
      "d": 1,
-     "l": 1,
-     "mp": 19,
-     "bp": 33,
-     "sb": 453.5
+     "l": 0,
+     "mp": 21,
+     "bp": 33.5,
+     "sb": 458.5
     },
     "rank": 1,
     "squad": [
-     "URS-1948:chessmetrics:15154",
-     "LEGENDS-6:chessmetrics:82695",
      "CHN-2024:fide:8603677",
      "URS-1974:fide:4100026",
+     "LEGENDS-6:chessmetrics:82695",
+     "URS-1948:chessmetrics:15154",
      "BUL-2006:fide:2900084"
     ],
-    "reportDigest": "a93068fdcdf10b06187a50bc2a21d89e4df88a008d6c44553b8e3d02fc3dd7f8"
+    "reportDigest": "680a627da62a74eb1f94a7a9e14f7f7796c378bdb94eacd8c83d92fb0e115625"
    },
    {
     "difficulty": "normal",
@@ -583,7 +583,7 @@
      "format": "round-robin",
      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
-     "opponentPolicy": "historical-fields-2"
+     "opponentPolicy": "historical-fields-3"
     },
     "actions": [
      {
@@ -742,13 +742,13 @@
     ],
     "summary": {
      "w": 4,
-     "d": 2,
-     "l": 5,
-     "mp": 10,
-     "bp": 20.5,
-     "sb": 215.5
+     "d": 3,
+     "l": 4,
+     "mp": 11,
+     "bp": 21,
+     "sb": 221
     },
-    "rank": 9,
+    "rank": 8,
     "squad": [
      "UKR-2010:fide:14100010",
      "LEGENDS-4:chessmetrics:88959",
@@ -756,7 +756,7 @@
      "AZE-2008:fide:13401319",
      "UZB-2016:fide:14200244"
     ],
-    "reportDigest": "a48692225adff625be3735a9e71c9d7ff1686d9301eb00579303c0c46b22c34a"
+    "reportDigest": "12d7e5e965ebfe888a338d16bebd7d079b25ef8f7ffa1de04093f73e6ab9d377"
    },
    {
     "difficulty": "master",
@@ -769,7 +769,7 @@
      "format": "swiss",
      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
-     "opponentPolicy": "historical-fields-2"
+     "opponentPolicy": "historical-fields-3"
     },
     "actions": [
      {
@@ -918,11 +918,11 @@
      {
       "type": "play",
       "lineup": [
-       "URS-1968:historical:tal mikhail n",
+       "USA-1974:historical:fischer robert james",
        "FRA-2006:fide:605506",
-       "FRA-2024:fide:12573981",
+       "URS-1968:historical:tal mikhail n",
        "USA-2026:fide:2020009",
-       "USA-1974:historical:fischer robert james"
+       "FRA-2024:fide:12573981"
       ]
      }
     ],
@@ -931,18 +931,18 @@
      "d": 2,
      "l": 4,
      "mp": 12,
-     "bp": 25.5,
-     "sb": 283
+     "bp": 24.5,
+     "sb": 271
     },
     "rank": 17,
     "squad": [
-     "URS-1968:historical:tal mikhail n",
+     "USA-1974:historical:fischer robert james",
      "FRA-2006:fide:605506",
-     "FRA-2024:fide:12573981",
+     "URS-1968:historical:tal mikhail n",
      "USA-2026:fide:2020009",
-     "USA-1974:historical:fischer robert james"
+     "FRA-2024:fide:12573981"
     ],
-    "reportDigest": "2500c2dd82e36623ac8193050bfca5e4fa092b11474d00ea4838f5c9b6d6fbf6"
+    "reportDigest": "b6f4e20d636003c15f3cd85b25a68b881a95cbc609ae4385690f65a03e2f165a"
    },
    {
     "difficulty": "master",
@@ -955,7 +955,7 @@
      "format": "round-robin",
      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
-     "opponentPolicy": "historical-fields-2"
+     "opponentPolicy": "historical-fields-3"
     },
     "actions": [
      {
@@ -1024,16 +1024,6 @@
      {
       "type": "play",
       "lineup": [
-       "AZE-2012:fide:13400924",
-       "USA-1968:historical:fischer robert james",
-       "URS-1962:historical:petrosian tigran",
-       "LEGENDS-2:chessmetrics:112008",
-       "URS-1986:fide:4100018"
-      ]
-     },
-     {
-      "type": "play",
-      "lineup": [
        "URS-1986:fide:4100018",
        "USA-1968:historical:fischer robert james",
        "URS-1962:historical:petrosian tigran",
@@ -1045,19 +1035,19 @@
       "type": "play",
       "lineup": [
        "URS-1986:fide:4100018",
-       "USA-1968:historical:fischer robert james",
-       "URS-1962:historical:petrosian tigran",
        "AZE-2012:fide:13400924",
-       "LEGENDS-2:chessmetrics:112008"
+       "URS-1962:historical:petrosian tigran",
+       "LEGENDS-2:chessmetrics:112008",
+       "USA-1968:historical:fischer robert james"
       ]
      },
      {
       "type": "play",
       "lineup": [
        "URS-1986:fide:4100018",
+       "AZE-2012:fide:13400924",
        "USA-1968:historical:fischer robert james",
        "LEGENDS-2:chessmetrics:112008",
-       "AZE-2012:fide:13400924",
        "URS-1962:historical:petrosian tigran"
       ]
      },
@@ -1065,9 +1055,19 @@
       "type": "play",
       "lineup": [
        "URS-1986:fide:4100018",
+       "URS-1962:historical:petrosian tigran",
        "USA-1968:historical:fischer robert james",
        "LEGENDS-2:chessmetrics:112008",
+       "AZE-2012:fide:13400924"
+      ]
+     },
+     {
+      "type": "play",
+      "lineup": [
+       "URS-1986:fide:4100018",
        "URS-1962:historical:petrosian tigran",
+       "USA-1968:historical:fischer robert james",
+       "LEGENDS-2:chessmetrics:112008",
        "AZE-2012:fide:13400924"
       ]
      },
@@ -1075,9 +1075,9 @@
       "type": "play",
       "lineup": [
        "AZE-2012:fide:13400924",
+       "URS-1962:historical:petrosian tigran",
        "USA-1968:historical:fischer robert james",
        "LEGENDS-2:chessmetrics:112008",
-       "URS-1962:historical:petrosian tigran",
        "URS-1986:fide:4100018"
       ]
      },
@@ -1085,50 +1085,50 @@
       "type": "play",
       "lineup": [
        "AZE-2012:fide:13400924",
-       "USA-1968:historical:fischer robert james",
-       "URS-1986:fide:4100018",
        "URS-1962:historical:petrosian tigran",
-       "LEGENDS-2:chessmetrics:112008"
+       "URS-1986:fide:4100018",
+       "LEGENDS-2:chessmetrics:112008",
+       "USA-1968:historical:fischer robert james"
       ]
      },
      {
       "type": "play",
       "lineup": [
-       "LEGENDS-2:chessmetrics:112008",
        "USA-1968:historical:fischer robert james",
-       "URS-1986:fide:4100018",
        "URS-1962:historical:petrosian tigran",
+       "URS-1986:fide:4100018",
+       "LEGENDS-2:chessmetrics:112008",
        "AZE-2012:fide:13400924"
       ]
      },
      {
       "type": "play",
       "lineup": [
-       "LEGENDS-2:chessmetrics:112008",
        "USA-1968:historical:fischer robert james",
-       "AZE-2012:fide:13400924",
        "URS-1962:historical:petrosian tigran",
+       "AZE-2012:fide:13400924",
+       "LEGENDS-2:chessmetrics:112008",
        "URS-1986:fide:4100018"
       ]
      }
     ],
     "summary": {
-     "w": 8,
+     "w": 9,
      "d": 1,
-     "l": 2,
-     "mp": 17,
-     "bp": 28.5,
-     "sb": 288
+     "l": 1,
+     "mp": 19,
+     "bp": 30,
+     "sb": 300
     },
-    "rank": 2,
+    "rank": 1,
     "squad": [
-     "LEGENDS-2:chessmetrics:112008",
      "USA-1968:historical:fischer robert james",
-     "AZE-2012:fide:13400924",
      "URS-1962:historical:petrosian tigran",
+     "AZE-2012:fide:13400924",
+     "LEGENDS-2:chessmetrics:112008",
      "URS-1986:fide:4100018"
     ],
-    "reportDigest": "b04d521b2ec8145699e5cf11b3dce1d0c91cc9c64d9022449151d464893b5337"
+    "reportDigest": "34fa7739a28800250f69e4af3e543c5378ebbbfc37447ee8d1544a090b177ccc"
    },
    {
     "difficulty": "grandmaster",
@@ -1141,7 +1141,7 @@
      "format": "swiss",
      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
-     "opponentPolicy": "historical-fields-2"
+     "opponentPolicy": "historical-fields-3"
     },
     "actions": [
      {
@@ -1250,9 +1250,19 @@
      {
       "type": "play",
       "lineup": [
-       "IND-2008:fide:5000017",
-       "RUS-2016:fide:4101588",
        "USA-1956:historical:reshevsky samuel h",
+       "RUS-2016:fide:4101588",
+       "VIE-2022:fide:12401137",
+       "UZB-2026:fide:14204118",
+       "IND-2008:fide:5000017"
+      ]
+     },
+     {
+      "type": "play",
+      "lineup": [
+       "USA-1956:historical:reshevsky samuel h",
+       "RUS-2016:fide:4101588",
+       "IND-2008:fide:5000017",
        "UZB-2026:fide:14204118",
        "VIE-2022:fide:12401137"
       ]
@@ -1260,61 +1270,51 @@
      {
       "type": "play",
       "lineup": [
-       "IND-2008:fide:5000017",
+       "VIE-2022:fide:12401137",
        "RUS-2016:fide:4101588",
-       "USA-1956:historical:reshevsky samuel h",
+       "IND-2008:fide:5000017",
        "UZB-2026:fide:14204118",
-       "VIE-2022:fide:12401137"
+       "USA-1956:historical:reshevsky samuel h"
       ]
      },
      {
       "type": "play",
       "lineup": [
-       "IND-2008:fide:5000017",
+       "VIE-2022:fide:12401137",
        "RUS-2016:fide:4101588",
+       "IND-2008:fide:5000017",
        "USA-1956:historical:reshevsky samuel h",
-       "UZB-2026:fide:14204118",
-       "VIE-2022:fide:12401137"
+       "UZB-2026:fide:14204118"
       ]
      },
      {
       "type": "play",
       "lineup": [
-       "IND-2008:fide:5000017",
-       "RUS-2016:fide:4101588",
-       "USA-1956:historical:reshevsky samuel h",
        "UZB-2026:fide:14204118",
-       "VIE-2022:fide:12401137"
-      ]
-     },
-     {
-      "type": "play",
-      "lineup": [
-       "IND-2008:fide:5000017",
        "RUS-2016:fide:4101588",
+       "IND-2008:fide:5000017",
        "USA-1956:historical:reshevsky samuel h",
-       "UZB-2026:fide:14204118",
        "VIE-2022:fide:12401137"
       ]
      }
     ],
     "summary": {
-     "w": 5,
-     "d": 3,
-     "l": 3,
+     "w": 6,
+     "d": 1,
+     "l": 4,
      "mp": 13,
-     "bp": 24,
-     "sb": 277
+     "bp": 23.5,
+     "sb": 254
     },
     "rank": 13,
     "squad": [
-     "IND-2008:fide:5000017",
-     "RUS-2016:fide:4101588",
-     "USA-1956:historical:reshevsky samuel h",
      "UZB-2026:fide:14204118",
+     "RUS-2016:fide:4101588",
+     "IND-2008:fide:5000017",
+     "USA-1956:historical:reshevsky samuel h",
      "VIE-2022:fide:12401137"
     ],
-    "reportDigest": "8f0a2671190b579b5c4f45699626232404f62e63dd2cff82532b19ae967ed1c9"
+    "reportDigest": "d7df3f6dc00c6b0fed15f50bb76ce8e9c4592745e708a12e1626854b1cbc4cf5"
    },
    {
     "difficulty": "grandmaster",
@@ -1327,7 +1327,7 @@
      "format": "round-robin",
      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
-     "opponentPolicy": "historical-fields-2"
+     "opponentPolicy": "historical-fields-3"
     },
     "actions": [
      {
@@ -1485,14 +1485,14 @@
      }
     ],
     "summary": {
-     "w": 4,
-     "d": 5,
+     "w": 3,
+     "d": 6,
      "l": 2,
-     "mp": 13,
-     "bp": 23.5,
-     "sb": 246.5
+     "mp": 12,
+     "bp": 22.5,
+     "sb": 237.5
     },
-    "rank": 6,
+    "rank": 8,
     "squad": [
      "URS-1974:fide:4100026",
      "NED-2026:fide:24116068",
@@ -1500,7 +1500,7 @@
      "RUS-2006:fide:4100018",
      "RUS-2022:fide:4168119"
     ],
-    "reportDigest": "041cf6fa4e74959779ff53450a7c6e2ef698c7d27f07b99eab8cfc5ae74b9684"
+    "reportDigest": "c5e7435165679de21dc54e0355e4e1627c4018e67b93545d97bf9227d1b44dfb"
    }
   ]
  },
@@ -2632,6 +2632,1136 @@
       "URS-1974:fide:4100026"
      ],
      "reportDigest": "6b5e2d144a0d5e7c291eaf53a39ceb1b9d892a97137c22eefa1f0499e2d09e73"
+    }
+   ]
+  },
+  {
+   "identity": {
+    "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+    "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+    "opponentPolicy": "historical-fields-2",
+    "rankedVersion": 1
+   },
+   "formats": {
+    "saveVersion": 4,
+    "historyVersion": 1
+   },
+   "ranked": [
+    {
+     "difficulty": "normal",
+     "format": "swiss",
+     "ticket": {
+      "version": 1,
+      "id": "00000000-0000-4000-8000-000000000001",
+      "seed": 1380011595,
+      "difficulty": "normal",
+      "format": "swiss",
+      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+      "opponentPolicy": "historical-fields-2"
+     },
+     "actions": [
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "CHN-2024:fide:8603677",
+       "slot": 0
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "BUL-2006:fide:2900084",
+       "slot": 1
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "LEGENDS-6:chessmetrics:82695",
+       "slot": 2
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "URS-1974:fide:4100026",
+       "slot": 3
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "URS-1948:chessmetrics:15154",
+       "slot": 4
+      },
+      {
+       "type": "start"
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "CHN-2024:fide:8603677",
+        "URS-1948:chessmetrics:15154",
+        "URS-1974:fide:4100026",
+        "BUL-2006:fide:2900084",
+        "LEGENDS-6:chessmetrics:82695"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "CHN-2024:fide:8603677",
+        "LEGENDS-6:chessmetrics:82695",
+        "URS-1974:fide:4100026",
+        "BUL-2006:fide:2900084",
+        "URS-1948:chessmetrics:15154"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "LEGENDS-6:chessmetrics:82695",
+        "URS-1974:fide:4100026",
+        "BUL-2006:fide:2900084",
+        "CHN-2024:fide:8603677"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "LEGENDS-6:chessmetrics:82695",
+        "URS-1974:fide:4100026",
+        "CHN-2024:fide:8603677",
+        "BUL-2006:fide:2900084"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "LEGENDS-6:chessmetrics:82695",
+        "BUL-2006:fide:2900084",
+        "CHN-2024:fide:8603677",
+        "URS-1974:fide:4100026"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "URS-1974:fide:4100026",
+        "BUL-2006:fide:2900084",
+        "CHN-2024:fide:8603677",
+        "LEGENDS-6:chessmetrics:82695"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "URS-1974:fide:4100026",
+        "BUL-2006:fide:2900084",
+        "LEGENDS-6:chessmetrics:82695",
+        "CHN-2024:fide:8603677"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "URS-1974:fide:4100026",
+        "CHN-2024:fide:8603677",
+        "LEGENDS-6:chessmetrics:82695",
+        "BUL-2006:fide:2900084"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "BUL-2006:fide:2900084",
+        "CHN-2024:fide:8603677",
+        "LEGENDS-6:chessmetrics:82695",
+        "URS-1974:fide:4100026"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "BUL-2006:fide:2900084",
+        "CHN-2024:fide:8603677",
+        "URS-1974:fide:4100026",
+        "LEGENDS-6:chessmetrics:82695"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1948:chessmetrics:15154",
+        "LEGENDS-6:chessmetrics:82695",
+        "CHN-2024:fide:8603677",
+        "URS-1974:fide:4100026",
+        "BUL-2006:fide:2900084"
+       ]
+      }
+     ],
+     "summary": {
+      "w": 9,
+      "d": 1,
+      "l": 1,
+      "mp": 19,
+      "bp": 33,
+      "sb": 453.5
+     },
+     "rank": 1,
+     "squad": [
+      "URS-1948:chessmetrics:15154",
+      "LEGENDS-6:chessmetrics:82695",
+      "CHN-2024:fide:8603677",
+      "URS-1974:fide:4100026",
+      "BUL-2006:fide:2900084"
+     ],
+     "reportDigest": "a93068fdcdf10b06187a50bc2a21d89e4df88a008d6c44553b8e3d02fc3dd7f8"
+    },
+    {
+     "difficulty": "normal",
+     "format": "round-robin",
+     "ticket": {
+      "version": 1,
+      "id": "00000000-0000-4000-8000-000000000002",
+      "seed": 1380116324,
+      "difficulty": "normal",
+      "format": "round-robin",
+      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+      "opponentPolicy": "historical-fields-2"
+     },
+     "actions": [
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "AZE-2008:fide:13401319",
+       "slot": 0
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "UZB-2016:fide:14200244",
+       "slot": 1
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "LEGENDS-4:chessmetrics:88959",
+       "slot": 2
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "POL-2026:fide:1170546",
+       "slot": 3
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "UKR-2010:fide:14100010",
+       "slot": 4
+      },
+      {
+       "type": "start"
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "UZB-2016:fide:14200244",
+        "LEGENDS-4:chessmetrics:88959",
+        "POL-2026:fide:1170546",
+        "UKR-2010:fide:14100010",
+        "AZE-2008:fide:13401319"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2008:fide:13401319",
+        "LEGENDS-4:chessmetrics:88959",
+        "POL-2026:fide:1170546",
+        "UKR-2010:fide:14100010",
+        "UZB-2016:fide:14200244"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2008:fide:13401319",
+        "LEGENDS-4:chessmetrics:88959",
+        "POL-2026:fide:1170546",
+        "UKR-2010:fide:14100010",
+        "UZB-2016:fide:14200244"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2008:fide:13401319",
+        "LEGENDS-4:chessmetrics:88959",
+        "POL-2026:fide:1170546",
+        "UKR-2010:fide:14100010",
+        "UZB-2016:fide:14200244"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2008:fide:13401319",
+        "LEGENDS-4:chessmetrics:88959",
+        "POL-2026:fide:1170546",
+        "UKR-2010:fide:14100010",
+        "UZB-2016:fide:14200244"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2008:fide:13401319",
+        "LEGENDS-4:chessmetrics:88959",
+        "UZB-2016:fide:14200244",
+        "UKR-2010:fide:14100010",
+        "POL-2026:fide:1170546"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2008:fide:13401319",
+        "LEGENDS-4:chessmetrics:88959",
+        "UZB-2016:fide:14200244",
+        "POL-2026:fide:1170546",
+        "UKR-2010:fide:14100010"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "UKR-2010:fide:14100010",
+        "LEGENDS-4:chessmetrics:88959",
+        "UZB-2016:fide:14200244",
+        "POL-2026:fide:1170546",
+        "AZE-2008:fide:13401319"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "UKR-2010:fide:14100010",
+        "LEGENDS-4:chessmetrics:88959",
+        "UZB-2016:fide:14200244",
+        "AZE-2008:fide:13401319",
+        "POL-2026:fide:1170546"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "UKR-2010:fide:14100010",
+        "LEGENDS-4:chessmetrics:88959",
+        "POL-2026:fide:1170546",
+        "AZE-2008:fide:13401319",
+        "UZB-2016:fide:14200244"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "UKR-2010:fide:14100010",
+        "LEGENDS-4:chessmetrics:88959",
+        "POL-2026:fide:1170546",
+        "AZE-2008:fide:13401319",
+        "UZB-2016:fide:14200244"
+       ]
+      }
+     ],
+     "summary": {
+      "w": 4,
+      "d": 2,
+      "l": 5,
+      "mp": 10,
+      "bp": 20.5,
+      "sb": 215.5
+     },
+     "rank": 9,
+     "squad": [
+      "UKR-2010:fide:14100010",
+      "LEGENDS-4:chessmetrics:88959",
+      "POL-2026:fide:1170546",
+      "AZE-2008:fide:13401319",
+      "UZB-2016:fide:14200244"
+     ],
+     "reportDigest": "a48692225adff625be3735a9e71c9d7ff1686d9301eb00579303c0c46b22c34a"
+    },
+    {
+     "difficulty": "master",
+     "format": "swiss",
+     "ticket": {
+      "version": 1,
+      "id": "00000000-0000-4000-8000-000000000003",
+      "seed": 1380221053,
+      "difficulty": "master",
+      "format": "swiss",
+      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+      "opponentPolicy": "historical-fields-2"
+     },
+     "actions": [
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "FRA-2006:fide:605506",
+       "slot": 0
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "URS-1968:historical:tal mikhail n",
+       "slot": 1
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "FRA-2024:fide:12573981",
+       "slot": 2
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "USA-2026:fide:2020009",
+       "slot": 3
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "USA-1974:historical:fischer robert james",
+       "slot": 4
+      },
+      {
+       "type": "start"
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "FRA-2006:fide:605506",
+        "URS-1968:historical:tal mikhail n",
+        "USA-1974:historical:fischer robert james",
+        "USA-2026:fide:2020009",
+        "FRA-2024:fide:12573981"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "FRA-2024:fide:12573981",
+        "URS-1968:historical:tal mikhail n",
+        "USA-1974:historical:fischer robert james",
+        "USA-2026:fide:2020009",
+        "FRA-2006:fide:605506"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "FRA-2024:fide:12573981",
+        "FRA-2006:fide:605506",
+        "USA-1974:historical:fischer robert james",
+        "USA-2026:fide:2020009",
+        "URS-1968:historical:tal mikhail n"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1968:historical:tal mikhail n",
+        "FRA-2006:fide:605506",
+        "USA-1974:historical:fischer robert james",
+        "USA-2026:fide:2020009",
+        "FRA-2024:fide:12573981"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1968:historical:tal mikhail n",
+        "FRA-2024:fide:12573981",
+        "USA-1974:historical:fischer robert james",
+        "USA-2026:fide:2020009",
+        "FRA-2006:fide:605506"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "FRA-2006:fide:605506",
+        "FRA-2024:fide:12573981",
+        "USA-1974:historical:fischer robert james",
+        "USA-2026:fide:2020009",
+        "URS-1968:historical:tal mikhail n"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1968:historical:tal mikhail n",
+        "FRA-2024:fide:12573981",
+        "USA-1974:historical:fischer robert james",
+        "USA-2026:fide:2020009",
+        "FRA-2006:fide:605506"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1968:historical:tal mikhail n",
+        "FRA-2006:fide:605506",
+        "USA-1974:historical:fischer robert james",
+        "USA-2026:fide:2020009",
+        "FRA-2024:fide:12573981"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1968:historical:tal mikhail n",
+        "FRA-2006:fide:605506",
+        "FRA-2024:fide:12573981",
+        "USA-2026:fide:2020009",
+        "USA-1974:historical:fischer robert james"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "USA-1974:historical:fischer robert james",
+        "FRA-2006:fide:605506",
+        "FRA-2024:fide:12573981",
+        "USA-2026:fide:2020009",
+        "URS-1968:historical:tal mikhail n"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1968:historical:tal mikhail n",
+        "FRA-2006:fide:605506",
+        "FRA-2024:fide:12573981",
+        "USA-2026:fide:2020009",
+        "USA-1974:historical:fischer robert james"
+       ]
+      }
+     ],
+     "summary": {
+      "w": 5,
+      "d": 2,
+      "l": 4,
+      "mp": 12,
+      "bp": 25.5,
+      "sb": 283
+     },
+     "rank": 17,
+     "squad": [
+      "URS-1968:historical:tal mikhail n",
+      "FRA-2006:fide:605506",
+      "FRA-2024:fide:12573981",
+      "USA-2026:fide:2020009",
+      "USA-1974:historical:fischer robert james"
+     ],
+     "reportDigest": "2500c2dd82e36623ac8193050bfca5e4fa092b11474d00ea4838f5c9b6d6fbf6"
+    },
+    {
+     "difficulty": "master",
+     "format": "round-robin",
+     "ticket": {
+      "version": 1,
+      "id": "00000000-0000-4000-8000-000000000004",
+      "seed": 1380325782,
+      "difficulty": "master",
+      "format": "round-robin",
+      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+      "opponentPolicy": "historical-fields-2"
+     },
+     "actions": [
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "USA-1968:historical:fischer robert james",
+       "slot": 0
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "LEGENDS-2:chessmetrics:112008",
+       "slot": 1
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "AZE-2012:fide:13400924",
+       "slot": 2
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "URS-1962:historical:petrosian tigran",
+       "slot": 3
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "URS-1986:fide:4100018",
+       "slot": 4
+      },
+      {
+       "type": "start"
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1986:fide:4100018",
+        "USA-1968:historical:fischer robert james",
+        "URS-1962:historical:petrosian tigran",
+        "LEGENDS-2:chessmetrics:112008",
+        "AZE-2012:fide:13400924"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1986:fide:4100018",
+        "USA-1968:historical:fischer robert james",
+        "URS-1962:historical:petrosian tigran",
+        "LEGENDS-2:chessmetrics:112008",
+        "AZE-2012:fide:13400924"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2012:fide:13400924",
+        "USA-1968:historical:fischer robert james",
+        "URS-1962:historical:petrosian tigran",
+        "LEGENDS-2:chessmetrics:112008",
+        "URS-1986:fide:4100018"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1986:fide:4100018",
+        "USA-1968:historical:fischer robert james",
+        "URS-1962:historical:petrosian tigran",
+        "LEGENDS-2:chessmetrics:112008",
+        "AZE-2012:fide:13400924"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1986:fide:4100018",
+        "USA-1968:historical:fischer robert james",
+        "URS-1962:historical:petrosian tigran",
+        "AZE-2012:fide:13400924",
+        "LEGENDS-2:chessmetrics:112008"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1986:fide:4100018",
+        "USA-1968:historical:fischer robert james",
+        "LEGENDS-2:chessmetrics:112008",
+        "AZE-2012:fide:13400924",
+        "URS-1962:historical:petrosian tigran"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1986:fide:4100018",
+        "USA-1968:historical:fischer robert james",
+        "LEGENDS-2:chessmetrics:112008",
+        "URS-1962:historical:petrosian tigran",
+        "AZE-2012:fide:13400924"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2012:fide:13400924",
+        "USA-1968:historical:fischer robert james",
+        "LEGENDS-2:chessmetrics:112008",
+        "URS-1962:historical:petrosian tigran",
+        "URS-1986:fide:4100018"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "AZE-2012:fide:13400924",
+        "USA-1968:historical:fischer robert james",
+        "URS-1986:fide:4100018",
+        "URS-1962:historical:petrosian tigran",
+        "LEGENDS-2:chessmetrics:112008"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "LEGENDS-2:chessmetrics:112008",
+        "USA-1968:historical:fischer robert james",
+        "URS-1986:fide:4100018",
+        "URS-1962:historical:petrosian tigran",
+        "AZE-2012:fide:13400924"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "LEGENDS-2:chessmetrics:112008",
+        "USA-1968:historical:fischer robert james",
+        "AZE-2012:fide:13400924",
+        "URS-1962:historical:petrosian tigran",
+        "URS-1986:fide:4100018"
+       ]
+      }
+     ],
+     "summary": {
+      "w": 8,
+      "d": 1,
+      "l": 2,
+      "mp": 17,
+      "bp": 28.5,
+      "sb": 288
+     },
+     "rank": 2,
+     "squad": [
+      "LEGENDS-2:chessmetrics:112008",
+      "USA-1968:historical:fischer robert james",
+      "AZE-2012:fide:13400924",
+      "URS-1962:historical:petrosian tigran",
+      "URS-1986:fide:4100018"
+     ],
+     "reportDigest": "b04d521b2ec8145699e5cf11b3dce1d0c91cc9c64d9022449151d464893b5337"
+    },
+    {
+     "difficulty": "grandmaster",
+     "format": "swiss",
+     "ticket": {
+      "version": 1,
+      "id": "00000000-0000-4000-8000-000000000005",
+      "seed": 1380430511,
+      "difficulty": "grandmaster",
+      "format": "swiss",
+      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+      "opponentPolicy": "historical-fields-2"
+     },
+     "actions": [
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "IND-2008:fide:5000017",
+       "slot": 0
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "USA-1956:historical:reshevsky samuel h",
+       "slot": 1
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "VIE-2022:fide:12401137",
+       "slot": 2
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "UZB-2026:fide:14204118",
+       "slot": 3
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "RUS-2016:fide:4101588",
+       "slot": 4
+      },
+      {
+       "type": "start"
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "VIE-2022:fide:12401137",
+        "RUS-2016:fide:4101588",
+        "UZB-2026:fide:14204118",
+        "USA-1956:historical:reshevsky samuel h",
+        "IND-2008:fide:5000017"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "UZB-2026:fide:14204118",
+        "USA-1956:historical:reshevsky samuel h",
+        "VIE-2022:fide:12401137"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "UZB-2026:fide:14204118",
+        "USA-1956:historical:reshevsky samuel h",
+        "VIE-2022:fide:12401137"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "UZB-2026:fide:14204118",
+        "USA-1956:historical:reshevsky samuel h",
+        "VIE-2022:fide:12401137"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "VIE-2022:fide:12401137",
+        "USA-1956:historical:reshevsky samuel h",
+        "UZB-2026:fide:14204118"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "VIE-2022:fide:12401137",
+        "UZB-2026:fide:14204118",
+        "USA-1956:historical:reshevsky samuel h"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "USA-1956:historical:reshevsky samuel h",
+        "UZB-2026:fide:14204118",
+        "VIE-2022:fide:12401137"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "USA-1956:historical:reshevsky samuel h",
+        "UZB-2026:fide:14204118",
+        "VIE-2022:fide:12401137"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "USA-1956:historical:reshevsky samuel h",
+        "UZB-2026:fide:14204118",
+        "VIE-2022:fide:12401137"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "USA-1956:historical:reshevsky samuel h",
+        "UZB-2026:fide:14204118",
+        "VIE-2022:fide:12401137"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "IND-2008:fide:5000017",
+        "RUS-2016:fide:4101588",
+        "USA-1956:historical:reshevsky samuel h",
+        "UZB-2026:fide:14204118",
+        "VIE-2022:fide:12401137"
+       ]
+      }
+     ],
+     "summary": {
+      "w": 5,
+      "d": 3,
+      "l": 3,
+      "mp": 13,
+      "bp": 24,
+      "sb": 277
+     },
+     "rank": 13,
+     "squad": [
+      "IND-2008:fide:5000017",
+      "RUS-2016:fide:4101588",
+      "USA-1956:historical:reshevsky samuel h",
+      "UZB-2026:fide:14204118",
+      "VIE-2022:fide:12401137"
+     ],
+     "reportDigest": "8f0a2671190b579b5c4f45699626232404f62e63dd2cff82532b19ae967ed1c9"
+    },
+    {
+     "difficulty": "grandmaster",
+     "format": "round-robin",
+     "ticket": {
+      "version": 1,
+      "id": "00000000-0000-4000-8000-000000000006",
+      "seed": 1380535240,
+      "difficulty": "grandmaster",
+      "format": "round-robin",
+      "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+      "rulesVersion": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+      "opponentPolicy": "historical-fields-2"
+     },
+     "actions": [
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "URS-1974:fide:4100026",
+       "slot": 0
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "NED-2026:fide:24116068",
+       "slot": 1
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "CUB-2012:fide:3503240",
+       "slot": 2
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "RUS-2022:fide:4168119",
+       "slot": 3
+      },
+      {
+       "type": "draw"
+      },
+      {
+       "type": "pick",
+       "id": "RUS-2006:fide:4100018",
+       "slot": 4
+      },
+      {
+       "type": "start"
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "CUB-2012:fide:3503240",
+        "URS-1974:fide:4100026",
+        "NED-2026:fide:24116068",
+        "RUS-2006:fide:4100018",
+        "RUS-2022:fide:4168119"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "RUS-2022:fide:4168119",
+        "URS-1974:fide:4100026",
+        "NED-2026:fide:24116068",
+        "RUS-2006:fide:4100018",
+        "CUB-2012:fide:3503240"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "RUS-2022:fide:4168119",
+        "URS-1974:fide:4100026",
+        "NED-2026:fide:24116068",
+        "RUS-2006:fide:4100018",
+        "CUB-2012:fide:3503240"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "RUS-2022:fide:4168119",
+        "URS-1974:fide:4100026",
+        "NED-2026:fide:24116068",
+        "RUS-2006:fide:4100018",
+        "CUB-2012:fide:3503240"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "RUS-2022:fide:4168119",
+        "CUB-2012:fide:3503240",
+        "NED-2026:fide:24116068",
+        "RUS-2006:fide:4100018",
+        "URS-1974:fide:4100026"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1974:fide:4100026",
+        "CUB-2012:fide:3503240",
+        "NED-2026:fide:24116068",
+        "RUS-2006:fide:4100018",
+        "RUS-2022:fide:4168119"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1974:fide:4100026",
+        "RUS-2022:fide:4168119",
+        "NED-2026:fide:24116068",
+        "RUS-2006:fide:4100018",
+        "CUB-2012:fide:3503240"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1974:fide:4100026",
+        "CUB-2012:fide:3503240",
+        "NED-2026:fide:24116068",
+        "RUS-2006:fide:4100018",
+        "RUS-2022:fide:4168119"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1974:fide:4100026",
+        "CUB-2012:fide:3503240",
+        "RUS-2022:fide:4168119",
+        "RUS-2006:fide:4100018",
+        "NED-2026:fide:24116068"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1974:fide:4100026",
+        "NED-2026:fide:24116068",
+        "RUS-2022:fide:4168119",
+        "RUS-2006:fide:4100018",
+        "CUB-2012:fide:3503240"
+       ]
+      },
+      {
+       "type": "play",
+       "lineup": [
+        "URS-1974:fide:4100026",
+        "NED-2026:fide:24116068",
+        "CUB-2012:fide:3503240",
+        "RUS-2006:fide:4100018",
+        "RUS-2022:fide:4168119"
+       ]
+      }
+     ],
+     "summary": {
+      "w": 4,
+      "d": 5,
+      "l": 2,
+      "mp": 13,
+      "bp": 23.5,
+      "sb": 246.5
+     },
+     "rank": 6,
+     "squad": [
+      "URS-1974:fide:4100026",
+      "NED-2026:fide:24116068",
+      "CUB-2012:fide:3503240",
+      "RUS-2006:fide:4100018",
+      "RUS-2022:fide:4168119"
+     ],
+     "reportDigest": "041cf6fa4e74959779ff53450a7c6e2ef698c7d27f07b99eab8cfc5ae74b9684"
     }
    ]
   }
