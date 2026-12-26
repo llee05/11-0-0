@@ -1052,7 +1052,7 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
   .player-scoreboard thead th{font-size:11px;vertical-align:bottom}.player-scoreboard thead th:nth-child(3){white-space:nowrap}
   .player-scoreboard tbody th{width:34%}
   .player-scoreboard .player-name{overflow-wrap:break-word;text-align:left}
-  .match-score>div>strong{font-size:16px;overflow-wrap:break-word;hyphens:auto}
+  .match-score>div>strong{font-size:16px;overflow-wrap:anywhere;hyphens:auto}
   .result-card-preview svg{max-height:none}
 }
 
