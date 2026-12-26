@@ -13,15 +13,21 @@ import {replayTournament} from '../dist/engine-tournament.js';
 import {clearPlanningCaches,HISTORICAL_OPPONENTS,playerById} from '../dist/engine-catalogue.js';
 import {selectHistorical,rankRosters,PREVIOUS_OPPONENT_POLICY,OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
 import {random} from '../dist/engine-random.js';
+import {portableDigest,V8_LINE} from './machine-roundoff.mjs';
 
 await loadCatalogue();
 // Recorded from the 68dd9db identity (the polish-pass before evidence keeps the
 // same probe as probe-68dd9db.json.gz). Tournaments registered under its opponent
 // policy keep that policy's rules after a policy bump, so the probe captured under
 // it must still equal the recording while the rules and catalogue are unchanged.
+// V8 lines round some stored probabilities differently in the last bit, so 68dd9db
+// was recorded on each supported line (Node 22: V8 12.4; Node 26: V8 14.6) for a
+// bit-exact check, plus a digest every engine shares (tests/machine-roundoff.mjs).
 const RECORDED={rulesVersion:'career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1',
   catalogueRelease:'92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be',opponentPolicy:'historical-fields-2',
-  digest:'10bbcc40cf47438a73206dca794dc1731f891e7dd53005c003347cb82c987700'};
+  digests:{'12.4':'dd5e51668acf894e05e22e2e6b18c201666bce588525a71b9517304c10c168f5',
+    '14.6':'10bbcc40cf47438a73206dca794dc1731f891e7dd53005c003347cb82c987700'},
+  portableDigest:'d072bdb9b73d1f3f8763d0126a622eafa145c491907d89721427a0c80a06f80d'};
 const recorded=RULES_VERSION===RECORDED.rulesVersion&&CATALOGUE.release===RECORDED.catalogueRelease;
 clearPlanningCaches();
 const registered=captureProbe(2,RECORDED.opponentPolicy);
@@ -30,10 +36,15 @@ const tournamentsOf=saves=>saves.filter(save=>save.game.tournament);
 const tournaments=tournamentsOf(probe.saves);
 const digest=value=>createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
-test('the probe saves equal the recorded 68dd9db probe',
-  {skip:recorded?false:'The rules or catalogue changed; the recorded probe digest belongs to 68dd9db.'},()=>{
-    assert.equal(registered.saves.length,72);
-    assert.equal(digest(registered.saves),RECORDED.digest);
+const unrecorded='The rules or catalogue changed; the recorded probe digest belongs to 68dd9db.';
+test('the probe saves equal the recorded 68dd9db probe',{skip:recorded?false:unrecorded},()=>{
+  assert.equal(registered.saves.length,72);
+  assert.equal(portableDigest(registered.saves),RECORDED.portableDigest);
+});
+
+test('the probe saves equal the 68dd9db probe recorded on this V8 line, bit for bit',
+  {skip:!recorded?unrecorded:!Object.hasOwn(RECORDED.digests,V8_LINE)&&`No 68dd9db recording for V8 ${V8_LINE}.`},()=>{
+    assert.equal(digest(registered.saves),RECORDED.digests[V8_LINE]);
   });
 
 test('replayTournament reproduces every probe tournament exactly, cold or warm',()=>{

@@ -20,6 +20,7 @@ import {TRAITS} from '../dist/trait-data.js';
 import {careerProfile} from '../dist/traits.js';
 import {captureSaves} from '../scripts/capture-active-saves.mjs';
 import {checkProbe} from '../scripts/audit-carry-forward.mjs';
+import {withinRoundoff} from './machine-roundoff.mjs';
 
 // Active saves captured with scripts/capture-active-saves.mjs on the polish-pass
 // coordinator branch, whose replay identity equals main 68dd9db. After any rules
@@ -85,9 +86,12 @@ test('an identity change lists the captured identity, and every captured active 
 });
 
 test('the current rules replay every captured tournament exactly',{skip:!unchanged&&'identity changed'},()=>{
-  // Key order can differ (ranked drafts register an unsorted squad); values may not.
-  for(const name of ['start','active','activeRoundRobin','late','ranked'])
-    assert.deepEqual(json(g.replayTournament(saves[name].tournament)),saves[name].tournament,name);
+  // Key order can differ (ranked drafts register an unsorted squad); values may not,
+  // beyond the last-bit roundoff between V8 lines that carryForward also accepts.
+  for(const name of ['start','active','activeRoundRobin','late','ranked']){
+    const expected=saves[name].tournament;
+    assert.deepEqual(withinRoundoff(json(g.replayTournament(expected)),expected),expected,name);
+  }
 });
 
 test('listed draft and tournament saves carry forward to the current identity unchanged',()=>{
