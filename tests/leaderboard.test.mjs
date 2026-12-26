@@ -9,6 +9,7 @@ import {readFileSync} from 'node:fs';
 import {copy} from '../dist/content.js';
 import {leaderboardFetch,currentBoard,boardKey,cleanupLeaderboard,rateLimit,BEST_UPSERT_SQL} from '../server/leaderboard.mjs';
 import {digest,challenge,token} from '../server/leaderboard-auth.mjs';
+import {RANKED_VERSION} from '../dist/ranked-protocol.js';
 const database=openDatabase(':memory:');configureCatalogue(await readCatalogue(database));
 const sqlite=database.sqlite;
 // Exercise production SQL and migrations through a minimal D1 API adapter.
@@ -227,6 +228,37 @@ test('a malformed submission body keeps the run open; legal decisions are still 
   assert.equal(sqlite.prepare('SELECT status FROM leaderboard_runs WHERE id=?').get(ticket.id).status,'issued');
   const accepted=await later(`/runs/${ticket.id}/submissions`,{method:'POST',body:{actions:game.ranked.actions}});
   assert.equal(accepted.status,200);
+});
+test('after a version change old boards stay browsable and old issued runs stay open',async()=>{
+  // Rows as an earlier Worker would have written them under another rules version.
+  const previous={...currentBoard('normal'),rulesVersion:'previous-rules',version:1},at=tick();
+  const insertRun=sqlite.prepare(`INSERT INTO leaderboard_runs(id,account_id,seed,difficulty,format,catalogue_release,rules_version,
+    opponent_policy,replay_version,issued_at,status,completed_at,mp,wins,rank,sb,bp) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)`);
+  const accepted='00000000-0000-4000-8000-00000000a001',pending='00000000-0000-4000-8000-00000000a002';
+  insertRun.run(accepted,'account',7,'normal','swiss',previous.catalogueRelease,previous.rulesVersion,previous.opponentPolicy,1,now,
+    'accepted','2026-12-01T00:00:00.000Z',19,9,2,301.5,31);
+  insertRun.run(pending,'account',8,'normal','round-robin',previous.catalogueRelease,previous.rulesVersion,previous.opponentPolicy,1,now,
+    'issued',null,null,null,null,null,null);
+  sqlite.prepare('INSERT INTO leaderboard_best VALUES (?,?,?,?,?,?,?,?,?)').run(boardKey(previous),'account',accepted,'2026-12-01T00:00:00.000Z',19,9,2,301.5,31);
+  const before=sqlite.prepare('SELECT * FROM leaderboard_runs WHERE id=?').get(accepted);
+  // A run started before the change cannot be scored by these rules and is not rejected for it.
+  const ticket=await issue(),game=finishRankedRun(rankedState(ticket));
+  const stale=await call(`/runs/${pending}/submissions`,{method:'POST',body:{actions:game.ranked.actions},at});
+  assert.equal(stale.status,409);assert.deepEqual(await stale.json(),{error:'version_changed'});
+  assert.equal((await(await call(`/runs/${pending}`,{at})).json()).status,'issued');
+  // The old board keeps its result, unscored by the current rules, beside the current board.
+  const versions=(await(await call('/boards/versions',{auth:false,at})).json()).versions;
+  assert.ok(versions.some(v=>boardKey(v)===boardKey(previous)));
+  const query=identity=>new URLSearchParams({difficulty:identity.difficulty,catalogue:identity.catalogueRelease,rules:identity.rulesVersion,
+    field:identity.opponentPolicy,replay:String(identity.version)});
+  const old=await(await call(`/boards?${query(previous)}`,{auth:false,at})).json();
+  assert.deepEqual(old.entries.map(e=>[e.id,e.mp,e.wins,e.rank,e.sb,e.bp,e.format]),[[accepted,19,9,2,301.5,31,'swiss']]);
+  assert.ok((await(await call(`/boards?${query({...currentBoard('normal'),version:RANKED_VERSION})}`,{auth:false,at})).json())
+    .entries.every(e=>e.id!==accepted));
+  // A new run under the current identity opens its own board; the old one is untouched.
+  assert.equal((await call(`/runs/${ticket.id}/submissions`,{method:'POST',body:{actions:game.ranked.actions},at})).status,200);
+  assert.deepEqual(sqlite.prepare('SELECT * FROM leaderboard_runs WHERE id=?').get(accepted),before);
+  assert.equal(sqlite.prepare('SELECT run_id FROM leaderboard_best WHERE board=?').get(boardKey(previous)).run_id,accepted);
 });
 test('cleanup removes expired credentials and limiter buckets without changing results',async()=>{
   await cleanupLeaderboard(env,now+8*86400);assert.equal(sqlite.prepare('SELECT count(*) AS n FROM leaderboard_sessions').get().n,0);

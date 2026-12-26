@@ -6,6 +6,7 @@ import { random } from './engine-random.js';
 import { planLineup } from './engine-planning.js';
 import { matchContext, contextWeights } from './traits.js';
 import { performanceSeed } from './player-profile.js';
+import { projectsPlayedOrder } from './tournament-difficulties.js';
 export function standings(t) {
   const sb = team => team.history.reduce(
     (s, h) => s + (t.teams.find(o => o.id === h.opponent)?.mp || 0) * h.points, 0);
@@ -55,12 +56,11 @@ function colourHistory(t, team) {
     match.boards.forEach(
       board => record(players.get(board[side].id), side === 'a' ? board.white : !board.white));
   }
-  // Predict the next four from readiness, independently of manual proposals.
-  // This also anticipates board shifts when a reserve is likely to rotate in.
-  const reference = planLineup(team, 1).slice(0, 4);
-  return {players, first, reference};
+  return {players, first};
 }
-function colourCost(history, firstWhite, reference = history.reference) {
+// The reference is each side's projected four for this fixture, independent of
+// manual proposals; it anticipates board shifts when a reserve rotates in.
+function colourCost(history, firstWhite, reference) {
   const penalty = (entry, white) => {
     const imbalance = Math.abs(entry.balance + (white ? 1 : -1));
     return 2 * imbalance ** 2 + 16 * Math.max(0, imbalance - 2) ** 2 +
@@ -71,6 +71,21 @@ function colourCost(history, firstWhite, reference = history.reference) {
     (id, i) => cost += penalty(history.players.get(id), i % 2 === 0 ? firstWhite : !firstWhite));
   return cost;
 }
+// The user's boards keep their order between rounds and a substitute takes the
+// rested player's exact board. Under policies that say so, the user's neutral
+// projection starts from the order last played (registration order before round
+// one) with that same rule; opponents always play in rating order. Played
+// history only: proposals never move fixtures. Earlier tournaments project
+// every team in rating order, as recorded.
+function lastPlayedOrder(t, team) {
+  if (team.id !== 'YOU' || !projectsPlayedOrder(t.opponentPolicy)) return null;
+  const match = t.rounds.at(-1)?.find(m => m.a === team.id || m.b === team.id);
+  if (!match) return [...team.players];
+  const side = match.a === team.id ? 'a' : 'b', starters = match.boards.map(board => board[side].id);
+  return [...starters, ...team.players.filter(id => !starters.includes(id))];
+}
+export const projectedLineup = (t, team, roundsRemaining = 1, matchup = null) =>
+  planLineup(team, roundsRemaining, matchup, lastPlayedOrder(t, team));
 // Pairings, colours and abstract conditions depend on played history, never on
 // a proposed substitution. Each fixture/board has its own random stream.
 export function matchSetup(t, aid, bid) {
@@ -81,13 +96,13 @@ export function matchSetup(t, aid, bid) {
   const contexts = Array.from(
     {length: 4},
     (_, i) => matchContext(random(performanceSeed(t.seed, t.round, key, `context:${i}`)), weights));
-  const projectedA = {...a, lineup: planLineup(a, 1)},
-        projectedB = {...b, lineup: planLineup(b, 1)};
+  const projectedA = {...a, lineup: projectedLineup(t, a)},
+        projectedB = {...b, lineup: projectedLineup(t, b)};
   const cost = firstWhite => {
     const boards =
       contexts.map((context, i) => ({context, white: i % 2 === 0 ? firstWhite : !firstWhite}));
-    const al = planLineup(a, ROUND_COUNT - t.round, {opponent: projectedB, boards, side: 'a'});
-    const bl = planLineup(b, ROUND_COUNT - t.round, {opponent: projectedA, boards, side: 'b'});
+    const al = projectedLineup(t, a, ROUND_COUNT - t.round, {opponent: projectedB, boards, side: 'a'});
+    const bl = projectedLineup(t, b, ROUND_COUNT - t.round, {opponent: projectedA, boards, side: 'b'});
     return colourCost(ah, firstWhite, al.slice(0, 4)) + colourCost(bh, !firstWhite, bl.slice(0, 4));
   };
   const whiteCost = cost(true), blackCost = cost(false);

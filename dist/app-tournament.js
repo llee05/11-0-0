@@ -27,9 +27,9 @@ function tournamentSquad() {
   return (
     `<div class="live-squad"><div class="live-squad-title">` +
     `<span class="section-number">${copy.tournament.squad}</span>` +
-    (ui.state.phase === 'results' ? '' : `<button class="text-button" data-action="rotate">Rotate reserve ${
+    (ui.state.phase === 'results' ? '' : `<button class="text-button" data-action="rotate">${copy.tournament.rotateReserve} ${
       icons.spin
-    }</button>`) + `</div><button class="text-button profile-button" data-action="profiles">Team profiles ` +
+    }</button>`) + `</div><button class="text-button profile-button" data-action="profiles">${copy.tournament.teamProfiles} ` +
     `↗</button><div class="live-player-list">${
       t.squad
         .map((id, i) => {
@@ -38,16 +38,16 @@ function tournamentSquad() {
             i === 4
               ? 'R'
               : `0${i + 1}`
-          }</span><span>${p.flag}</span><strong>${playerName(p)}${
+          }</span><span aria-hidden="true">${esc(p.flag)}</span><strong>${playerName(p)}${
             traitBadge(p, ui.state.traits[id])
-          }${profileMarkup(ui.state.profiles[id], own.forms[id])}<small>${p.rating} GAME ELO · ${
-            eraLine(p)
-          } · ${t.streaks[id]} CONSECUTIVE ROUNDS</small>${
+          }${profileMarkup(ui.state.profiles[id], own.forms[id])}<small>${
+            esc(copy.tournament.squadLine(p.rating, eraLine(p), t.streaks[id]))
+          }</small>${
             fatigueMarkup(own, id, i === 4)
-          }</strong><span class="energy ${i === 4 ? 'resting' : ''}" title="${
+          }</strong><span class="energy ${i === 4 ? 'resting' : ''}" aria-hidden="true" title="${
             i === 4
-              ? 'Resting'
-              : `${t.streaks[id]} consecutive rounds`
+              ? copy.tournament.resting
+              : copy.tournament.streak(t.streaks[id])
           }">${i === 4 ? '↺' : '●'}</span></div>`;
         })
         .join('')
@@ -64,36 +64,34 @@ function finalRoundNote(tournament, rows) {
 function tournamentActions(done, rows) {
   const round = ui.state.tournament.round;
   return `<section class="next-round" aria-label="${
-    done ? 'Tournament result actions' : 'Next round actions'
+    done ? copy.tournament.resultActions : copy.tournament.nextActions
   }"><div class="round-intro">${
     done
       ? victoryMarkup(rows, userMatch(round)) ||
-        `<span class="next-round-label">TOURNAMENT COMPLETE</span><strong>${copy.tournament.finished}</strong>`
-      : `<div class="next-round-label"><span class="mint-dot"></span> NEXT UP / ROUND ${
-        String(round + 1).padStart(2, '0')
-      }</div>${finalRoundNote(ui.state.tournament, rows)}`
+        `<span class="next-round-label">${copy.tournament.complete}</span><strong>${copy.tournament.finished}</strong>`
+      : `<div class="next-round-label"><span class="mint-dot"></span> ${copy.tournament.nextUp(round + 1)}</div>${finalRoundNote(ui.state.tournament, rows)}`
   }</div><div class="round-actions">${
     done
-      ? `<button class="primary-button" data-action="share">Copy result <span>↗</span></button>` +
-        `<button class="secondary-button" data-action="reset">Build another team ${
+      ? `<button class="primary-button" data-action="share">${copy.tournament.copyResult} <span>↗</span></button>` +
+        `<button class="secondary-button" data-action="reset">${copy.tournament.another} ${
           icons.spin
         }</button><button class="text-button" data-action="result-card">${copy.resultCard.open} ↗</button>` +
         `<button class="text-button" data-action="career">${copy.replay.career} ↗</button>`
       : `<button class="secondary-button preview-button" data-action="preview" ${
         ui.busy ? 'disabled' : ''
-      }>Match sheet ↗</button><button class="primary-button" data-action="next" ${
+      }>${copy.tournament.matchSheet} ↗</button><button class="primary-button" data-action="next" ${
         ui.busy ? 'disabled' : ''
       }>${
         ui.busy
           ? copy.tournament.playing
-          : `Play round ${round + 1}`
+          : copy.tournament.playRound(round + 1)
       } <span>→</span></button><button class="secondary-button" data-action="reveal" ${
         ui.busy ? 'disabled' : ''
       }>${copy.reveal.choice}</button><button class="text-button board-order-button" data-action="board-order" ${
         ui.busy ? 'disabled' : ''
-      }>Arrange boards ⇅</button><button class="text-button simulate-all" data-action="finish" ${
+      }>${copy.tournament.arrange} ⇅</button><button class="text-button simulate-all" data-action="finish" ${
         ui.busy ? 'disabled' : ''
-      }>Auto-rotate &amp; finish ↗</button>`
+      }>${esc(copy.tournament.finish)} ↗</button>`
   }</div></section>`;
 }
 export function renderTournament() {
@@ -110,71 +108,62 @@ export function renderTournament() {
         done ? copy.tournament.finalPlace(ordinal(rank), t.teams.length)
           : t.round ? copy.tournament.progress(ordinal(rank), t.round) : copy.tournament.beforeStart
       }</p></div>${rankedStamp()}<div class="content-wrap tournament-content">` +
-    `<section class="tournament-stats"><div><span>MATCH RECORD</span><strong>${me.w}<i>–</i>${
+    `<section class="tournament-stats"><div><span>${copy.tournament.matchRecord}</span><strong>${me.w}<i>–</i>${
       me.d
     }<i>–</i>${
       me.l
-    }</strong><small>WINS · DRAWS · LOSSES</small></div><div><span>${copy.tournament.position}</span><strong>${
+    }</strong><small>${copy.tournament.recordKey}</small></div><div><span>${copy.tournament.position}</span><strong>${
       String(rank).padStart(2, '0')
-    }<small> / ${t.teams.length}</small></strong></div><div><span>MATCH POINTS</span><strong>${me.mp}<small> / ${
+    }<small> / ${t.teams.length}</small></strong></div><div><span>${copy.tournament.matchPoints}</span><strong>${me.mp}<small> / ${
       t.round * 2 || 22
-    }</small></strong><small>2 FOR A WIN · 1 FOR A DRAW</small></div><div><span>BOARD POINTS</span>` +
+    }</small></strong><small>${copy.tournament.matchPointRule}</small></div><div><span>${copy.tournament.boardPoints}</span>` +
     `<strong>${label(me.bp)}<small> / ${
       t.round * 4 || 44
     }</small></strong></div></section>${
       tournamentActions(done, rows)
     }${done ? storyPanel(snapshotRun(ui.state)) : ''}` +
     `<div class="tournament-layout"><div class="tournament-main"><section class="match-panel">` +
-    `<div class="match-panel-toolbar"><div class="view-tabs" role="group" aria-label="Tournament view">` +
+    `<div class="match-panel-toolbar"><div class="view-tabs" role="group" aria-label="${copy.tournament.viewLabel}">` +
     `<button class="${
       ui.view === 'matches' ? 'active' : ''
     }" data-action="view" data-view="matches" aria-pressed="${ui.view === 'matches'}">${copy.tournament.reports}</button><button class="${
       ui.view === 'standings' ? 'active' : ''
-    }" data-action="view" data-view="standings" aria-pressed="${ui.view === 'standings'}">Full standings</button></div><div class="match-tools">` +
-    `<button class="text-button" data-action="explorer">Player explorer ↗</button>` +
-    `<button class="text-button" data-action="traits">Player traits ↗</button>` +
-    `<button class="text-button" data-action="field">All-time field ↗</button></div></div>${
+    }" data-action="view" data-view="standings" aria-pressed="${ui.view === 'standings'}">${copy.tournament.standings}</button></div><div class="match-tools">` +
+    `<button class="text-button" data-action="explorer">${copy.tournament.explorer} ↗</button>` +
+    `<button class="text-button" data-action="traits">${copy.tournament.traits} ↗</button>` +
+    `<button class="text-button" data-action="field">${copy.tournament.field} ↗</button></div></div>${
       ui.view === 'standings'
         ? standingsTable(true)
-        : `<div class="round-tabs" role="group" aria-label="Select round">${
+        : `<div class="round-tabs" role="group" aria-label="${copy.tournament.roundLabel}">${
           Array.from(
             {
               length: 11,
             },
             (_, i) => {
-              const m = userMatch(i + 1);
+              const m = userMatch(i + 1),
+                result = m ? (m.ourPoints > 2 ? 'won' : m.ourPoints === 2 ? 'drawn' : 'lost') : 'unplayed';
               return `<button data-action="round" data-round="${i + 1}" aria-pressed="${round === i + 1}" class="${
                 round === i + 1 ? 'active' : ''
-              } ${m ? (m.ourPoints > 2 ? 'won' : m.ourPoints === 2 ? 'drawn' : 'lost') : ''}" ${
+              } ${m ? result : ''}" ${
                 i >= t.round ? 'disabled' : ''
               }>${String(i + 1).padStart(2, '0')}<span>${
-                m ? (m.ourPoints > 2 ? 'W' : m.ourPoints === 2 ? 'D' : 'L') : '·'
-              }</span><span class="sr-only">${
-                m
-                  ? m.ourPoints > 2
-                    ? ', won'
-                    : m.ourPoints === 2
-                      ? ', drawn'
-                      : ', lost'
-                  : ', unplayed'
-              }</span></button>`;
+                copy.tournament.roundResults[result]
+              }</span><span class="sr-only">${copy.tournament.roundResultNames[result]}</span></button>`;
             },
           ).join('')
         }</div>${matchReport(round)}`
     }</section>${
       done || ui.view === 'standings'
         ? ''
-        : `<div class="mini-leaderboard"><div class="mini-leaderboard-heading"><h3>Tournament table</h3>` +
-          `<button class="text-button" data-action="view" data-view="standings">All ${
-            t.teams.length
-          } teams ↗</button></div>${standingsTable()}</div>`
+        : `<div class="mini-leaderboard"><div class="mini-leaderboard-heading"><h3>${copy.tournament.table}</h3>` +
+          `<button class="text-button" data-action="view" data-view="standings">${copy.tournament.allTeams(t.teams.length)} ↗</button></div>${standingsTable()}</div>`
     }</div><aside class="tournament-aside">${
       tournamentSquad()
     }</aside></div>${eraNotice()}<div class="reset-row"><span><span class="mint-dot"></span> ${
       done
         ? copy.tournament.finishedSave
         : copy.tournament.saved
-    }</span><button class="text-button" data-action="reset">New draft ${
+    }</span><button class="text-button" data-action="reset">${copy.tournament.newDraft} ${
       icons.spin
     }</button></div></div>`
   );

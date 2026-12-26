@@ -50,7 +50,8 @@ export function render() {
 export function modal(html, wide = false) {
   if (!$('#dialog').open) ui.dialogTrigger = document.activeElement;
   $('#dialog').classList.toggle('history-dialog', wide === true);
-  $('#dialog').classList.toggle('planning-dialog', wide === 'planning');
+  $('#dialog').classList.toggle('planning-dialog', wide === 'planning' || wide === 'compare');
+  $('#dialog').classList.toggle('compare-dialog', wide === 'compare');
   $('#dialog-content').innerHTML =
     `<button class="dialog-close" data-action="close" aria-label="Close dialog">×</button>${
       html

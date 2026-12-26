@@ -550,6 +550,16 @@ try {
       await page.locator(`[data-action="run-view"][data-view="${view}"]`).click();
       assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth),`saved ${view} at ${width}px`);
       if(view==='matches'){
+        // Team names include long single words (Czechoslovakia is a catalogue opponent;
+        // your own name is free text). They must wrap whatever face paints them,
+        // rather than depend on which squad and field this run happened to draw.
+        assert.ok(await page.locator('#dialog').evaluate(el=>{
+          const names=[...el.querySelectorAll('.match-score>div>strong')],saved=names.map(n=>n.textContent);
+          names.forEach(n=>{n.textContent='Czechoslovakia';});
+          const fits=names.length===2&&el.scrollWidth<=el.clientWidth;
+          names.forEach((n,i)=>{n.textContent=saved[i];});
+          return fits;
+        }),`long team names wrap in saved matches at ${width}px`);
         const rounds=page.locator('#dialog .round-tabs button');
         assert.equal(await rounds.count(),11);
         assert.ok(await rounds.evaluateAll(buttons=>buttons.every(button=>button.getBoundingClientRect().width>=24)));
@@ -736,6 +746,9 @@ try {
   await historicContext.addInitScript(run=>localStorage.setItem('11-0-0:best-runs:v2',JSON.stringify({version:1,runs:[run]})),historic);
   const historicPage=await historicContext.newPage();historicPage.on('pageerror',error=>errors.push(error.message));
   await historicPage.goto(url);await historicPage.getByRole('button',{name:'Complete my team'}).waitFor();
+  // The first draft save is written after the first render, under the save lock;
+  // compare against it, not against the empty store it may still be racing.
+  await historicPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.phase==='draft');
   const freshSave=await historicPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   await historicPage.getByRole('button',{name:'Best runs',exact:true}).click();
   await historicPage.locator('#history-difficulty').selectOption('grandmaster');

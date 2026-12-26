@@ -122,11 +122,11 @@ test('commentary follows the score, specialist rating upset, last board and actu
     const report = match([1, 0, 0.5, 1], side), own = side, other = side === 'a' ? 'b' : 'a';
     // The game base, rather than today's effective rating or historical source, defines the gap.
     report.boards[0][other].baseRating = 2800;
-    assert.match(revealView(nextReveal(createMatchReveal(report))).commentary, /100-point higher game rating/);
+    assert.match(revealView(nextReveal(createMatchReveal(report))).commentary, /game rating is 100 points higher/);
     report.boards[0][other].baseRating = 2799;
-    assert.doesNotMatch(revealView(nextReveal(createMatchReveal(report))).commentary, /higher game rating/);
+    assert.doesNotMatch(revealView(nextReveal(createMatchReveal(report))).commentary, /points higher/);
     report.boards[1][own].baseRating = 2800;
-    assert.match(revealView({...createMatchReveal(report), revealed: 2}).commentary, /100-point lower game rating/);
+    assert.match(revealView({...createMatchReveal(report), revealed: 2}).commentary, /game rating 100 points lower/);
   }
 });
 

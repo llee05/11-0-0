@@ -17,11 +17,12 @@ import {
   nextFatigue,
   restedForm,
 } from './player-profile.js';
-import { roundFixtures } from './engine-fixtures.js';
+import { roundFixtures, projectedLineup } from './engine-fixtures.js';
 import { resolveBoard } from './engine-match.js';
 import { planLineup } from './engine-planning.js';
 export function startTournament(
-  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null, format = 'swiss', difficulty = 'normal') {
+  squad, teamName, seed = Date.now() >>> 0, traits = null, profiles = null, format = 'swiss', difficulty = 'normal',
+  policy = OPPONENT_POLICY) {
   if (
     squad.length !== 5 || squad.some(id => !playerById(id)) ||
     new Set(squad.map(id => playerById(id).personId)).size !== 5)
@@ -59,7 +60,7 @@ export function startTournament(
   // caller supplied the user's traits or on later reserve decisions.
   const opponentRng = random(seed ^ 0x41495452), profileRng = random(seed ^ 0x41495052);
   return {
-    seed, difficulty, opponentPolicy: OPPONENT_POLICY,
+    seed, difficulty, opponentPolicy: policy,
     ...(format === 'swiss' ? {} : {format}),
     round: 0,
     squad: lineup,
@@ -67,7 +68,7 @@ export function startTournament(
     loads: Object.fromEntries(squad.map(id => [id, 0])),
     teams: [
       make('YOU', teamName, '✦', lineup, ownTraits, ownProfiles),
-      ...tournamentOpponents(difficulty, rules.teams - 1, seed).map(
+      ...tournamentOpponents(difficulty, rules.teams - 1, seed, false, policy).map(
         o => make(
           o.id, o.name, o.flag, o.players, rollTraits(o.players.map(playerById), opponentRng),
           rollProfiles(o.players.map(playerById), profileRng)))
@@ -77,17 +78,38 @@ export function startTournament(
 }
 // Completed rounds are append-only history: simulateRound pushes a new entry and
 // no engine path changes a recorded match afterwards. Copies therefore share
-// those entries, keep every other field's order, and deep-clone only the state
-// that round preparation and lineup changes write.
+// those entries, keep every field's order, and copy only the containers that
+// round preparation and simulation write. Players, traits, profiles and
+// recorded history entries are never written after registration and stay shared.
+const copied = value => Array.isArray(value) ? [...value] :
+  value && typeof value === 'object' ? {...value} : value;
 function cloneTournament(tournament) {
-  return {...structuredClone({...tournament, rounds: []}), rounds: [...tournament.rounds]};
+  return {
+    ...tournament,
+    squad: copied(tournament.squad),
+    streaks: copied(tournament.streaks),
+    loads: copied(tournament.loads),
+    teams: tournament.teams.map(team => ({
+      ...team,
+      lineup: copied(team.lineup),
+      forms: copied(team.forms),
+      streaks: copied(team.streaks),
+      loads: copied(team.loads),
+      history: copied(team.history),
+    })),
+    rounds: [...tournament.rounds],
+  };
 }
 function projectedLineups(t) {
-  return new Map(t.teams.map(team => [team.id, planLineup(team, 1)]));
+  return new Map(t.teams.map(team => [team.id, projectedLineup(t, team)]));
 }
+// Returns the prepared copy and the fixtures of the unprepared tournament.
 function prepareRound(tournament) {
   const t = cloneTournament(tournament), projections = projectedLineups(t),
-        fixtures = roundFixtures(t);
+        fixtures = roundFixtures(t), own = t.teams.find(team => team.id === 'YOU');
+  // Fixtures read loads, never lineups or ratings. They stay valid for the
+  // prepared copy unless the tournament's own loads differ from the team's.
+  const reusable = own.players.every(id => own.loads[id] === t.loads[id]);
   for (const team of t.teams) {
     if (team.id === 'YOU') {
       team.lineup = [...t.squad];
@@ -103,16 +125,16 @@ function prepareRound(tournament) {
     }
     team.rating = average(team.lineup.slice(0, 4));
   }
-  return t;
+  return {t, fixtures, reusable};
 }
 export const previewTeams = tournament => tournament.round >= ROUND_COUNT ?
   structuredClone(tournament.teams) :
-  prepareRound(tournament).teams;
+  prepareRound(tournament).t.teams;
 export function recommendedLineup(tournament) {
   const own = tournament.teams.find(team => team.id === 'YOU');
   if (tournament.round >= ROUND_COUNT) return [...tournament.squad];
-  const prepared = prepareRound(tournament),
-        fixture = roundFixtures(tournament).find(m => m.a === 'YOU' || m.b === 'YOU'),
+  const {t: prepared, fixtures} = prepareRound(tournament),
+        fixture = fixtures.find(m => m.a === 'YOU' || m.b === 'YOU'),
         side = fixture.a === 'YOU' ? 'a' : 'b';
   const opponent = prepared.teams.find(team => team.id === (side === 'a' ? fixture.b : fixture.a));
   return planLineup(
@@ -123,8 +145,8 @@ export function applyRecommendedLineup(tournament) {
   if (tournament.round >= ROUND_COUNT) return tournament;
   return withUserLineup(tournament, recommendedLineup(tournament));
 }
-function upcomingMatches(t) {
-  return roundFixtures(t).map(({a: aid, b: bid, boards: setup}) => {
+function upcomingMatches({t, fixtures, reusable}) {
+  return (reusable ? fixtures : roundFixtures(t)).map(({a: aid, b: bid, boards: setup}) => {
     const a = t.teams.find(x => x.id === aid), b = t.teams.find(x => x.id === bid);
     const boards = Array.from({length: 4}, (_, i) => {
       const {context, white} = setup[i];
@@ -161,8 +183,8 @@ export function previewRound(tournament) {
 }
 export function simulateRound(tournament) {
   if (tournament.round >= ROUND_COUNT) return tournament;
-  const t = prepareRound(tournament), matches = [];
-  for (const match of upcomingMatches(t)) {
+  const prepared = prepareRound(tournament), {t} = prepared, matches = [];
+  for (const match of upcomingMatches(prepared)) {
     const {a: aid, b: bid, boards} = match, a = t.teams.find(x => x.id === aid),
                            b = t.teams.find(x => x.id === bid);
     for (const [i, board] of boards.entries()) {
@@ -201,12 +223,31 @@ export function simulateRound(tournament) {
   t.rounds.push(matches);
   return t;
 }
+// A lineup change writes only the squad and the user's lineup and rating, so
+// the copy shares every other team and field with the input. Neither is
+// mutated later: round preparation clones before it writes.
 function withUserLineup(tournament, lineup) {
-  const t = cloneTournament(tournament), own = t.teams.find(team => team.id === 'YOU');
-  t.squad = [...lineup];
-  own.lineup = [...lineup];
-  own.rating = average(lineup.slice(0, 4));
-  return t;
+  return {
+    ...tournament,
+    squad: [...lineup],
+    teams: tournament.teams.map(team => team.id === 'YOU' ?
+      {...team, lineup: [...lineup], rating: average(lineup.slice(0, 4))} : team),
+  };
+}
+// Rebuild a stored tournament under the current rules from its seed, registered
+// squad, opponent policy and the lineups the user played, then the lineup the
+// user has set for the next round. Save carry-forward compares it with the save.
+export function replayTournament(stored) {
+  const own = stored.teams.find(team => team.id === 'YOU');
+  let t = startTournament(
+    own.players, own.name, stored.seed, own.traits, own.profiles, stored.format ?? 'swiss',
+    stored.difficulty, stored.opponentPolicy);
+  for (const matches of stored.rounds) {
+    const match = matches.find(m => m.a === 'YOU' || m.b === 'YOU'), side = match.a === 'YOU' ? 'a' : 'b';
+    const starters = match.boards.map(board => board[side].id);
+    t = simulateRound(withUserLineup(t, [...starters, ...own.players.filter(id => !starters.includes(id))]));
+  }
+  return withUserLineup(t, stored.squad);
 }
 export function setBoardOrder(tournament, order) {
   if (

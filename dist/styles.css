@@ -771,6 +771,34 @@ dialog.planning-dialog{padding:24px 28px}
 
 @media(max-width:650px){.reserve-options{padding:10px}}
 
+/* Candidate comparison: the five offers side by side, with rows aligned across cards. */
+dialog.compare-dialog{width:min(1360px,calc(100% - 32px))}
+.comparison-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,230px),1fr));gap:12px;margin:16px 0 8px}
+.comparison-card{display:grid;grid-template-rows:subgrid;grid-row:span 7;row-gap:10px;align-content:start;min-width:0;padding:14px;border:1px solid var(--line);border-top:3px solid var(--line)}
+.comparison-card.best-estimate{border-top-color:var(--emphasis)}
+.comparison-card.entered-candidate{opacity:.72}
+.comparison-card>*{min-width:0;margin:0}
+.comparison-card h3{margin:4px 0 0;font:600 20px/1.2 var(--sans);overflow-wrap:anywhere}
+.comparison-card .comparison-rating{font-size:15px;line-height:1.45;color:var(--muted)}
+.comparison-card .comparison-rating strong{font-size:22px;color:var(--emphasis)}
+.comparison-card .comparison-outlook{margin:0;padding:8px 10px;font-size:15px;line-height:1.4}
+.comparison-trait .trait-badge{margin-top:0}
+.comparison-card .comparison-trait p{margin:6px 0 0;font-size:14px;line-height:1.5}
+.comparison-profile .player-profile{margin-top:0;justify-content:flex-start}
+.comparison-card .comparison-profile dl{margin:8px 0 0;font-size:14px}
+.comparison-profile dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;border-top:1px solid var(--line);padding:5px 0}
+.comparison-card .comparison-profile dt,.comparison-card .comparison-profile dd{font-size:14px}
+.comparison-profile dt{color:var(--ink)}.comparison-profile dd{margin:0;color:var(--muted)}
+.comparison-notes .draft-fit,.comparison-notes .draft-estimate{margin:0 0 8px}
+.comparison-card>button.secondary-button{align-self:end;width:100%;margin:0;padding:12px 10px}
+@media(max-width:650px){.comparison-card{grid-template-rows:none;grid-row:auto;display:flex;flex-direction:column}}
+
+/* Classic squad estimate under the rating; Quick Draft's pick is marked. */
+.candidate-estimate{display:block;width:fit-content;margin-top:6px;padding:1px 6px;font-size:14px;font-weight:400;line-height:1.4;color:var(--ink);background:var(--surface-inset);font-variant-numeric:tabular-nums}
+.candidate-estimate b{font-weight:600}
+.candidate-estimate.best{box-shadow:inset 3px 0 var(--emphasis)}
+@media(max-width:600px){.candidate-estimate{font-size:13px}}
+
 /* Reference material keeps the same reading sizes as the match arithmetic. */
 dialog .player-profile,dialog .profile-levels,dialog .style-chip,dialog .form-chip,dialog .trait-badge{font-size:13px}
 dialog .input-label,dialog .run-metrics span,dialog .run-record small{font-size:12px}
@@ -1024,6 +1052,38 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
   .player-scoreboard thead th{font-size:11px;vertical-align:bottom}.player-scoreboard thead th:nth-child(3){white-space:nowrap}
   .player-scoreboard tbody th{width:34%}
   .player-scoreboard .player-name{overflow-wrap:break-word;text-align:left}
-  .match-score>div>strong{font-size:16px;overflow-wrap:break-word;hyphens:auto}
+  .match-score>div>strong{font-size:16px;overflow-wrap:anywhere;hyphens:auto}
   .result-card-preview svg{max-height:none}
 }
+
+/* Compact player readouts: trait, style and form share one line, with the
+   stamina and consistency levels beneath, so match reports and the squad
+   column stay short on phones without hiding any value. */
+.board-result>div,.live-player>strong{display:flex;flex-wrap:wrap;align-items:center;align-content:flex-start;gap:5px}
+.board-result>div>*,.live-player>strong>*{flex-basis:100%;margin-top:0}
+.board-result>div>.trait-badge,.live-player>strong>.trait-badge{flex-basis:auto;margin:0}
+.board-result>div>.player-profile,.live-player>strong>.player-profile{display:contents}
+.board-result>div>:not(strong,.trait-badge,.player-profile),.live-player>strong>:not(.player-name,.trait-badge,.player-profile){order:2}
+.board-result .profile-levels,.live-player .profile-levels{order:1;flex-basis:100%}
+.board-result>div>strong,.live-player>strong>.player-name{margin-bottom:1px}
+.board-result .board-breakdown{margin-top:2px}
+.live-player{align-items:flex-start}
+.live-player-position,.live-player>span:nth-child(2){line-height:32px}
+
+/* Standings and the player scoreboard: names get the room and a reading size. */
+.mini-leaderboard .crosstable .team-column{width:56%}
+.mini-leaderboard-heading .text-button{font-size:14px}
+.player-scoreboard tbody th{font-weight:400}
+.player-scoreboard tbody .player-name{font-size:16px}
+.decisive-tags{white-space:nowrap}
+
+/* Reveal: pending boards recede; revealed results take the report colours. */
+.reveal-boards .board-score{border:1px dashed var(--line);background:transparent;color:var(--muted);font-weight:500}
+.reveal-boards li.revealed .board-score{border:1px solid var(--line);background:var(--surface-inset);color:var(--ink);font-weight:700}
+.reveal-boards li.revealed .board-score.win{background:var(--success-surface);border-color:var(--success-line);color:var(--success-text)}
+.reveal-boards li.revealed .board-score.loss{background:var(--danger-surface);border-color:var(--danger-line);color:var(--danger-text)}
+.reveal-controls .primary-button:disabled{opacity:1;background:transparent;color:var(--muted);border:1px dashed var(--line)}
+.reveal-controls .secondary-button:disabled{color:var(--muted);border:1px dashed var(--line);background:transparent}
+
+/* Result card actions keep their labels on one line at phone widths. */
+.result-card-actions .primary-button{justify-content:center;gap:12px;padding-inline:14px;white-space:nowrap}

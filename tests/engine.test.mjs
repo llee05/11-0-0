@@ -630,3 +630,41 @@ test('automatic picks use complete profiles and never reroll an existing offer',
   const p={rating:2650},base={style:'universal',stamina:1,consistency:3,form:0};
   assert.ok(draftValue(p,null,{...base,stamina:5})>draftValue(p,null,base));
 });
+
+test('user colours follow the board order played: no long same-colour runs after rotations',()=>{
+  const longest=(t,team)=>{
+    let run=0,imbalance=0;
+    for(const id of team.players){
+      let last=null,length=0,balance=0;
+      for(const matches of t.rounds){
+        const match=matches.find(m=>m.a===team.id||m.b===team.id),side=match.a===team.id?'a':'b';
+        const board=match.boards.find(b=>b[side].id===id);if(!board)continue;
+        const white=side==='a'?board.white:!board.white;balance+=white?1:-1;length=last===white?length+1:1;last=white;run=Math.max(run,length);
+      }
+      imbalance=Math.max(imbalance,Math.abs(balance));
+    }
+    return {run,imbalance};
+  };
+  for(const format of ['swiss','round-robin'])for(let i=0;i<12;i++){
+    const game=quickSim({...initialState(),format,difficulty:'normal'},(0x11000001+i*7919)>>>0),t=game.tournament;
+    assert.equal(t.opponentPolicy,'historical-fields-3');
+    const own=longest(t,t.teams[0]);
+    assert.ok(own.run<=4&&own.imbalance<=4,`${format} seed ${i}: ${JSON.stringify(own)}`);
+    assert.ok(validSave(game));
+  }
+});
+
+test('the played-order colour projection applies only to tournaments registered under historical-fields-3',async()=>{
+  const {projectedLineup}=await import('../dist/engine-fixtures.js');
+  const s=draft(29);
+  for(const policy of ['historical-fields-2','historical-fields-3']){
+    let t=startTournament(s.squad,s.teamName,4417,s.traits,s.profiles,'swiss','normal',policy);
+    t=simulateRound(rotateReserve(t,0));
+    const own=t.teams.find(team=>team.id==='YOU'),match=t.rounds[0].find(m=>m.a==='YOU'||m.b==='YOU'),side=match.a==='YOU'?'a':'b';
+    const starters=match.boards.map(b=>b[side].id),played=[...starters,...own.players.filter(id=>!starters.includes(id))];
+    assert.deepEqual(projectedLineup(t,own),planLineup(own,1,null,policy==='historical-fields-3'?played:null),policy);
+    for(const team of t.teams.filter(team=>team.id!=='YOU').slice(0,5))assert.deepEqual(projectedLineup(t,team),planLineup(team,1),policy);
+    // Board proposals never move the fixtures.
+    assert.deepEqual(roundFixtures(setBoardOrder(t,[t.squad[1],t.squad[0],t.squad[2],t.squad[3]])),roundFixtures(t),policy);
+  }
+});
