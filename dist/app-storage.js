@@ -128,9 +128,17 @@ function restoreActiveSave(previous, keep) {
 // the player or another tab has moved on meanwhile.
 async function restoreInFullStorage(previous, initial) {
   try {
+    const originalDraft = JSON.stringify(initial);
     const target = await preserveCompactBackup(localStorage, `${SAVE_KEY}:backup`, previous, BACKUP_KEYS);
-    if (ui.state !== initial || localStorage.getItem(SAVE_KEY) !== previous) return;
-    restoreActiveSave(previous, () => target);
+    if (localStorage.getItem(SAVE_KEY) !== previous) {
+      ui.backupBlocked = false;
+      conflict();
+      return;
+    }
+    // An edit may replace the draft or update it in place while gzip is running.
+    // Once the backup is safe, persist those edits instead of restoring over them.
+    if (ui.state === initial && JSON.stringify(initial) === originalDraft)
+      restoreActiveSave(previous, () => target);
     ui.backupBlocked = false;
     ui.selectedSlot = Math.max(0, ui.state.squad.indexOf(null));
     saveStatus();

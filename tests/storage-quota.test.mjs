@@ -97,7 +97,32 @@ test('a save too large to back up beside itself is still backed up and replaced'
     assert.equal(storage.getItem(SAVE),late);
     assert.equal(ui.storageFailed,false);
     assert.equal(await readBackup(storage.getItem(`${SAVE}:backup`)),completed);
+    storage.values.clear();
+    storage.values.set(SAVE,old);
+    initializeStorage();
+    assert.equal(ui.backupBlocked,true);
+    ui.state={...ui.state,teamName:'Edited during recovery'};
+    const retryUntil=Date.now()+20000;
+    while(ui.backupBlocked&&Date.now()<retryUntil)await new Promise(resolve=>setImmediate(resolve));
+    assert.equal(ui.backupBlocked,false);
+    await ui.saveStore.flush();
+    assert.equal(JSON.parse(storage.getItem(SAVE)).teamName,'Edited during recovery');
+    // The next in-place edit must also reach storage.
+    ui.state.teamName='Second edit';
+    save();
+    await ui.saveStore.flush();
+    assert.equal(JSON.parse(storage.getItem(SAVE)).teamName,'Second edit');
+    assert.equal(await readBackup(storage.getItem(`${SAVE}:backup`)),old);
   }finally{
     for(const [key,descriptor] of descriptors)descriptor?Object.defineProperty(globalThis,key,descriptor):delete globalThis[key];
   }
+});
+
+test('compaction preserves a leading BOM and leaves malformed UTF-16 backups intact',async()=>{
+  const bom='\ufeff'+'♟'.repeat(1500), malformed='x'.repeat(2000)+'\ud800';
+  const storage=limitedStorage(5000,[['backup',malformed],['backup:2',bom]]);
+  assert.ok(await compactBackups(storage,['backup'])>0);
+  assert.equal(storage.getItem('backup'),malformed);
+  assert.equal(await readBackup(storage.getItem('backup:2')),bom);
+  await assert.rejects(compressBackup(malformed));
 });
