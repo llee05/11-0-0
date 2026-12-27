@@ -17,7 +17,7 @@ const env={LEADERBOARD_DB:db,RATE_LIMIT_SALT:'ci-only',ALLOWED_ORIGINS:origin,AU
 const pw=await import(process.env.PLAYWRIGHT_MODULE||'playwright-core'),chromium=pw.chromium||pw.default?.chromium;
 const executablePath=process.env.PLAYWRIGHT_CHROMIUM_PATH||['/usr/bin/chromium','/usr/bin/google-chrome','/usr/bin/chromium-browser'].find(path=>existsSync(path));
 const browser=await chromium.launch({...(executablePath?{executablePath}:{}),headless:true,args:['--no-sandbox']});
-let disconnected=false;
+let disconnected=false, loseNextReply=false, submissionRequests=0;
 try{
   const context=await browser.newContext({viewport:{width:1440,height:1000},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
   page.on('pageerror',error=>errors.push(error.message));
@@ -26,11 +26,25 @@ try{
     const req=route.request(),response=await leaderboardFetch(new Request(req.url(),{method:req.method(),headers:await req.allHeaders(),...(req.postDataBuffer()?{body:req.postDataBuffer()}:{})}),env,{
       fetcher:async url=>String(url)==='https://oauth.test/token'?Response.json({access_token:'ci-provider-token'}):Response.json({id:1,login:'CI player'}),log:()=>{},
     });
+    if(req.method()==='POST'&&new URL(req.url()).pathname.endsWith('/submissions')){
+      submissionRequests++;
+      if(loseNextReply && response.ok){
+        loseNextReply=false;
+        await route.abort('connectionreset');
+        return;
+      }
+    }
     await route.fulfill({status:response.status,headers:Object.fromEntries(response.headers),body:await response.text()});
   });
   await context.route('https://oauth.test/**',async route=>{
     const state=new URL(route.request().url()).searchParams.get('state');
     await route.fulfill({status:302,headers:{Location:`${env.AUTH_CALLBACK_URL}?code=ci-code&state=${state}`},body:''});
+  });
+  // Exercise both browser signals: a disconnected transport and the page's
+  // online indicator. Reapply the indicator to the document after SW reload.
+  const network=await context.newCDPSession(page);
+  const reportConnection=offline=>network.send('Network.overrideNetworkState',{
+    offline,latency:0,downloadThroughput:-1,uploadThroughput:-1,
   });
   const save=()=>page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')));
   const open=async()=>{await page.locator('nav [data-action="leaderboard"]').click();await page.waitForFunction(()=>!document.querySelector('#leaderboard-notice')?.textContent.includes('Loading'));};
@@ -38,6 +52,7 @@ try{
   const begin=async()=>{await page.getByRole('button',{name:'Start ranked run',exact:true}).click();await page.getByRole('button',{name:'Start ranked run',exact:true}).click();await page.locator('.ranked-stamp').first().waitFor();await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).ranked);};
   await page.goto(home);await page.locator('#tournament-format').waitFor();
   assert.equal(await page.locator('meta[name="leaderboard-api"]').getAttribute('content'),'https://leaderboard.test');
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.phase==='draft');
   const initial=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   await open();await page.getByRole('button',{name:'Sign in with CI provider'}).waitFor();
   assert.match(await page.locator('#leaderboard-content').textContent(),/No accepted results/);
@@ -66,13 +81,20 @@ try{
     await page.waitForFunction(()=>document.querySelector('#offline-controls')?.textContent.includes('available offline'),null,{timeout:60000});
     await page.keyboard.press('Escape');await page.waitForFunction(()=>!!navigator.serviceWorker.controller);
     disconnected=true;await context.setOffline(true);await page.reload();await page.locator('[data-action="finish"]').waitFor();
+    await reportConnection(true);
+    assert.equal(await page.evaluate(()=>navigator.onLine),false);
     assert.equal((await save()).ranked.id,drafted.ranked.id);
   }
   await page.locator('[data-action="finish"]').click();await page.getByRole('button',{name:'Copy result'}).waitFor();
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2')||'{}').records?.length===1);
   const completed=await save();assert.equal(completed.ranked.actions.filter(a=>a.type==='play').length,11);
-  if(disconnected){await open();await page.getByText(copy.leaderboard.errors.offline,{exact:true}).waitFor();await page.keyboard.press('Escape');disconnected=false;await context.setOffline(false);}
-  await open();await page.getByRole('button',{name:'Submit ranked result',exact:true}).click();await page.getByRole('button',{name:'Result submitted',exact:true}).waitFor();
+  if(disconnected){await open();await page.getByText(copy.leaderboard.errors.offline,{exact:true}).waitFor();await page.keyboard.press('Escape');disconnected=false;await context.setOffline(false);await reportConnection(false);}
+  await open();
+  loseNextReply=true;
+  await page.getByRole('button',{name:'Submit ranked result',exact:true}).click();
+  await page.getByRole('button',{name:copy.leaderboard.check,exact:true}).click();
+  await page.getByRole('button',{name:'Result submitted',exact:true}).waitFor();
+  assert.equal(submissionRequests,1,'recover the committed result with a status read');
   const stored=sqlite.prepare('SELECT * FROM leaderboard_runs WHERE id=?').get(completed.ranked.id),own=completed.tournament.teams.find(t=>t.id==='YOU');
   assert.equal(stored.mp,own.mp);assert.equal(stored.rank,standings(completed.tournament).findIndex(t=>t.id==='YOU')+1);
   assert.equal(await page.locator('.leaderboard-table tbody tr').count(),1);assert.match(await page.locator('.leaderboard-table tbody').textContent(),/CI captain/);
@@ -92,6 +114,7 @@ try{
   assert.deepEqual(await moved.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:career:v2'))),file.career);await movedContext.close();
   await page.keyboard.press('Escape');await open();await login();await page.locator('#leaderboard-format').selectOption('round-robin');await begin();
   await page.getByRole('button',{name:'Quick sim',exact:false}).click();await page.getByRole('button',{name:'Copy result'}).waitFor();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.phase==='results');
   const second=await save();assert.notEqual(second.ranked.id,completed.ranked.id);assert.equal(second.tournament.teams.length,12);
   await open();await page.getByRole('button',{name:'Submit ranked result',exact:true}).click();await page.getByRole('button',{name:'Result submitted',exact:true}).waitFor();
   assert.equal(sqlite.prepare('SELECT count(*) AS n FROM leaderboard_best').get().n,1);
