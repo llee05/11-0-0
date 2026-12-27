@@ -105,9 +105,26 @@ test('a lost submission response becomes a check that reports the accepted resul
   await leaderboardEvent('leaderboard-submit');
   assert.match(content.innerHTML,new RegExp(c.uncertain.slice(0,30)));assert.match(content.innerHTML,new RegExp(c.check));
   await leaderboardEvent('leaderboard-submit');
-  assert.equal(submissions,2);
+  assert.equal(submissions,1);
   assert.ok(content.innerHTML.includes(c.accepted(18,3)));
   assert.match(content.innerHTML,new RegExp(`disabled>${c.submitted}`));
+});
+
+test('an interrupted submission still marked issued retries with the saved actions',async()=>{
+  const ranked={...results.ranked,id:'52345678-1234-4000-8000-123456789012'};
+  const submitted=[];
+  routes={...healthy(),'POST /runs/:id/submissions':options=>{
+    submitted.push(JSON.parse(options.body).actions);
+    if(submitted.length===1)throw new TypeError('interrupted');
+    return json({id:ranked.id,status:'accepted',summary:{mp:16},rank:4});
+  }};
+  await open({...results,ranked});
+  await leaderboardEvent('leaderboard-submit');
+  replies.length=0;
+  await leaderboardEvent('leaderboard-submit');
+  assert.deepEqual(replies,[`GET /runs/${ranked.id}`,`POST /runs/${ranked.id}/submissions`,'GET /boards']);
+  assert.deepEqual(submitted,[ranked.actions,ranked.actions]);
+  assert.ok(content.innerHTML.includes(c.accepted(16,4)));
 });
 
 test('rejected and retired submissions keep the local game and say so',async()=>{
