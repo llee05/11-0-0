@@ -203,3 +203,20 @@ test('a registered historical-fields-2 Swiss Normal tournament keeps its field a
   assert.ok(g.validSave(saved));assert.deepEqual(g.restoreSave(saved).tournament,saved.tournament);
   assert.deepEqual(JSON.parse(JSON.stringify(replayTournament(saved.tournament))),saved.tournament);
 });
+
+test('registered IDs, tie order and fifth boards match the source SQL field in both formats', async () => {
+  const {sqlPools, expectedField} = await import('../scripts/opposition-fields.mjs');
+  const db = openDatabase(':memory:');
+  let pools;
+  try { pools = await sqlPools(db, catalogue); } finally { db.close(); }
+  for (const count of [11, 49]) for (const difficulty of DIFFICULTIES) {
+    for (const seed of [0x544f5552, (0x544f5552 + 20000 * 1009) >>> 0]) {
+      const actual = tournamentOpponents(difficulty, count, seed);
+      const expected = expectedField(pools, count, difficulty, seed);
+      assert.deepEqual(actual.map(t => [t.id, t.code, t.players]),
+        expected.map(t => [t.id, t.code, t.players]));
+      assert.deepEqual(actual.map(t => t.players.slice(0, 4).reduce((sum, id) => sum + g.playerById(id).rating, 0)),
+        expected.map(t => t.total));
+    }
+  }
+});

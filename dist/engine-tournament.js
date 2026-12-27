@@ -100,17 +100,19 @@ function cloneTournament(tournament) {
     rounds: [...tournament.rounds],
   };
 }
-function projectedLineups(t) {
-  return new Map(t.teams.map(team => [team.id, projectedLineup(t, team)]));
-}
 // Returns the prepared copy and the fixtures of the unprepared tournament.
-function prepareRound(tournament) {
-  const t = cloneTournament(tournament), projections = projectedLineups(t),
-        fixtures = roundFixtures(t), own = t.teams.find(team => team.id === 'YOU');
+function prepareRound(tournament, teamId = null) {
+  const t = cloneTournament(tournament), fixtures = roundFixtures(t, teamId);
+  // A forecast or reserve recommendation needs the pairings for the full
+  // field, but only the two teams at the user's match need board projections.
+  const teams = teamId === null ? t.teams :
+    t.teams.filter(team => team.id === fixtures[0].a || team.id === fixtures[0].b);
+  const own = teams.find(team => team.id === 'YOU');
+  const projections = new Map(teams.map(team => [team.id, projectedLineup(t, team)]));
   // Fixtures read loads, never lineups or ratings. They stay valid for the
   // prepared copy unless the tournament's own loads differ from the team's.
   const reusable = own.players.every(id => own.loads[id] === t.loads[id]);
-  for (const team of t.teams) {
+  for (const team of teams) {
     if (team.id === 'YOU') {
       team.lineup = [...t.squad];
       team.streaks = {...t.streaks};
@@ -125,7 +127,7 @@ function prepareRound(tournament) {
     }
     team.rating = average(team.lineup.slice(0, 4));
   }
-  return {t, fixtures, reusable};
+  return {t, fixtures, reusable, teamId};
 }
 export const previewTeams = tournament => tournament.round >= ROUND_COUNT ?
   structuredClone(tournament.teams) :
@@ -133,8 +135,7 @@ export const previewTeams = tournament => tournament.round >= ROUND_COUNT ?
 export function recommendedLineup(tournament) {
   const own = tournament.teams.find(team => team.id === 'YOU');
   if (tournament.round >= ROUND_COUNT) return [...tournament.squad];
-  const {t: prepared, fixtures} = prepareRound(tournament),
-        fixture = fixtures.find(m => m.a === 'YOU' || m.b === 'YOU'),
+  const {t: prepared, fixtures: [fixture]} = prepareRound(tournament, 'YOU'),
         side = fixture.a === 'YOU' ? 'a' : 'b';
   const opponent = prepared.teams.find(team => team.id === (side === 'a' ? fixture.b : fixture.a));
   return planLineup(
@@ -145,8 +146,8 @@ export function applyRecommendedLineup(tournament) {
   if (tournament.round >= ROUND_COUNT) return tournament;
   return withUserLineup(tournament, recommendedLineup(tournament));
 }
-function upcomingMatches({t, fixtures, reusable}) {
-  return (reusable ? fixtures : roundFixtures(t)).map(({a: aid, b: bid, boards: setup}) => {
+function upcomingMatches({t, fixtures, reusable, teamId}) {
+  return (reusable ? fixtures : roundFixtures(t, teamId)).map(({a: aid, b: bid, boards: setup}) => {
     const a = t.teams.find(x => x.id === aid), b = t.teams.find(x => x.id === bid);
     const boards = Array.from({length: 4}, (_, i) => {
       const {context, white} = setup[i];
@@ -179,7 +180,7 @@ function upcomingMatches({t, fixtures, reusable}) {
 // Pure forecast: repeated previews and reloads cannot reroll abilities or games.
 export function previewRound(tournament) {
   if (tournament.round >= ROUND_COUNT) return null;
-  return upcomingMatches(prepareRound(tournament)).find(m => m.a === 'YOU' || m.b === 'YOU');
+  return upcomingMatches(prepareRound(tournament, 'YOU'))[0];
 }
 export function simulateRound(tournament) {
   if (tournament.round >= ROUND_COUNT) return tournament;

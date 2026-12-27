@@ -114,5 +114,8 @@ export function matchSetup(t, aid, bid) {
                                    context: contexts[i],
                                  }));
 }
-export const roundFixtures = t =>
-  pairTeams(t).map(([a, b]) => ({a, b, boards: matchSetup(t, a, b)}));
+export function roundFixtures(t, teamId = null) {
+  const pairs = pairTeams(t);
+  const selected = teamId === null ? pairs : pairs.filter(pair => pair.includes(teamId));
+  return selected.map(([a, b]) => ({a, b, boards: matchSetup(t, a, b)}));
+}
