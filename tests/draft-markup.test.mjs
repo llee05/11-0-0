@@ -62,6 +62,21 @@ test('Expert hides rating-derived estimates on offer cards and in the comparison
   }
 });
 
+test('draft rank labels belong to Classic and every mode keeps the assigned offer order', () => {
+  const saved = JSON.stringify(draft);
+  for (const mode of ['classic', 'expert']) {
+    ui.state = {...draft, mode};
+    for (const html of [renderDraft(), comparison()]) {
+      const ids = [...html.matchAll(/data-action="pick" data-id="([^"]+)"/g)].map(match => match[1]);
+      assert.deepEqual(ids, draft.offer.players);
+      const ranks = [...html.matchAll(/#(\d+) · /g)].map(match => Number(match[1]));
+      assert.deepEqual(ranks, mode === 'classic' ? ids.map(id => game.playerById(id).rank) : []);
+      if (mode === 'expert') assert.doesNotMatch(html, /&quot;(?:rating|rawRating)&quot;:/);
+    }
+  }
+  assert.equal(JSON.stringify(draft), saved);
+});
+
 test('the squad column uses sentence-case readouts and hides decorative status marks', () => {
   const completed = game.completeDraft(draft, game.random(23));
   const tournament = game.startTournament(completed.squad, completed.teamName, 831, completed.traits, completed.profiles);

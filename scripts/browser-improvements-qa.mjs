@@ -81,7 +81,23 @@ try{
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4:backup')),beforeImport);
   const expertPage=await (await browser.newContext({viewport:{width:390,height:844}})).newPage();
   await expertPage.goto(url);await expertPage.getByRole('button',{name:'Expert Ratings hidden'}).click();
-  await expertPage.getByRole('button',{name:'Draw an offer'}).click();await expertPage.getByRole('button',{name:'Compare candidates'}).click();
+  await expertPage.getByRole('button',{name:'Draw an offer'}).click();
+  await expertPage.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.offer);
+  const expertSave=await expertPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
+  const expertIds=JSON.parse(expertSave).offer.players;
+  const cdp=await expertPage.context().newCDPSession(expertPage);
+  for (const selector of ['.candidate-list','.comparison-grid']) {
+    if(selector==='.comparison-grid') await expertPage.getByRole('button',{name:'Compare candidates'}).click();
+    const root=expertPage.locator(selector);
+    assert.deepEqual(await root.locator('[data-action="pick"]').evaluateAll(buttons=>buttons.map(b=>b.dataset.id)),expertIds);
+    assert.doesNotMatch(await root.innerHTML(),/#\d+ · |&quot;(?:rawRating|rating)&quot;:/);
+    const {nodes}=await cdp.send('Accessibility.getFullAXTree');
+    const exposed=nodes.filter(node=>!node.ignored).map(node=>node.name?.value || '');
+    assert.doesNotMatch(exposed.join('\n'),/#\d+ · |squad estimate|Best available estimate/i);
+    assert.equal(exposed.filter(name=>/^Enter /.test(name)).length,5);
+    assert.equal(await expertPage.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),expertSave);
+  }
+  await cdp.detach();
   const expertText=await expertPage.locator('.comparison-grid').textContent();
   assert.ok(!/squad estimate|squad fit|game Elo|Best available estimate/.test(expertText));
   assert.equal(await expertPage.locator('.comparison-card').count(),5);

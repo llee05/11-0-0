@@ -64,7 +64,8 @@ export function registerEvents() {
     if (!target || target.disabled) return;
     const action = target.dataset.action;
     if (action === 'player-bio') {
-      showBiography(JSON.parse(target.dataset.player), target);
+      const draftLink = ui.state.mode === 'expert' && target.closest('.candidate, .comparison-card, .squad-slot');
+      showBiography(draftLink ? target.dataset.id : JSON.parse(target.dataset.player), target);
       return;
     }
     if (ui.busy && !['rules', 'about', 'close', 'data', 'export-backup'].includes(action))
