@@ -3,7 +3,7 @@ import { copy } from './content.js';
 import { $, toast } from './app-ui.js';
 import { esc } from './app-markup.js';
 import { ui } from './app-state.js';
-import { canMutate } from './app-storage.js';
+import { canLeaveSavedGame } from './app-storage.js';
 const c = copy.offline;
 let offlineRegistration = null,
   offlineMessage = c.help,
@@ -90,16 +90,18 @@ export async function enableOffline() {
   }
 }
 export async function useOfflineUpdate() {
-  if (!offlineRegistration?.waiting) return;
+  const worker = offlineRegistration?.waiting;
+  if (!worker) return;
   await ui.saveStore?.flush();
-  if (!canMutate() || ui.storageFailed || ui.backupBlocked) {
+  if (worker !== offlineRegistration.waiting) return;
+  if (!canLeaveSavedGame()) {
     toast(c.saveFirst);
     return;
   }
   navigator.serviceWorker.addEventListener('controllerchange', () => location.reload(), {
     once: true,
   });
-  offlineRegistration.waiting.postMessage({
+  worker.postMessage({
     type: 'ACTIVATE_UPDATE',
   });
 }

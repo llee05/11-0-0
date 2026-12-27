@@ -10,6 +10,7 @@ try{
   page.on('pageerror',e=>errors.push(e.message));
   const home=new URL(process.env.QA_URL||'http://localhost:4173/');
   await page.goto(home.href);await page.getByRole('button',{name:'Complete my team'}).click();
+  await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4'))?.squad.every(Boolean));
   const saved=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   await page.getByRole('button',{name:'Saves & offline'}).click();
   await context.setOffline(true);await page.getByRole('button',{name:'Make available offline'}).click();
