@@ -267,9 +267,12 @@ test('career-trait rationales and biography style notes agree and keep their aud
     'https://www.englishchess.org.uk/wp-content/uploads/2025/06/Yearbook-2025-complete-compressed.pdf', 'https://mitpressbookstore.mit.edu/'];
   const cited = [...CAREER_PROFILES.map(p => p.source), ...JSON.stringify(PLAYER_BIOS).match(/"https?:[^"]+"/g).map(url => url.slice(1, -1))];
   for (const url of cited) assert.ok(!retired.some(prefix => url.startsWith(prefix)), url);
-  // The Goh interview mentions Li Chao only as an opponent; the rationale must not claim a style assessment.
+  // Goh assesses Li in the annotations attached to the interview. The game assignment predates this citation correction.
   const li = CAREER_PROFILES.find(p => p.personId === 'fide:8604436');
-  assert.match(li.reason, /does not describe his style/);
+  assert.equal(li.trait, 'attacker');
+  assert.equal(li.source, 'https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster');
+  assert.match(li.reason, /notes to their 2012 Asian Nations Cup game/);
+  assert.match(li.reason, /Goh credits his opening preparation and his willingness to attack/);
 });
 
 test('audited birth dates follow primary sources', () => {
@@ -287,4 +290,31 @@ test('audited birth dates follow primary sources', () => {
   // The Russian Chess Federation profile records a third consecutive Ukrainian title at the end of 1940.
   const ukraine = bio('chessmetrics:14127').achievements.find(a => a.text === 'Ukrainian champion, 1938–1940.');
   assert.ok(ukraine.sources.includes('https://www.ruchess.ru/en/persons_of_day/isaac_boleslavsky/'));
+});
+
+test('edition ages follow the federation roster for Jakovenko and omit disputed dates for Reshevsky', () => {
+  const jakovenko = {...carlsen, personId: 'fide:4122356', source: {...carlsen.source, date: '2004-06-28'}};
+  const html = biographyMarkup(jakovenko);
+  assert.match(html, /Age on source date<\/dt><dd>21</);
+  assert.ok(html.includes('https://ruchess.ru/ratings/candidates_2013.pdf#page=5'));
+  const reshevsky = {...carlsen, personId: 'historical:reshevsky samuel h', year: 1972,
+    source: {...carlsen.source, date: '1972-07-01'}};
+  assert.doesNotMatch(biographyMarkup(reshevsky), /Age on source date|Date of birth:/);
+});
+
+test('Spassky first qualifies for the published FIDE peak on the July 1971 list', () => {
+  const spassky = {...carlsen, personId: 'fide:600024', year: 1971};
+  const on = date => biographyMarkup({...spassky, source: {...spassky.source, date}});
+  assert.doesNotMatch(on('1971-01-01'), /Published FIDE peak by this date/);
+  assert.match(on('1971-07-01'), /Published FIDE peak by this date<\/dt><dd>2690/);
+  assert.ok(on('1971-07-01').includes('https://www.olimpbase.org/Elo/Elo197107e.html'));
+});
+
+test('Blübaum’s qualifying place and Nakamura’s interview have field-specific citations', () => {
+  const achievements = PLAYER_BIOS.players['fide:24651516'].en.achievements;
+  const grandSwiss = achievements.find(a => a.sources.includes('https://grandswiss2025.fide.com/2025/09/15/'));
+  assert.match(grandSwiss.text, /on tiebreak after sharing second/);
+  const interview = PLAYER_BIOS.players['fide:2016192'].en.style;
+  assert.match(interview.text, /chapter 6, p\. 137\b/);
+  assert.ok(interview.sources.includes('https://www.edition-olms.com/buecher/fighting-chess-with-hikaru-nakamura/'));
 });
