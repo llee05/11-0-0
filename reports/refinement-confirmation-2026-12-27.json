@@ -1,0 +1,506 @@
+{
+ "acceptance": {
+  "exceptionalPerfectRate": {
+   "normal": [
+    0.05,
+    0.1
+   ],
+   "master": [
+    0.01,
+    0.03
+   ],
+   "grandmaster": [
+    0,
+    0.005
+   ]
+  },
+  "ordinaryMeanWinsDelta": {
+   "pass": 0.35,
+   "warn": 0.5
+  },
+  "draftDepth": {
+   "lowerRatedShare": [
+    0.06,
+    0.35
+   ],
+   "bestPolicyPairedMP": 0.05,
+   "worstFieldMean": -0.15,
+   "maxGainOverRating": 0.6
+  }
+ },
+ "difficulty": {
+  "identity": {
+   "rules": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+   "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+   "opponentPolicy": "historical-fields-3",
+   "pool": 10000,
+   "runs": 1000,
+   "overall": 200,
+   "offset": 20000,
+   "exceptionalAssignmentsHash": "72ce4c6c48d5fc0f02adecee650c6f3a25779b7982b584090108355e6d0bef0e"
+  },
+  "fields": [
+   {
+    "format": "swiss",
+    "difficulty": "normal",
+    "exceptional": {
+     "n": 1000,
+     "perfect": 59,
+     "rate": 0.059,
+     "interval95": [
+      0.04601429821280047,
+      0.07536090277145915
+     ],
+     "meanWins": 8.677
+    },
+    "ordinary": {
+     "n": 200,
+     "perfect": 5,
+     "rate": 0.025,
+     "meanWins": 7.835
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "master",
+    "exceptional": {
+     "n": 1000,
+     "perfect": 13,
+     "rate": 0.013,
+     "interval95": [
+      0.0076128203893510256,
+      0.022114442375579666
+     ],
+     "meanWins": 7.626
+    },
+    "ordinary": {
+     "n": 200,
+     "perfect": 1,
+     "rate": 0.005,
+     "meanWins": 6.715
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "grandmaster",
+    "exceptional": {
+     "n": 1000,
+     "perfect": 1,
+     "rate": 0.001,
+     "interval95": [
+      0.00017654637062607809,
+      0.0056425585979579355
+     ],
+     "meanWins": 6.808
+    },
+    "ordinary": {
+     "n": 200,
+     "perfect": 0,
+     "rate": 0,
+     "meanWins": 5.94
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "normal",
+    "exceptional": {
+     "n": 1000,
+     "perfect": 62,
+     "rate": 0.062,
+     "interval95": [
+      0.04866418011998064,
+      0.07868806031336564
+     ],
+     "meanWins": 8.578
+    },
+    "ordinary": {
+     "n": 200,
+     "perfect": 1,
+     "rate": 0.005,
+     "meanWins": 7.425
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "master",
+    "exceptional": {
+     "n": 1000,
+     "perfect": 10,
+     "rate": 0.01,
+     "interval95": [
+      0.005440754445529249,
+      0.018309468870314774
+     ],
+     "meanWins": 7.386
+    },
+    "ordinary": {
+     "n": 200,
+     "perfect": 2,
+     "rate": 0.01,
+     "meanWins": 6.05
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "grandmaster",
+    "exceptional": {
+     "n": 1000,
+     "perfect": 2,
+     "rate": 0.002,
+     "interval95": [
+      0.000548643588120728,
+      0.007262807863492177
+     ],
+     "meanWins": 5.874
+    },
+    "ordinary": {
+     "n": 200,
+     "perfect": 0,
+     "rate": 0,
+     "meanWins": 4.635
+    }
+   }
+  ]
+ },
+ "drafts": {
+  "identity": {
+   "rules": "career-traits-7/squad-profiles-4/olympiad-9/competitive-draft-2/era-balanced-1",
+   "catalogueRelease": "92effab596514e112d7e27b169b0e3b18d99d8aa22d6baca08cc2c78182f97be",
+   "runs": 256,
+   "offset": 4096,
+   "assignmentsHash": "f07a50093fc7b3b34cb18a7ac3f437112a48238bf2cef507980e9f1f3e7cfbac"
+  },
+  "picks": 1280,
+  "policies": {
+   "rating": {
+    "lowerRated": 0,
+    "lowerRatedShare": 0,
+    "differentFromProfile": 89,
+    "differentSquads": 0,
+    "pairedMP": {
+     "mean": 0,
+     "interval95": [
+      0,
+      0
+     ]
+    }
+   },
+   "profile": {
+    "lowerRated": 69,
+    "lowerRatedShare": 0.05390625,
+    "differentFromProfile": 0,
+    "differentSquads": 78,
+    "pairedMP": {
+     "mean": -0.014322916666666671,
+     "interval95": [
+      -0.08249359472920383,
+      0.05384776139587048
+     ]
+    }
+   },
+   "coverage": {
+    "lowerRated": 54,
+    "lowerRatedShare": 0.0421875,
+    "differentFromProfile": 63,
+    "differentSquads": 69,
+    "pairedMP": {
+     "mean": -0.013671875000000003,
+     "interval95": [
+      -0.07513605042020775,
+      0.04779230042020775
+     ]
+    }
+   }
+  },
+  "fields": [
+   {
+    "format": "swiss",
+    "difficulty": "normal",
+    "policy": "rating",
+    "mp": 18.16015625,
+    "titles": 145,
+    "titleRate": 0.56640625,
+    "place": 2.04296875,
+    "pairedMP": {
+     "mean": 0,
+     "interval95": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "normal",
+    "policy": "profile",
+    "mp": 18.15625,
+    "titles": 144,
+    "titleRate": 0.5625,
+    "place": 2.08984375,
+    "pairedMP": {
+     "mean": -0.00390625,
+     "interval95": [
+      -0.19752055442998623,
+      0.18970805442998623
+     ]
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "normal",
+    "policy": "coverage",
+    "mp": 18.23828125,
+    "titles": 147,
+    "titleRate": 0.57421875,
+    "place": 2.0234375,
+    "pairedMP": {
+     "mean": 0.078125,
+     "interval95": [
+      -0.07022295956258298,
+      0.22647295956258298
+     ]
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "master",
+    "policy": "rating",
+    "mp": 16.6796875,
+    "titles": 94,
+    "titleRate": 0.3671875,
+    "place": 3.3828125,
+    "pairedMP": {
+     "mean": 0,
+     "interval95": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "master",
+    "policy": "profile",
+    "mp": 16.59375,
+    "titles": 84,
+    "titleRate": 0.328125,
+    "place": 3.4140625,
+    "pairedMP": {
+     "mean": -0.0859375,
+     "interval95": [
+      -0.26965058198826797,
+      0.097775581988268
+     ]
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "master",
+    "policy": "coverage",
+    "mp": 16.50390625,
+    "titles": 81,
+    "titleRate": 0.31640625,
+    "place": 3.546875,
+    "pairedMP": {
+     "mean": -0.17578125,
+     "interval95": [
+      -0.3472820355338724,
+      -0.004280464466127648
+     ]
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "grandmaster",
+    "policy": "rating",
+    "mp": 15.08203125,
+    "titles": 36,
+    "titleRate": 0.140625,
+    "place": 6.40625,
+    "pairedMP": {
+     "mean": 0,
+     "interval95": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "grandmaster",
+    "policy": "profile",
+    "mp": 15.09375,
+    "titles": 35,
+    "titleRate": 0.13671875,
+    "place": 6.58984375,
+    "pairedMP": {
+     "mean": 0.01171875,
+     "interval95": [
+      -0.18341896252619078,
+      0.20685646252619078
+     ]
+    }
+   },
+   {
+    "format": "swiss",
+    "difficulty": "grandmaster",
+    "policy": "coverage",
+    "mp": 15.0703125,
+    "titles": 34,
+    "titleRate": 0.1328125,
+    "place": 6.58203125,
+    "pairedMP": {
+     "mean": -0.01171875,
+     "interval95": [
+      -0.1974987810733014,
+      0.1740612810733014
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "normal",
+    "policy": "rating",
+    "mp": 18.046875,
+    "titles": 138,
+    "titleRate": 0.5390625,
+    "place": 1.84375,
+    "pairedMP": {
+     "mean": 0,
+     "interval95": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "normal",
+    "policy": "profile",
+    "mp": 18.0078125,
+    "titles": 134,
+    "titleRate": 0.5234375,
+    "place": 1.90625,
+    "pairedMP": {
+     "mean": -0.0390625,
+     "interval95": [
+      -0.13582679311984175,
+      0.05770179311984176
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "normal",
+    "policy": "coverage",
+    "mp": 18.00390625,
+    "titles": 135,
+    "titleRate": 0.52734375,
+    "place": 1.890625,
+    "pairedMP": {
+     "mean": -0.04296875,
+     "interval95": [
+      -0.12177108060121779,
+      0.03583358060121779
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "master",
+    "policy": "rating",
+    "mp": 15.78515625,
+    "titles": 102,
+    "titleRate": 0.3984375,
+    "place": 2.5078125,
+    "pairedMP": {
+     "mean": 0,
+     "interval95": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "master",
+    "policy": "profile",
+    "mp": 15.87890625,
+    "titles": 101,
+    "titleRate": 0.39453125,
+    "place": 2.37890625,
+    "pairedMP": {
+     "mean": 0.09375,
+     "interval95": [
+      -0.012423222071435577,
+      0.1999232220714356
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "master",
+    "policy": "coverage",
+    "mp": 15.88671875,
+    "titles": 104,
+    "titleRate": 0.40625,
+    "place": 2.4140625,
+    "pairedMP": {
+     "mean": 0.1015625,
+     "interval95": [
+      -0.00450138009059349,
+      0.20762638009059348
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "grandmaster",
+    "policy": "rating",
+    "mp": 13.6171875,
+    "titles": 52,
+    "titleRate": 0.203125,
+    "place": 4.08203125,
+    "pairedMP": {
+     "mean": 0,
+     "interval95": [
+      0,
+      0
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "grandmaster",
+    "policy": "profile",
+    "mp": 13.5546875,
+    "titles": 48,
+    "titleRate": 0.1875,
+    "place": 4.1171875,
+    "pairedMP": {
+     "mean": -0.0625,
+     "interval95": [
+      -0.17551688549628675,
+      0.05051688549628676
+     ]
+    }
+   },
+   {
+    "format": "round-robin",
+    "difficulty": "grandmaster",
+    "policy": "coverage",
+    "mp": 13.5859375,
+    "titles": 51,
+    "titleRate": 0.19921875,
+    "place": 4.1171875,
+    "pairedMP": {
+     "mean": -0.03125,
+     "interval95": [
+      -0.1374232220714356,
+      0.07492322207143558
+     ]
+    }
+   }
+  ]
+ }
+}
