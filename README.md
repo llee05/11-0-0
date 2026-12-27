@@ -64,6 +64,19 @@ node scripts/audit-drafts.mjs --runs 256 --workers 4 --output /tmp/drafts.json
 
 Compare the highest eligible game rating, Quick Draft’s individual estimate and a preference for new specialist options among close alternatives. Every squad uses the same reserve planner and board-order search in all six fields. The read-only audit includes seed offsets, frozen source hashes, exact assignments, per-pick decisions and paired outcomes. See [the 16 December draft comparison](reports/draft-strategy-2026-12-16.md). `--candidate <directory>` adds a fourth policy: Quick Draft from another copy of `dist/` on the same seeds. Its squads play with this working tree's engine, and `pairedVsProfile` compares them with this tree's Quick Draft. See [the draft quality report](reports/draft-quality-2026-12-25.md).
 
+## Refinement measurements
+
+Use the two full audit outputs above from the same checkout. The supplementary audit traces Quick Draft’s offers against both source and era-balanced ratings and checks the registered fields. The benchmark measures Quick Sim, ranked replay, save sizes and restoration in Node. It excludes SQL startup. These tools leave the game and the balance thresholds unchanged.
+
+```bash
+node scripts/audit-refinement.mjs --difficulty /tmp/difficulties.json --drafts /tmp/drafts.json > /tmp/refinement.json
+node scripts/benchmark-refinement.mjs > /tmp/timings.json
+node scripts/verify-refinement-saves.mjs --capture /tmp/refinement-saves.json.gz
+node scripts/verify-refinement-saves.mjs --check /tmp/refinement-saves.json.gz
+```
+
+Capture once on the baseline with a fresh filename. Run the check on each candidate against that same file. It restores 72 probe saves and eight named examples, replays every tournament and checks the unfinished ranked decisions. A rejected save or changed replay gives a nonzero exit status.
+
 ## Captaincy audit
 
 ```bash
