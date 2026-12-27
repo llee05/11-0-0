@@ -224,3 +224,13 @@ test('real catalogue graphs retain exact observations, integrate in records and 
     assert.ok(BROWSER_ASSETS.includes('player-records.js'));
   } finally { db.close(); }
 });
+
+test('Spassky’s losses in 1966 and 1972 keep their colours, opponents and results in his record', () => {
+  // The match scores give Petrosian White in game ten, Fischer White in game six.
+  const spassky = 'fide:600024';
+  const losses = notableGamesFor(spassky).map(g => [g.year, g.round, g.white.id, g.black.id, g.result]);
+  assert.deepEqual(losses.filter(([year]) => year === 1966 || year === 1972).sort(([a], [b]) => a - b), [
+    [1966, 10, 'historical:petrosian tigran', spassky, '1–0'],
+    [1972, 6, 'historical:fischer robert james', spassky, '1–0'],
+  ]);
+});

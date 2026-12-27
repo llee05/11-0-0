@@ -1144,7 +1144,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "style": {
-          "text": "GM Kevin Goh’s 2020 interview recalls beating Li Chao, then China’s second-ranked player, at the 2012 Asian Team Championship. It does not describe his style, and no published assessment supporting the attacking trait was found; the trait is a game assignment.",
+          "text": "In his notes to their 2012 Asian Nations Cup game, Kevin Goh recalls how Li Chao made his name on the open circuit. Goh credits his opening preparation and his willingness to attack.",
           "sources": [
             "https://chessbase.in/news/How-Kevin-Goh-Wei-Ming-became-a-Grandmaster"
           ]
@@ -2210,9 +2210,11 @@ export const PLAYER_BIOS = {
         },
         "peakRating": {
           "value": 2690,
-          "date": "1971-01-01",
+          "date": "1971-07-01",
           "sources": [
-            "https://en.wikipedia.org/w/index.php?title=Boris_Spassky&oldid=1384069026"
+            "https://www.olimpbase.org/Elo/Elo197107e.html",
+            "https://www.olimpbase.org/Elo/summary.html",
+            "https://museum.fide.com/fide-history"
           ]
         },
         "portrait": {
@@ -4543,7 +4545,7 @@ export const PLAYER_BIOS = {
           ]
         },
         "style": {
-          "text": "Nakamura describes persistence and seeking defensive resources as strengths in his 2011 interview: Müller and Stolze, Fighting Chess with Hikaru Nakamura (Edition Olms, 2012), chapter 6, p. 138. The link is the publisher’s book record.",
+          "text": "Nakamura describes persistence and seeking defensive resources as strengths in his 2011 interview: Müller and Stolze, Fighting Chess with Hikaru Nakamura (Edition Olms, 2012), chapter 6, p. 137. The link is the publisher’s book record.",
           "sources": [
             "https://www.edition-olms.com/buecher/fighting-chess-with-hikaru-nakamura/"
           ]
@@ -6758,13 +6760,15 @@ export const PLAYER_BIOS = {
           {
             "text": "European individual champion, 2022 and 2025.",
             "sources": [
-              "https://en.wikipedia.org/w/index.php?title=Matthias_Bl%C3%BCbaum&oldid=1376787471"
+              "https://en.wikipedia.org/w/index.php?title=Matthias_Bl%C3%BCbaum&oldid=1376787471",
+              "https://www.schachbund.de/news/gold-und-silber-bei-der-em-historischer-triumph-fuer-bluebaum-und-svane-diese-leistung-ist-besonders-beeindruckend.html"
             ]
           },
           {
-            "text": "Second in the FIDE Grand Swiss, 2025.",
+            "text": "Qualified for the Candidates on tiebreak after sharing second at the 2025 Grand Swiss.",
             "sources": [
-              "https://en.wikipedia.org/w/index.php?title=Matthias_Bl%C3%BCbaum&oldid=1376787471"
+              "https://en.wikipedia.org/w/index.php?title=Matthias_Bl%C3%BCbaum&oldid=1376787471",
+              "https://grandswiss2025.fide.com/2025/09/15/"
             ]
           }
         ],
@@ -7894,9 +7898,9 @@ export const PLAYER_BIOS = {
           }
         ],
         "birthDate": {
-          "value": "1983-06-29",
+          "value": "1983-06-28",
           "sources": [
-            "https://en.wikipedia.org/w/index.php?title=Dmitry_Jakovenko&oldid=1363391472"
+            "https://ruchess.ru/ratings/candidates_2013.pdf#page=5"
           ]
         },
         "peakRating": {
