@@ -104,3 +104,21 @@ test('full backup carries discarded Career completions and browser import preser
     if(oldNavigator)Object.defineProperty(globalThis,'navigator',oldNavigator);else delete globalThis.navigator;
   }
 });
+
+test('changing or clearing a file selection discards an earlier import that finishes late',async()=>{
+  const {previewBackup}=await import('../dist/app-storage.js');
+  const preview={textContent:'',innerHTML:''},original=globalThis.document;
+  globalThis.document={querySelector:()=>preview};
+  try{
+    for(const cancel of [true,false]){
+      let resolve;
+      const old=previewBackup({size:1,text:()=>new Promise(r=>{resolve=r;})});
+      if(cancel)await previewBackup(null);
+      else await previewBackup({size:1,text:async()=>'invalid JSON'});
+      const visible={...preview};
+      resolve(serializeBackup(game,[]));
+      await old;
+      assert.deepEqual(preview,visible);
+    }
+  }finally{globalThis.document=original;}
+});

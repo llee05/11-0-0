@@ -32,6 +32,7 @@ const withBrowserLock = (name, fn) =>
     : Promise.resolve().then(fn);
 let storageConflict = false,
   pendingBackup = null;
+let previewSequence = 0;
 export function initializeStorage() {
   try {
     const previous = localStorage.getItem(HISTORY_KEY) ?? localStorage.getItem(LEGACY_HISTORY_KEY);
@@ -309,6 +310,8 @@ export function downloadBackup(game = ui.state, runs = ui.bestRuns, career) {
   }
 }
 export function dataDialog() {
+  previewSequence++;
+  pendingBackup = null;
   modal(
     `<h2 id="dialog-title">${copy.storage.title}</h2>` +
       `<p class="dialog-lead">${copy.storage.help}</p><div class="data-actions">` +
@@ -322,13 +325,17 @@ export function dataDialog() {
   );
 }
 export async function previewBackup(file) {
+  const sequence = ++previewSequence, preview = $('#backup-preview');
   pendingBackup = null;
+  preview.textContent = '';
   if (!file) return;
   try {
     if (file.size > MAX_BACKUP_SIZE) throw new Error(copy.storage.tooLarge);
-    pendingBackup = parseBackup(await file.text());
+    const raw = await file.text();
+    if (sequence !== previewSequence || preview !== $('#backup-preview')) return;
+    pendingBackup = parseBackup(raw);
     const p = pendingBackup;
-    $('#backup-preview').innerHTML =
+    preview.innerHTML =
       `<h3>${copy.storage.preview}</h3><p>${
         p.game
           ? `${esc(p.game.teamName)} · ${esc(p.game.phase)}${
@@ -349,7 +356,7 @@ export async function previewBackup(file) {
           : ''
       }<p class="planning-note">${copy.storage.preserveBeforeImport}</p>`;
   } catch (error) {
-    $('#backup-preview').textContent = error.message || copy.storage.unreadableFile;
+    if (sequence === previewSequence) preview.textContent = error.message || copy.storage.unreadableFile;
   }
 }
 export async function importBackup(includeGame) {
