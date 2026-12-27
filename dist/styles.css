@@ -1080,6 +1080,8 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .board-result .board-breakdown{margin-top:2px}
 .live-player{align-items:flex-start}
 .live-player-position,.live-player>span:nth-child(2){line-height:32px}
+.live-player:last-child{border-top:2px solid var(--ink)}
+.live-player-position{font-variant-numeric:tabular-nums}
 
 /* Standings and the player scoreboard: names get the room and a reading size. */
 .mini-leaderboard .crosstable .team-column{width:56%}
@@ -1098,3 +1100,46 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 
 /* Result card actions keep their labels on one line at phone widths. */
 .result-card-actions .primary-button{justify-content:center;gap:12px;padding-inline:14px;white-space:nowrap}
+
+/* Keep four editable boards together above the detailed forecasts. */
+.board-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink);gap:0 20px}
+.board-choice{min-width:0;border-bottom:1px solid var(--line);padding:12px 0 2px}
+.board-choice .forecast-board-heading{border:0;padding:0}
+.board-choice .forecast-board-heading h3{margin:0;font-size:21px}
+.board-choice .board-order-row{padding:0;border:0}
+.board-choice .placement-options{border:0;padding:0;margin:0}
+.match-forecast>h3{margin:0}
+.forecast-player .rating-calculation{line-height:1.5!important}
+.forecast-player :is(.matchup-note,.matchup-status,.forecast-readiness,.forecast-load){margin-block:4px;line-height:1.4!important}
+.forecast-odds{margin-top:8px}
+.match-forecast .forecast-pair{margin-bottom:0}
+@media(max-width:750px){
+  .board-choices{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:651px) and (max-width:850px){
+  .live-player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+  .live-player:last-child{grid-column:1/-1}
+}
+@media(max-width:650px){
+  .tournament-layout .crosstable:has(.round-cell) .team-column{width:36%}
+  .board-result>div,.live-player>strong{gap:3px 6px}
+  .story-highlights article{border:0;border-bottom:1px solid var(--line);padding:8px 0;background:transparent}
+  .story-highlights{gap:0;border-top:2px solid var(--gold)}
+}
+/* Emphasise the reveal count alongside the round title. */
+.reveal-boards li.revealed:has(+li:not(.revealed)){box-shadow:inset 3px 0 var(--emphasis)}
+.match-reveal .reveal-progress{font-variant-numeric:tabular-nums;font-weight:600;color:var(--emphasis)}
+.reveal-boards li.revealed .reveal-board-number{color:var(--ink);font-weight:600}
+
+
+/* Each board reads across the same two player columns as the match score. */
+.board-side{display:none}
+@media(max-width:600px){
+  .board-result{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 9px;gap:8px 12px}
+  .board-result>div{grid-column:auto;grid-row:2}
+  .board-result>div>strong{font-size:19px;line-height:1.2}
+  .board-result>div>strong .player-name{max-width:100%;overflow-wrap:anywhere}
+  .board-result>.board-score{justify-self:end}
+  .board-side{display:block;margin-bottom:2px;color:var(--muted);font:500 12px/1.4 var(--sans);text-transform:uppercase}
+  .board-condition{padding-top:5px;border-top:1px solid var(--line)}
+}
