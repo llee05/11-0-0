@@ -70,12 +70,12 @@ export function nextForm(form,score,expected) {
 export const restedForm = form=>form-Math.sign(form);
 // Unknown future opponents/conditions are integrated, never sampled or peeked.
 // This broad reference mix is a game-planning estimate, not rating-list data.
+const references=[{trait:null,style:'universal',weight:0.25},...[
+  ['attacker','attacking'],['preparation','positional'],['endgame','positional'],['defender','defensive'],
+].map(([trait,style])=>({trait,style,weight:0.1875}))];
 export function profileOutlook(trait,style,rating){
-  const opponents=[{trait:null,style:'universal',weight:0.25},...[
-    ['attacker','attacking'],['preparation','positional'],['endgame','positional'],['defender','defensive'],
-  ].map(([trait,style])=>({trait,style,weight:0.1875}))];
   let bonus=0,draw=0;
-  for(const other of opponents)for(const kind of ['theory','sharp','quiet','technical'])for(const ending of kind==='technical'?['rook','minor']:[null])for(const timePressure of [false,true]){
+  for(const other of references)for(const kind of ['theory','sharp','quiet','technical'])for(const ending of kind==='technical'?['rook','minor']:[null])for(const timePressure of [false,true]){
     const context={kind,ending,timePressure},weight=other.weight*0.25*(kind==='technical'?0.5:1)*(timePressure?0.2:0.8);
     const a=styleEffect(style,other.style,context),b=styleEffect(other.style,style,context);
     const effects=matchupEffects(trait,other.trait,context,rating+a.bonus,2720+b.bonus);
@@ -92,13 +92,10 @@ export const CONDITIONS = [
   {id:'quiet',kind:'quiet',ending:null,weight:0.25},{id:'rook',kind:'technical',ending:'rook',weight:0.125},
   {id:'minor',kind:'technical',ending:'minor',weight:0.125},
 ];
-const references=[{trait:null,style:'universal',weight:0.25},...[
-  ['attacker','attacking'],['preparation','positional'],['endgame','positional'],['defender','defensive'],
-].map(([trait,style])=>({trait,style,weight:0.1875}))];
-export function conditionOutlook(trait,style,rating){
+export function conditionOutlook(trait,style,rating,opponents=references){
   return CONDITIONS.map(({kind,ending})=>{
     let bonus=0,draw=0;
-    for(const other of references)for(const timePressure of [false,true]){
+    for(const other of opponents)for(const timePressure of [false,true]){
       const context={kind,ending,timePressure},weight=other.weight*(timePressure?0.2:0.8);
       const a=styleEffect(style,other.style,context),b=styleEffect(other.style,style,context);
       const effects=matchupEffects(trait,other.trait,context,rating+a.bonus,2720+b.bonus);

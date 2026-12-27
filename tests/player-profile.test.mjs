@@ -80,3 +80,20 @@ test('condition outlooks split the reference outlook by board condition without 
   const rook = conditionOutlook('rook', 'positional', 2720);
   assert.ok(rook[3].bonus > rook[4].bonus + 60);
 });
+
+test('an explicit scouting population resolves both sides of a counter without changing the default outlook', async () => {
+  const {conditionOutlook, CONDITIONS} = await import('../dist/player-profile.js');
+  const reference = conditionOutlook('counterattacker', 'defensive', 2720);
+  const sharp = CONDITIONS.findIndex(c => c.kind === 'sharp');
+  const attackers = [{trait: 'attacker', style: 'attacking', weight: 1}];
+  const quiet = [{trait: 'positional', style: 'positional', weight: 1}];
+  // In sharp play the counter and defensive style give 64+12. The attacker
+  // receives 64+16. The positional opponent instead takes the -12/-6 costs.
+  const versusAttacker = conditionOutlook('counterattacker', 'defensive', 2720, attackers)[sharp];
+  assert.equal(versusAttacker.bonus, -4);
+  assert.equal(conditionOutlook('counterattacker', 'defensive', 2720, quiet)[sharp].bonus, 18);
+  const reverse = conditionOutlook('attacker', 'attacking', 2720,
+    [{trait: 'counterattacker', style: 'defensive', weight: 1}])[sharp];
+  assert.equal(reverse.bonus, 4);
+  assert.deepEqual(conditionOutlook('counterattacker', 'defensive', 2720), reference);
+});

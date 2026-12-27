@@ -7,7 +7,7 @@ import {playerFit, candidateFit, squadFit, reserveOptions, restTradeoff} from '.
 import {configureCatalogue, initialState, completeDraft, random, startTournament, simulateRound,
   previewRound, rotateReserve, setBoardOrder, roundFixtures, validSave, restoreSave,
   drawOffer, selectPlayer, quickSim, canDraft, playerById, NATIONS, sortBoards, draftEstimates,
-  rankedCandidates} from '../dist/engine.js';
+  rankedCandidates, planLineup} from '../dist/engine.js';
 import {careerProfile} from '../dist/traits.js';
 import {signed} from '../dist/app-markup.js';
 import {nextFatigue, fixedProfile} from '../dist/player-profile.js';
@@ -227,4 +227,43 @@ test('three concrete offers prefer a strictly lower-rated specialist in the esti
     ui.state = previousState;
     if (previousDocument) Object.defineProperty(globalThis, 'document', previousDocument); else delete globalThis.document;
   }
+});
+
+test('the close Spanish offer keeps the rating leader when both candidates overlap the sharp specialists', () => {
+  const scenario = specialistOffers[0], state = specialistState(scenario);
+  const [leader, specialist] = [scenario.top[0], scenario.pick[0]];
+  state.offer.traits[leader] = state.offer.traits[specialist];
+  state.offer.profiles[leader] = {...state.offer.profiles[specialist]};
+  const {offer, squad, traits, profiles} = state;
+  assert.deepEqual(candidateFit(offer.traits[leader], offer.profiles[leader], squad, traits, profiles).adds, []);
+  const [best] = draftEstimates(offer, squad, traits, profiles);
+  assert.equal(best.id, leader);
+  const seed = 36, completed = completeDraft(state, random(seed ^ 0x5153494D)), result = quickSim(state, seed);
+  assert.ok(completed.squad.includes(leader));
+  assert.deepEqual(result.squad, completed.squad);
+  assert.deepEqual(result.traits, completed.traits);
+  assert.deepEqual(result.profiles, completed.profiles);
+  assert.ok(validSave(result));
+});
+
+test('a close reserve decision flips when the stronger starter carries more fatigue than the rating gap', () => {
+  const {top: [starter], pick: [reserve]} = specialistOffers[0];
+  const roster = ['NOR-2022:fide:1503014', 'RUS-1998:fide:4100018', 'IND-2012:fide:5000017', starter, reserve];
+  const team = startTournament(roster, 'T', 36).teams.find(t => t.id === 'YOU');
+  for (const id of [starter, reserve]) {
+    team.traits[id] = null;
+    team.profiles[id] = profile('universal');
+    team.forms[id] = 0;
+  }
+  const gap = playerById(starter).rating - playerById(reserve).rating;
+  assert.ok(gap > 0 && gap < 38);
+  // One remaining round, a neutral opponent and identical specialist profiles
+  // isolate readiness. The other three players are clear rating leaders.
+  assert.equal(planLineup(team, 1)[4], reserve);
+  team.loads[starter] = 100;
+  const before = structuredClone(team), trade = restTradeoff(team, starter);
+  assert.equal(trade.restLoad, 70);
+  assert.equal(trade.playPenalty, 38);
+  assert.equal(planLineup(team, 1)[4], starter);
+  assert.deepEqual(team, before);
 });
