@@ -21,6 +21,12 @@ try {
   await page.waitForFunction(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).phase==='tournament');
   const preparationSave=await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4'));
   await page.locator('[data-action="board-order"]').first().click();
+  // The whole active order precedes the first detailed forecast in reading and tab order.
+  const order=page.locator('.board-choices select');
+  assert.equal(await order.count(),4);
+  assert.deepEqual(await order.evaluateAll(selects=>selects.map(s=>s.value)),JSON.parse(preparationSave).tournament.squad.slice(0,4));
+  assert.ok(await order.last().evaluate(s=>Boolean(s.compareDocumentPosition(document.querySelector('.forecast-pair')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+  assert.equal(await page.locator('.forecast-pair:visible .rating-calculation:visible').count(),8);
   await page.locator('.reserve-options summary').click();
   assert.equal(await page.locator('.reserve-options tbody tr').count(),4);
   assert.deepEqual(await page.locator('.reserve-options .rest-board').allTextContents(),
@@ -35,12 +41,15 @@ try {
   }
   const t=JSON.parse(preparationSave).tournament;
   const expectedChange=Number(await page.locator('.reserve-options tbody tr').first().locator('td').last().textContent());
+  await page.locator('.placement-options summary').first().click();
   const initialProjection=parseFloat(await page.locator('.preparation-summary strong').textContent());
   await page.locator('#rest-player').selectOption(t.squad[0]);
   await page.waitForFunction(id=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament.squad[4]===id,t.squad[0]);
   const rotated=await page.evaluate(()=>JSON.parse(localStorage.getItem('11-0-0:save:v4')).tournament);
   assert.deepEqual(rotated.squad,[t.squad[4],...t.squad.slice(1,4),t.squad[0]]);
   assert.deepEqual(rotated.loads,t.loads);
+  assert.ok(await page.locator('.reserve-options').evaluate(note=>note.open));
+  assert.ok(await page.locator('.placement-options').first().evaluate(note=>note.open));
   const newProjection=parseFloat(await page.locator('.preparation-summary strong').textContent());
   assert.ok(Math.abs(newProjection-initialProjection-expectedChange)<=0.02);
   assert.equal(await page.locator('#rest-player').evaluate(el=>el===document.activeElement),true);

@@ -340,6 +340,7 @@ export const copy = {
     awaitingHelp: "Open the match sheet to review your first opponent.",
     yourTeam: "YOUR TEAM",
     yourPlayer: "YOUR PLAYER",
+    opposingPlayer: "Opposition",
     squad: "YOUR SQUAD",
     perfect: "Eleven wins.",
     champion: "First place.",
@@ -509,6 +510,8 @@ export const copy = {
     specialistMove: (name, board, condition, preferred) => `${name} to board ${board} (${condition}${preferred ? ', preferred' : ''}).`,
     specialistChange: points => `${points} projected board points.`,
     specialistApply: "Use this board order",
+    moveBoard: (name, direction) => `Move ${name} ${direction < 0 ? 'up' : 'down'} one board`,
+    forecasts: "Board forecasts",
     specialistApplied: "Starters arranged for this round's conditions. Your lineup is saved.",
   },
   strategy: {
