@@ -162,13 +162,14 @@ export function compareDraft() {
         available ? '' : ` · ${c.alreadyDrafted}`}</span><h3>${draftPlayerName(p, true)}</h3></header>
       <p class="comparison-rating">${classic ? `<strong>${p.rating}</strong> ${c.gameRating} · ${eraLine(p)}` : c.expertHidden}</p>
       <div class="comparison-estimate">${estimate ? `<p class="comparison-outlook"><strong>${
-        (estimate.value * 100).toFixed(1)}%</strong> ${c.squadEstimate}${best ? ` · ${c.bestEstimate}` : ''}<small>${
+        (estimate.value * 100).toFixed(1)}%</strong> ${c.squadEstimate}${best ? ` · ${c.bestMark}` : ''}<small>${
         c.estimateParts((estimate.individual * 100).toFixed(1), signed(Number((estimate.composition * 100).toFixed(1))))}</small></p>` : ''}</div>
-      <div class="comparison-trait">${traitBadge(p, trait)}<p>${esc(traitById(trait)?.description || c.noModifier)}</p></div>
-      <div class="comparison-profile">${profileMarkup(profile, profile.form, true)}<dl>
-        <div><dt>${c.staminaLevel(profile.stamina)}</dt><dd>${c.workload(14 - profile.stamina)}</dd></div>
-        <div><dt>${c.consistencyLevel(profile.consistency)}</dt><dd>${c.swing(SWINGS[profile.consistency])}</dd></div></dl></div>
+      <div class="comparison-trait">${traitBadge(p, trait)}</div>
+      <div class="comparison-profile">${profileMarkup(profile)}</div>
       <details class="comparison-notes"><summary>${c.matchups}<span class="sr-only"> · ${esc(p.name)}</span></summary>
+        <p>${esc(traitById(trait)?.description || c.noModifier)}</p><dl>
+        <div><dt>${c.staminaLevel(profile.stamina)}</dt><dd>${c.workload(14 - profile.stamina)}</dd></div>
+        <div><dt>${c.consistencyLevel(profile.consistency)}</dt><dd>${c.swing(SWINGS[profile.consistency])}</dd></div></dl>
         ${fitNotes(trait, profile, available)}${available ? estimateNotes(id, estimates) : ''}</details>
       <button class="secondary-button" data-action="pick" data-id="${esc(id)}" ${available ? '' : 'disabled'}>${
         available ? c.enter : c.entered}<span class="comparison-name"> ${esc(p.name)}</span></button></article>`;

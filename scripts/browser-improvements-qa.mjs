@@ -34,6 +34,16 @@ try{
   assert.match(comparisonText,/squad estimate/);assert.match(comparisonText,/Player \d+(\.\d)?% · squad fit [+−-]?\d/);
   assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),before);
   for(const width of [320,390,1440]){await page.setViewportSize({width,height:900});assert.ok(await page.locator('#dialog').evaluate(el=>el.scrollWidth<=el.clientWidth));}
+  await page.setViewportSize({width:320,height:640});
+  const cards=page.locator('.comparison-card');
+  const [first,second]=await cards.evaluateAll(items=>items.slice(0,2).map(item=>item.getBoundingClientRect().toJSON()));
+  assert.equal(first.top,second.top);
+  assert.ok(first.right<=second.left);
+  const details=cards.first().locator('.comparison-notes');
+  await details.locator('summary').focus();await page.keyboard.press('Enter');
+  assert.ok(await details.locator('.draft-fit').isVisible());
+  assert.equal(await page.evaluate(()=>localStorage.getItem('11-0-0:save:v4')),before);
+  await page.keyboard.press('Enter');
   const id=await page.locator('.comparison-card [data-action="pick"]').first().getAttribute('data-id');
   await page.locator('.comparison-card [data-action="pick"]').first().click();
   assert.equal(await page.getByRole('dialog').isVisible(),false);

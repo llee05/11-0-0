@@ -464,7 +464,8 @@ footer{font-size:13px;border-top:2px solid var(--ink)}footer>button,footer>span{
   .mode-switch span{display:block;margin:0}
   .candidate-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
   .candidate{display:flex;flex-direction:column;align-items:stretch;padding:12px 0;gap:6px}
-  .candidate:last-child{grid-column:1/-1}
+  .candidate:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:4px 12px}
+  .candidate:last-child .entry-action{grid-area:3/1/4/3}
   .candidate-info>strong{font-size:19px}
   .candidate-info .player-name{min-height:44px}
   .candidate-info .player-identity{gap:6px}
@@ -783,12 +784,12 @@ dialog.compare-dialog{width:min(1360px,calc(100% - 32px))}
 .comparison-card .comparison-rating strong{font-size:22px;color:var(--emphasis)}
 .comparison-card .comparison-outlook{margin:0;padding:8px 10px;font-size:15px;line-height:1.4}
 .comparison-trait .trait-badge{margin-top:0}
-.comparison-card .comparison-trait p{margin:6px 0 0;font-size:14px;line-height:1.5}
+.comparison-card .comparison-notes p{margin:6px 0 0;font-size:14px;line-height:1.5}
 .comparison-profile .player-profile{margin-top:0;justify-content:flex-start}
-.comparison-card .comparison-profile dl{margin:8px 0 0;font-size:14px}
-.comparison-profile dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;border-top:1px solid var(--line);padding:5px 0}
-.comparison-card .comparison-profile dt,.comparison-card .comparison-profile dd{font-size:14px}
-.comparison-profile dt{color:var(--ink)}.comparison-profile dd{margin:0;color:var(--muted)}
+.comparison-card .comparison-notes dl{margin:8px 0 0;font-size:14px}
+.comparison-notes dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;border-top:1px solid var(--line);padding:5px 0}
+.comparison-card .comparison-notes dt,.comparison-card .comparison-notes dd{font-size:14px}
+.comparison-notes dt{color:var(--ink)}.comparison-notes dd{margin:0;color:var(--muted)}
 .comparison-notes .draft-fit,.comparison-notes .draft-estimate{margin:0 0 8px}
 .comparison-card>button.secondary-button{align-self:end;width:100%;margin:0;padding:12px 10px}
 .comparison-notes summary{min-height:44px;align-content:center;cursor:pointer;font-weight:600;color:var(--emphasis)}
