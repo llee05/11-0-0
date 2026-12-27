@@ -26,6 +26,21 @@ function referenceExpectedMatchPoints(probabilities) {
   return distribution[4] + 2 * distribution.slice(5).reduce((sum, value) => sum + value, 0);
 }
 
+test('repeated board forecasts preserve exact probabilities and return independent results',()=>{
+  for(const difference of [-2000,-1024.25,-1024,-14.5,-0.25,0,12.125,387.75,1024,1024.25,2000]){
+    for(const white of [true,false])for(const shift of [0,-0.7,0.1,0.9]){
+      const a=2700+difference+(white?-28:28);
+      const expected=1/(1+10**(-difference/320));
+      const draw=Math.max(0,Math.min(0.5*Math.exp(-Math.abs(difference)/600)+shift,2*Math.min(expected,1-expected)));
+      const oracle={win:expected-draw/2,draw,loss:1-expected-draw/2};
+      const first=boardProbabilities(a,2700,white,shift);
+      assert.deepEqual(first,oracle);
+      first.win=-1;
+      assert.deepEqual(boardProbabilities(a,2700,white,shift),oracle);
+    }
+  }
+});
+
 test('match-point distributions equal the reference arithmetic bit for bit',()=>{
   const rng=random(0x4d415443);
   const boards=[];
