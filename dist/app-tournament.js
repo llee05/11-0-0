@@ -34,11 +34,11 @@ function tournamentSquad() {
       t.squad
         .map((id, i) => {
           const p = playerById(id);
-          return `<div class="live-player"><span class="live-player-position">${
+          return `<div class="live-player"><span class="live-player-position"><span class="sr-only">${i === 4 ? copy.draft.reserve : copy.draft.board(i + 1)}</span><span aria-hidden="true">${
             i === 4
               ? 'R'
               : `0${i + 1}`
-          }</span><span aria-hidden="true">${esc(p.flag)}</span><strong>${playerName(p)}${
+          }</span></span><span aria-hidden="true">${esc(p.flag)}</span><strong>${playerName(p)}${
             traitBadge(p, ui.state.traits[id])
           }${profileMarkup(ui.state.profiles[id], own.forms[id])}<small>${
             esc(copy.tournament.squadLine(p.rating, eraLine(p), t.streaks[id]))

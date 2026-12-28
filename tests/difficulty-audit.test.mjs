@@ -15,3 +15,39 @@ test('the executable audit freezes its rules and yields identical reports across
   assert.match(a.exceptionalAssignmentsHash,/^[a-f0-9]{64}$/);
   assert.ok(['engine.js','engine-match.js','engine-planning.js','engine-fixtures.js','tournament-difficulties.js','player-profile.js','traits.js'].every(name=>Object.hasOwn(a.hashes,name)));
 });
+
+test('opposition audit scores a board-point win, a tied match and full Sonneborn–Berger', async () => {
+  const {scoreTable} = await import('../scripts/audit-opposition.mjs');
+  const teams = ['A', 'B', 'C', 'D'].map((id, i) => ({id, seedingRating: 2600 + i}));
+  const match = (a, b, scores) => ({a, b, boards: scores.map(score => ({score}))});
+  const rounds = [
+    [match('A', 'B', [1, 1, 0.5, 0]), match('C', 'D', [1, 1, 0, 0])],
+    [match('A', 'C', [1, 0.5, 0.5, 0]), match('B', 'D', [0, 0, 0, 0])],
+  ];
+  // A and D both finish on 3 MP. Against C (2 MP) they each scored
+  // two boards. B has 0 MP, so D's extra board points decide the tie.
+  const rows = scoreTable(teams, rounds);
+  assert.deepEqual(rows.map(({id, mp, sb, bp}) => [id, mp, sb, bp]), [
+    ['D', 3, 4, 6], ['A', 3, 4, 4.5], ['C', 2, 12, 4], ['B', 0, 4.5, 1.5],
+  ]);
+  const drawn = scoreTable([...teams, {id: 'E', seedingRating: 2603}], []);
+  assert.deepEqual(drawn.map(row => row.id), ['D', 'E', 'C', 'B', 'A']);
+});
+
+test('played-field audit accounts for all eleven starts, rests and neutral choices in each field', async () => {
+  const {audit} = await import('../scripts/audit-opposition.mjs');
+  const result = await audit(0, 1, 1);
+  assert.equal(result.rows.length, 6);
+  for (const row of result.rows) {
+    const opponents = row.format === 'swiss' ? 49 : 11;
+    assert.equal(row.teams, opponents);
+    assert.equal(row.fifthStarts.reduce((sum, teams) => sum + teams, 0), opponents);
+    assert.equal(row.ai.decisions, opponents * 11);
+    assert.equal(row.user.decisions, 11);
+    assert.ok(row.finalFatigue.every(penalty => penalty >= 0 && penalty <= 38 * opponents));
+    for (const side of [row.ai, row.user]) {
+      assert.ok(side.chosenExpectedMP >= 0 && side.chosenExpectedMP <= 2 * side.decisions);
+      assert.ok(side.belowImmediateBest <= side.decisions - side.decisions / 11);
+    }
+  }
+});

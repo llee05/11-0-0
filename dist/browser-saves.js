@@ -53,11 +53,20 @@ export function createSaveStore(storage,key,initialRaw,withLock=fn=>fn()){
     adopt(raw){base=raw;},
     flush(){return queue;},
     write(raw){
-      const next=queue.then(()=>withLock(()=>{
-        if(changed())return {ok:false,conflict:true};
-        if(raw!==base){storage.setItem(key,raw);base=raw;}
-        return {ok:true,conflict:false};
-      }));
+      const next=queue.then(()=>{
+        // A read-only comparison needs no Web Lock. Wait for earlier local
+        // writes first, and still check the stored base for a cross-tab change.
+        if(raw===base){
+          const conflict=changed();
+          return {ok:!conflict,conflict};
+        }
+        return withLock(()=>{
+          if(changed())return {ok:false,conflict:true};
+          storage.setItem(key,raw);
+          base=raw;
+          return {ok:true,conflict:false};
+        });
+      });
       queue=next.catch(()=>{});return next;
     },
   };
@@ -72,7 +81,10 @@ export const quotaExceeded = error => ['QuotaExceededError', 'NS_ERROR_DOM_QUOTA
 const canCompress = () => typeof CompressionStream === 'function' && typeof DecompressionStream === 'function';
 const piped = async (bytes, stream) =>
   new Uint8Array(await new Response(new Blob([bytes]).stream().pipeThrough(stream)).arrayBuffer());
+// TextEncoder substitutes a replacement character for a lone surrogate.
+const encodable = raw => !/[\uD800-\uDFFF]/u.test(raw);
 export async function compressBackup(raw) {
+  if (!encodable(raw)) throw new Error('Backup cannot be preserved as UTF-8.');
   const bytes = await piped(new TextEncoder().encode(raw), new CompressionStream('gzip'));
   let binary = '';
   for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
@@ -81,7 +93,7 @@ export async function compressBackup(raw) {
 export async function readBackup(value) {
   if (typeof value !== 'string' || !value.startsWith(COMPRESSED_BACKUP)) return value;
   const bytes = Uint8Array.from(atob(value.slice(COMPRESSED_BACKUP.length)), c => c.charCodeAt(0));
-  return new TextDecoder().decode(await piped(bytes, new DecompressionStream('gzip')));
+  return new TextDecoder('utf-8', {ignoreBOM:true}).decode(await piped(bytes, new DecompressionStream('gzip')));
 }
 // Replace each uncompressed copy under these backup keys with its compressed
 // form when that is smaller. Nothing is removed and every copy stays readable.
@@ -91,7 +103,7 @@ export async function compactBackups(storage, keys) {
   for (const key of keys) for (let n = 1; n <= MAX_BACKUPS; n++) {
     const target = n === 1 ? key : `${key}:${n}`, raw = storage.getItem(target);
     if (raw === null) break;
-    if (raw.startsWith(COMPRESSED_BACKUP)) continue;
+    if (raw.startsWith(COMPRESSED_BACKUP) || !encodable(raw)) continue;
     const compressed = await compressBackup(raw);
     // Backup slots are only ever filled, never rewritten, by other tabs.
     if (compressed.length < raw.length && storage.getItem(target) === raw) {

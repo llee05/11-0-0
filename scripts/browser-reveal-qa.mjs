@@ -79,7 +79,7 @@ try {
   assert.equal(await page.locator('.reveal-boards .revealed').count(), 0);
   await page.waitForTimeout(2200);
   assert.equal(await page.locator('.reveal-boards .revealed').count(), 0, 'Reduced motion waits for input');
-  for (const width of [320, 390, 1440]) {
+  for (const width of [320, 390, 820, 1440]) {
     await page.setViewportSize({width, height: 1000});
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), `Reveal fits ${width}px`);
     for (const row of await page.locator('.reveal-boards li').all()) {
@@ -112,6 +112,15 @@ try {
   await page.getByRole('button', {name: 'View match report'}).click();
   assert.equal(await page.locator('.board-result').count(), 4);
   assert.equal(await page.evaluate(() => localStorage.getItem('11-0-0:save:v4')), saved);
+  for (const width of [320, 390]) {
+    await page.setViewportSize({width, height: 844});
+    const board = page.locator('.board-result').first();
+    const [own, other] = await board.locator(':scope > div').evaluateAll(sides =>
+      sides.map(side => side.getBoundingClientRect().toJSON()));
+    assert.equal(own.top, other.top);
+    assert.ok(own.right <= other.left);
+    assert.deepEqual(await board.locator('.board-side:visible').allTextContents(), ['YOUR PLAYER', 'Opposition']);
+  }
   // Replay exactly the same pre-round save through the existing instant action.
   await page.evaluate(raw => localStorage.setItem('11-0-0:save:v4', raw), before);
   await page.reload();

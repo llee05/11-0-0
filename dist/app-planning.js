@@ -36,9 +36,9 @@ function matchupNote(player, opponent, context) {
       notes.opponentEffect(signed(status.opponentEffect)))}</p>`;
 }
 
-function placementComparison(options, context) {
+function placementComparison(options, context, index) {
   const notes = copy.planning, expert = ui.state.mode === 'expert';
-  return `<details class="placement-options"><summary>${notes.placement}</summary>
+  return `<details id="placement-options-${index}" class="placement-options"><summary>${notes.placement}</summary>
     <p>${expert ? notes.placementExpert : notes.placementHelp}</p>
     <table><thead><tr><th scope="col">${notes.player}</th>${expert ? '' : `<th scope="col">${notes.teamChange}</th>`}</tr></thead>
     <tbody>${options.map(option => {
@@ -71,7 +71,7 @@ function reserveComparison(tournament, own) {
   const notes = copy.strategy, reserve = playerById(tournament.squad[4]);
   const more = tournament.round + 1 < ROUND_COUNT;
   const incoming = restTradeoff(own, reserve.id);
-  return `<details class="reserve-options"><summary>${notes.alternatives}</summary><p>${notes.alternativesHelp}</p>
+  return `<details id="reserve-options" class="reserve-options"><summary>${notes.alternatives}</summary><p>${notes.alternativesHelp}</p>
     <p class="reserve-incoming"><strong>${esc(notes.incoming(reserve.name))}</strong></p>
     ${more ? `<p>${esc(copy.planning.reserveCost(reserve.name, incoming.restPenalty, incoming.playPenalty))}</p>` : ''}
     <table><thead><tr>
@@ -135,6 +135,25 @@ function forecastOdds(prob, us) {
     Math.round(prob.draw * 100)
   }%</b> draw</span><span><b>${Math.round(loss * 100)}%</b> loss</span></p></div>`;
 }
+function boardChoice(board, index, us, team, squad, placements) {
+  const id = squad[index], player = us ? board.a : board.b, other = us ? board.b : board.a;
+  const white = us ? board.white : !board.white;
+  const choices = team.players.filter(candidate => squad.slice(0, 4).includes(candidate));
+  return `<section class="board-choice"><div class="forecast-board-heading">
+    <h3><label for="board-order-${index}">${copy.draft.board(index + 1)}</label></h3>
+    <span>${white ? copy.reveal.white : copy.reveal.black} · ${esc(contextLabel(board.context))}</span></div>
+    <div class="board-order-row"><div class="board-order-player"><select id="board-order-${index}"
+      data-board-order="${index}" aria-describedby="board-order-help">${choices.map(candidate => {
+        const p = playerById(candidate);
+        return `<option value="${esc(candidate)}" ${candidate === id ? 'selected' : ''}>${esc(p.name)} · ${p.rating} Elo</option>`;
+      }).join('')}</select></div><div class="board-move-controls">${[-1, 1].map(direction => `
+      <button data-action="board-move" data-slot="${index}" data-direction="${direction}"
+        aria-label="${esc(copy.planning.moveBoard(player.name, direction))}"
+        ${index + direction < 0 || index + direction > 3 ? 'disabled' : ''}>${direction < 0 ? '↑' : '↓'}</button>`).join('')}</div>
+      <p class="board-order-opponent">vs <strong>${playerName(other)}</strong> · ${other.baseRating} ${copy.draft.gameRating}</p>
+    </div>${placementComparison(placements, board.context, index)}</section>`;
+}
+
 export function matchPreview() {
   matchPreparation();
 }
@@ -154,6 +173,8 @@ export function matchPreparation(focusBoard = null, message = '') {
     ui.planningBaseline = expected;
     ui.planningTrigger = document.activeElement?.dataset.action || 'preview';
   }
+  const openNotes = ui.boardOrderDialogActive
+    ? [...document.querySelectorAll('#dialog details[id][open]')].map(note => note.id) : [];
   const scroll = ui.boardOrderDialogActive ? $('#dialog').scrollTop : 0;
   ui.boardOrderDialogActive = true;
   const recommended = recommendedLineup(t),
@@ -209,50 +230,16 @@ export function matchPreparation(focusBoard = null, message = '') {
       `selector or move buttons. Changes save immediately. Opponents, colours, conditions and each player's ` +
       `daily performance stay fixed.</p>
     <p class="board-order-status" role="status">${esc(message)}</p>${specialistPlacement(t)}
-    <div class="match-forecast">${
-        match.boards
-          .map((b, i) => {
-            const a = us ? b.a : b.b,
-              other = us ? b.b : b.a,
-              white = us ? b.white : !b.white,
-              id = t.squad[i];
-            return (
-              `<article><div class="forecast-board-heading"><h3><label for="board-order-${i}">Board ${i + 1}</label></h3><span>${
-                esc(contextLabel(b.context))
-              }</span></div>
-        <div class="board-order-row"><div class="board-order-player"><select id="board-order-${
-                i
-              }" data-board-order="${i}" aria-describedby="board-order-help">${
-                own.players
-                  .filter((candidate) => t.squad.slice(0, 4).includes(candidate))
-                  .map(
-                    (candidate) =>
-                      `<option value="${esc(candidate)}" ${id === candidate ? 'selected' : ''}>${
-                        esc(playerById(candidate).name)
-                      } · ${playerById(candidate).rating} Elo</option>`,
-                  )
-                  .join('')
-              }</select></div><div class="board-move-controls">${
-                [-1, 1]
-                  .map(
-                    (direction) =>
-                      `<button data-action="board-move" data-slot="${i}" data-direction="${
-                        direction
-                      }" aria-label="Move ${esc(a.name)} ${direction < 0 ? 'up' : 'down'} one board" ${
-                        i + direction < 0 || i + direction > 3 ? 'disabled' : ''
-                      }>${direction < 0 ? '↑' : '↓'}</button>`,
-                  )
-                  .join('')
-              }</div><p class="board-order-opponent">vs <strong>${playerName(other)}</strong> · ${
-                other.baseRating
-              } game Elo</p></div>
-        <div class="forecast-pair">${forecastPlayer(a, white, other, b.context)}${
-                forecastPlayer(other, !white, a, b.context)
-              }</div>${forecastOdds(b.probabilities, us)}${placementComparison(placements[i], b.context)}</article>`
-            );
-          })
-          .join('')
-      }</div>
+    <div class="board-choices">${match.boards.map((board, index) =>
+      boardChoice(board, index, us, own, t.squad, placements[index])).join('')}</div>
+    <div class="match-forecast"><h3>${copy.planning.forecasts}</h3>${match.boards.map((board, index) => {
+      const player = us ? board.a : board.b, other = us ? board.b : board.a;
+      const white = us ? board.white : !board.white;
+      return `<article><div class="forecast-board-heading"><h3>${copy.draft.board(index + 1)}</h3>
+        <span>${esc(contextLabel(board.context))}</span></div>${forecastOdds(board.probabilities, us)}
+        <div class="forecast-pair">${forecastPlayer(player, white, other, board.context)}
+        ${forecastPlayer(other, !white, player, board.context)}</div></article>`;
+    }).join('')}</div>
     <div class="preview-reserves">${
         [own, opponent]
           .map(
@@ -272,6 +259,10 @@ export function matchPreparation(focusBoard = null, message = '') {
       `<button class="text-button" data-action="close">Done</button></div>`,
     'planning',
   );
+  for (const id of openNotes) {
+    const note = document.getElementById(id);
+    if (note) note.open = true;
+  }
   $('#dialog').scrollTop = scroll;
   if (focusBoard !== null)
     $(

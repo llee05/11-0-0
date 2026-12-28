@@ -146,7 +146,7 @@ export const copy = {
   playerRecords: {
     ratings: "Rating history", games: "Notable games", styleContext: "Style in practice",
     historyScope: "Sampled catalogue editions",
-    historyNote: "Selected observations across the catalogue, including editions after the one opened. Gaps are not filled. These are not complete rating histories or verified career peaks.",
+    historyNote: "The graph shows the lists sampled for this player, including editions after the one opened. A career peak can fall between samples.",
     gameNote: "Era-balanced game ratings are fictional balance values. They exclude traits, form, fatigue and daily performance.",
     estimateNote: "Chessmetrics estimates and published FIDE ratings use different methods. Their source series are drawn separately.",
     sourceRating: "Source rating", gameRating: "Era-balanced game rating",
@@ -155,7 +155,7 @@ export const copy = {
     graphLabel: name => `Sampled rating history for ${name}`,
     range: (count, first, last) => `${count} observations · ${first} to ${last}`,
     point: (date, raw, game) => `${date}: source ${raw}; era-balanced game ${game}`,
-    gamesNote: "Selected historical games from the full career, including games after this edition. Results are shown in White–Black order. Coverage is partial.",
+    gamesNote: "Selected games from across the player’s career. Some may fall after this edition. White’s score comes first.",
     white: "White", black: "Black", result: "Result (White–Black)",
     gameNumber: number => `Game ${number}`,
     // Additions to existing approved style notes. Each paragraph retains its own evidence.
@@ -340,6 +340,7 @@ export const copy = {
     awaitingHelp: "Open the match sheet to review your first opponent.",
     yourTeam: "YOUR TEAM",
     yourPlayer: "YOUR PLAYER",
+    opposingPlayer: "Opposition",
     squad: "YOUR SQUAD",
     perfect: "Eleven wins.",
     champion: "First place.",
@@ -509,6 +510,8 @@ export const copy = {
     specialistMove: (name, board, condition, preferred) => `${name} to board ${board} (${condition}${preferred ? ', preferred' : ''}).`,
     specialistChange: points => `${points} projected board points.`,
     specialistApply: "Use this board order",
+    moveBoard: (name, direction) => `Move ${name} ${direction < 0 ? 'up' : 'down'} one board`,
+    forecasts: "Board forecasts",
     specialistApplied: "Starters arranged for this round's conditions. Your lineup is saved.",
   },
   strategy: {

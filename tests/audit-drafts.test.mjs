@@ -82,3 +82,39 @@ test('draft audit compares a candidate Quick Draft with main on the same seeds a
   assert.equal(report.table.length, 24);
   for (const result of report.trials[0].results) assert.deepEqual(result.candidate, result.profile);
 });
+
+test('a clear leader survives both scouting policies and the remaining draft keeps the assigned profile', () => {
+  const seed = 469609754;
+  const offered = engine.drawOffer(engine.initialState(), engine.random(seed ^ 0x9E3779B1));
+  assert.equal(offered.offer.nation, 'NOR-2022');
+  const [leader, second] = offered.offer.players.map(engine.playerById).sort((a, b) => b.rating - a.rating);
+  assert.equal(leader.personId, 'fide:1503014');
+  assert.ok(leader.rating - second.rating > 100);
+  for (const policy of ['rating', 'profile', 'coverage']) {
+    const {draft, picks} = draftPolicy(engine, candidateFit, policy, seed);
+    assert.equal(picks[0].id, leader.id);
+    assert.deepEqual(draft.profiles[leader.id], offered.offer.profiles[leader.id]);
+    assert.equal(draft.traits[leader.id], offered.offer.traits[leader.id]);
+  }
+});
+
+test('a matched substitution keeps the same four teammates and every later offer assignment or rejects the pair', async () => {
+  const {substitute, trace} = await import('../scripts/audit-draft-calibration.mjs');
+  for (const [seed, slot] of [[469608757, 0], [469610751, 2]]) {
+    const {picks} = draftPolicy(engine, candidateFit, 'profile', seed);
+    const path = trace({draftSeed: seed, picks: {profile: picks}});
+    const changed = substitute(path, seed, slot);
+    if (slot === 0) {
+      // Changing the Azerbaijan pick alters the later legal offer stream.
+      assert.equal(changed, null);
+      continue;
+    }
+    const retained = path.draft.squad.filter(id => id !== 'ENG-2008:fide:400041');
+    assert.deepEqual(new Set(changed.squad), new Set([...retained, 'ENG-2008:fide:400025']));
+    for (const id of retained) {
+      assert.deepEqual(changed.profiles[id], path.draft.profiles[id]);
+      assert.equal(changed.traits[id], path.draft.traits[id]);
+    }
+    assert.ok(engine.validSave(changed));
+  }
+});

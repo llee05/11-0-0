@@ -34,3 +34,16 @@ test('preserved backups never overwrite an earlier copy and store an identical c
   assert.throws(()=>preserveBackup(f.storage,key,'one too many'),/Too many/);
   assert.equal(f.writes,writes);assert.equal(preservedBackups(f.storage,key).length,MAX_BACKUPS);
 });
+
+test('unchanged saves check the stored base without a lock, after preceding writes settle',async()=>{
+  const f=fixture();
+  let locks=0;
+  const store=createSaveStore(f.storage,'save','original',fn=>{locks++;return fn();});
+  const [changed,repeat]=await Promise.all([store.write('round 1'),store.write('round 1')]);
+  assert.ok(changed.ok && repeat.ok);
+  assert.equal(locks,1);
+  f.storage.setItem('save','other tab');
+  assert.deepEqual(await store.write('round 1'),{ok:false,conflict:true});
+  assert.equal(locks,1);
+  assert.equal(f.storage.getItem('save'),'other tab');
+});

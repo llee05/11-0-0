@@ -165,3 +165,18 @@ test('no person appears twice in the all-time field, including under a reviewed 
     seen.set(p.personId,team.id);seen.set(`name:${name}`,team.id);
   }
 });
+
+test('two identically named entries in the 1998 Thai and Tajik lists retain their source slots', () => {
+  // Each pair is printed in a single national list. Resolving the names by similarity would drop a board.
+  for (const [nationId, pair] of [
+    ['THA-1998', ['6200184', '6200192']],
+    ['TJK-1998', ['14700069', '14700123']],
+  ]) {
+    const team = nations.find(n => n.id === nationId);
+    const listed = team.players.map(id => edition.get(id));
+    const sameName = listed.filter(p => pair.includes(p.fideId));
+    assert.deepEqual(sameName.map(p => p.fideId).sort(), pair);
+    assert.equal(new Set(sameName.map(p => p.personId)).size, 2);
+    assert.equal(new Set(sameName.map(p => p.rank)).size, 2);
+  }
+});

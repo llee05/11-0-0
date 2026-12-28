@@ -2,9 +2,8 @@ import {ApiError,accountFor,authRoute,authFailure,navigationRoute,digest,stateme
 import {replayRankedRun,RANKED_VERSION,MAX_RANKED_ACTIONS} from '../dist/ranked-run.js';
 import {validRankedAction} from '../dist/ranked-protocol.js';
 import {clearPlanningCaches} from '../dist/engine-catalogue.js';
-import {CATALOGUE,RULES_VERSION} from '../dist/engine.js';
+import {CATALOGUE,RULES_VERSION,standings} from '../dist/engine.js';
 import {DIFFICULTIES,OPPONENT_POLICY} from '../dist/tournament-difficulties.js';
-import {snapshotRun} from '../dist/run-history.js';
 export const BEST_UPSERT_SQL=`INSERT INTO leaderboard_best(board,account_id,run_id,completed_at,mp,wins,rank,sb,bp) VALUES (?,?,?,?,?,?,?,?,?)
       ON CONFLICT(board,account_id) DO UPDATE SET run_id=excluded.run_id,completed_at=excluded.completed_at,
       mp=excluded.mp,wins=excluded.wins,rank=excluded.rank,sb=excluded.sb,bp=excluded.bp
@@ -115,14 +114,15 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
     }finally{clearPlanningCaches();}
     const replayWallMs=performance.now()-start,completedAt=new Date(now*1000).toISOString();
     // Existing report arithmetic and tiebreaks: MP, wins, place, SB, BP, earlier tie.
-    const scored=snapshotRun(replay,completedAt),s=scored.summary,key=boardKey(ticketFor(row));
+    const rows=standings(replay.tournament),rank=rows.findIndex(team=>team.id==='YOU')+1;
+    const {w,d,l,mp,bp,sb}=rows[rank-1],summary={w,d,l,mp,bp,sb},key=boardKey(ticketFor(row));
 
     const decisions=JSON.stringify(actions);
     const guardedBest=BEST_UPSERT_SQL.replace('VALUES (?,?,?,?,?,?,?,?,?)',
       "SELECT ?,?,?,?,?,?,?,?,? WHERE EXISTS (SELECT 1 FROM leaderboard_runs WHERE id=? AND decisions=? AND status='accepted')");
     const written=await db.batch([
-      statements(db,"UPDATE leaderboard_runs SET status='accepted',completed_at=?,mp=?,wins=?,rank=?,sb=?,bp=?,replay_wall_ms=?,decisions=? WHERE id=? AND status='issued'",completedAt,s.mp,s.w,scored.rank,s.sb,s.bp,replayWallMs,decisions,row.id),
-      statements(db,guardedBest,key,account.id,row.id,completedAt,s.mp,s.w,scored.rank,s.sb,s.bp,row.id,decisions),
+      statements(db,"UPDATE leaderboard_runs SET status='accepted',completed_at=?,mp=?,wins=?,rank=?,sb=?,bp=?,replay_wall_ms=?,decisions=? WHERE id=? AND status='issued'",completedAt,mp,w,rank,sb,bp,replayWallMs,decisions,row.id),
+      statements(db,guardedBest,key,account.id,row.id,completedAt,mp,w,rank,sb,bp,row.id,decisions),
     ]);
     if(Number(written[0]?.meta?.changes??written[0]?.changes)!==1)throw new ApiError('duplicate',409);
     // An interrupted replay or failed publication leaves an issued run retryable. Only this
@@ -130,7 +130,7 @@ export async function leaderboardFetch(request,env,{now=Math.floor(Date.now()/10
     // Wall timing may be zero in Workers (clock advances on I/O). CPU must be
     // measured with runtime metrics/profiling; this log never labels wall as CPU.
     log(JSON.stringify({event:'ranked_replay',runId:row.id,decisions:actions.length,replayWallMs}));
-    return respond(Response.json({id:row.id,status:'accepted',summary:s,rank:scored.rank}));
+    return respond(Response.json({id:row.id,status:'accepted',summary,rank}));
   }catch(error){
     const status=error instanceof ApiError?error.status:503,code=error instanceof ApiError?error.code:'unavailable';
     const retryAfter=status===429?Math.max(1,Math.ceil(error.retryAfter??60)):null;

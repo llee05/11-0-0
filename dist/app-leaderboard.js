@@ -140,7 +140,16 @@ export async function leaderboardEvent(action,target){
     if(action==='leaderboard-submit'){
       const ranked=ui.state.ranked;if(!ranked||ui.state.phase!=='results'||retiredRun())return;
       let result;
-      try{result=await api().submit(ranked);}catch(error){
+      try{
+        // After a lost reply, check the account-bound run before posting again.
+        if(view.uncertain===ranked.id){
+          result=await api().status(ranked.id);
+          if(result.status==='rejected'){
+            view.rejected=ranked.id;view.uncertain=null;throw {code:'rejected'};
+          }
+        }
+        if(!result||result.status==='issued')result=await api().submit(ranked);
+      }catch(error){
         // A lost response may follow an accepted submission; the next attempt checks it.
         if(['unavailable','timeout','offline'].includes(error.code))view.uncertain=ranked.id;
         if(error.code==='version_changed')throw {code:'retired'};

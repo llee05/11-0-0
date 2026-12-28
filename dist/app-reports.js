@@ -51,13 +51,13 @@ export function matchReport(round, game = ui.state) {
             white = match.us ? b.white : !b.white;
           return `<div class="board-result"><span class="board-number">0${
             i + 1
-          }</span><div><strong><i class="color-dot ${white ? 'white' : 'black'}" title="${
+          }</span><div><strong><span class="board-side">${copy.tournament.yourPlayer}</span><i class="color-dot ${white ? 'white' : 'black'}" title="${
             white ? 'White' : 'Black'
           } pieces"></i>${playerName(us)}</strong>${
             boardReadout(us, true, game.formElo)
           }</div><span class="board-score ${points === 1 ? 'win' : points === 0 ? 'loss' : ''}">${
             scoreLabel(points, 1 - points)
-          }</span><div><strong>${playerName(other)}</strong>${
+          }</span><div><strong><span class="board-side">${copy.tournament.opposingPlayer}</span>${playerName(other)}</strong>${
             boardReadout(other, true, game.formElo)
           }</div><small class="board-condition">${esc(contextLabel(b.context))}${
             decision?.number === i + 1 ? `<b class="board-decider ${decision.result}">${{win: copy.reveal.winsMatch, draw: copy.reveal.drawnMatch, loss: copy.reveal.losesMatch}[decision.result]}</b>` : ''
@@ -209,10 +209,6 @@ export function storyPanel(run, archived = false) {
     <article><span>${notes.closest}</span><strong>${
       scoreLabel(closest.points, 4 - closest.points)
     }</strong><p>${esc(notes.closestLine(closest.round, closest.opponent))}</p></article></div>
-    <div class="story-columns"><div class="story-review"><h3>${notes.review}</h3><ul class="review-notes">${
-      reviewNotes(review).map(item => `<li>${esc(item)}</li>`).join('')
-    }</ul></div><div class="story-decisive"><h3>${notes.decisiveTitle}</h3><p class="planning-note">${
-      notes.decisiveHelp}</p>${decisiveList(run, review, archived)}</div></div>
     <h3>${notes.rankTrail}</h3><ol class="rank-trail">${
       story.ranks
         .map(
@@ -241,7 +237,11 @@ export function storyPanel(run, archived = false) {
         )
         .join('')
     }</tbody></table></div>
-    <p class="planning-note">${notes.forecastHelp}</p></section>`
+    <p class="planning-note">${notes.forecastHelp}</p>
+    <div class="story-columns"><div class="story-review"><h3>${notes.review}</h3><ul class="review-notes">${
+      reviewNotes(review).map(item => `<li>${esc(item)}</li>`).join('')
+    }</ul></div><div class="story-decisive"><h3>${notes.decisiveTitle}</h3><p class="planning-note">${
+      notes.decisiveHelp}</p>${decisiveList(run, review, archived)}</div></div></section>`
   );
 }
 export function ordinal(n) {

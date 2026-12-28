@@ -144,3 +144,15 @@ test('the real report review stays consistent with the story and renders escaped
   assert.match(markup, /Decisive boards/);
   assert.match(markup, /Round 1 · Board 3/);
 });
+
+test('round links and player scores precede the detailed review in live and archived results', () => {
+  for (const archived of [false, true]) {
+    const markup = storyPanel(run, archived);
+    const rank = markup.indexOf('<ol class="rank-trail">');
+    const scores = markup.indexOf('<table class="player-scoreboard">');
+    const review = markup.indexOf('<div class="story-review">');
+    assert.ok(rank >= 0 && rank < scores && scores < review);
+    const rounds = [...markup.slice(rank, scores).matchAll(/data-round="(\d+)"/g)].map(match => Number(match[1]));
+    assert.deepEqual(rounds, [1,2,3,4,5,6,7,8,9,10,11]);
+  }
+});

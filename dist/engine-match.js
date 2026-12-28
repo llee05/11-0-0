@@ -2,13 +2,29 @@
 import { ELO_SCALE } from './engine-rules.js';
 import { styleEffect } from './player-profile.js';
 import { matchupEffects } from './traits.js';
+// The same rating differences recur across projected lineups. Quarter points
+// include the halved grinder fatigue penalty. Other differences use the formula.
+const maxDifference = 1024;
+const expectedScores = new Float64Array(8 * maxDifference + 1);
+const baseDraws = new Float64Array(expectedScores.length);
 export function boardProbabilities(a, b, white = true, drawShift = 0) {
   const difference = a - b + (white ? 28 : -28);
-  const expected = 1 / (1 + 10 ** (-difference / ELO_SCALE));
+  const quarter = difference * 4;
+  const index = Number.isInteger(quarter) && Math.abs(difference) <= maxDifference
+    ? quarter + 4 * maxDifference : -1;
+  let expected = expectedScores[index], baseDraw = baseDraws[index];
+  if (!expected) {
+    expected = 1 / (1 + 10 ** (-difference / ELO_SCALE));
+    baseDraw = 0.5 * Math.exp(-Math.abs(difference) / 600);
+    if (index >= 0) {
+      expectedScores[index] = expected;
+      baseDraws[index] = baseDraw;
+    }
+  }
   const draw = Math.max(
     0,
     Math.min(
-      0.5 * Math.exp(-Math.abs(difference) / 600) + drawShift,
+      baseDraw + drawShift,
       2 * Math.min(expected, 1 - expected)));
   return {win: expected - draw / 2, draw, loss: 1 - expected - draw / 2};
 }

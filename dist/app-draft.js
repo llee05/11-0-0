@@ -31,6 +31,12 @@ import { traitById, TRAIT_CONDITIONS } from './traits.js';
 import { SWINGS } from './player-profile.js';
 import { candidateFit, squadFit } from './squad-strategy.js';
 
+// Expert links open the catalogue record by ID without embedding its ratings in the offer.
+function draftPlayerName(player, portrait = false) {
+  const {id, personId, name} = player;
+  return playerName(ui.state.mode === 'classic' ? player : {id, personId, name}, portrait);
+}
+
 function fitNotes(trait, profile, available = true, squad = ui.state.squad) {
   const notes = copy.strategy, fit = candidateFit(trait, profile, squad, ui.state.traits, ui.state.profiles);
   const conditions = ids => ids.map(id => notes.conditions[id]).join(', ');
@@ -48,10 +54,9 @@ function fitNotes(trait, profile, available = true, squad = ui.state.squad) {
 
 // Classic only: the shared Quick Draft estimate, split into the player's own
 // value and what the player adds to the current squad. Expert shows none.
-function estimateNotes(id) {
+function estimateNotes(id, estimates) {
   if (ui.state.mode !== 'classic' || !ui.state.offer) return '';
   const notes = copy.strategy, state = ui.state;
-  const estimates = draftEstimates(state.offer, state.squad, state.traits, state.profiles);
   const own = estimates.find(e => e.id === id);
   if (!own) return '';
   const points = value => signed(Number((value * 100).toFixed(1)));
@@ -116,7 +121,7 @@ function squadSlot(id, i) {
     <button class="slot-label slot-control" data-action="slot" data-slot="${i}" aria-pressed="${selected}">${label}${
       p ? `<span class="sr-only"> · ${esc(p.name)}</span>` : `<span class="slot-empty" aria-hidden="true">${copy.draft.empty}</span>`
     }</button>${p ? `
-      <span class="slot-player">${playerName(p)}</span>
+      <span class="slot-player">${draftPlayerName(p)}</span>
       <span class="slot-meta">${esc(p.flag)} ${esc(playerOrigin(p))} ${p.year} · ${rating(p)}</span>
       ${traitBadge(p, ui.state.traits[id])}
       ${profileMarkup(ui.state.profiles[id], ui.state.profiles[id].form, true)}` : ''}
@@ -153,17 +158,19 @@ export function compareDraft() {
       available = canDraft(p, ui.state.squad), estimate = estimates.find(e => e.id === id),
       best = estimate && estimate.id === estimates[0].id;
     return `<article class="comparison-card${best ? ' best-estimate' : ''}${available ? '' : ' entered-candidate'}">
-      <header><span class="section-number">#${p.rank} · ${esc(playerOrigin(p))} ${p.year}${
-        available ? '' : ` · ${c.alreadyDrafted}`}</span><h3>${playerName(p, true)}</h3></header>
+      <header><span class="section-number">${classic ? `#${p.rank} · ` : ''}${esc(playerOrigin(p))} ${p.year}${
+        available ? '' : ` · ${c.alreadyDrafted}`}</span><h3>${draftPlayerName(p, true)}</h3></header>
       <p class="comparison-rating">${classic ? `<strong>${p.rating}</strong> ${c.gameRating} · ${eraLine(p)}` : c.expertHidden}</p>
       <div class="comparison-estimate">${estimate ? `<p class="comparison-outlook"><strong>${
-        (estimate.value * 100).toFixed(1)}%</strong> ${c.squadEstimate}${best ? ` · ${c.bestEstimate}` : ''}<small>${
+        (estimate.value * 100).toFixed(1)}%</strong> ${c.squadEstimate}${best ? ` · ${c.bestMark}` : ''}<small>${
         c.estimateParts((estimate.individual * 100).toFixed(1), signed(Number((estimate.composition * 100).toFixed(1))))}</small></p>` : ''}</div>
-      <div class="comparison-trait">${traitBadge(p, trait)}<p>${esc(traitById(trait)?.description || c.noModifier)}</p></div>
-      <div class="comparison-profile">${profileMarkup(profile, profile.form, true)}<dl>
+      <div class="comparison-trait">${traitBadge(p, trait)}</div>
+      <div class="comparison-profile">${profileMarkup(profile)}</div>
+      <details class="comparison-notes"><summary>${c.matchups}<span class="sr-only"> · ${esc(p.name)}</span></summary>
+        <p>${esc(traitById(trait)?.description || c.noModifier)}</p><dl>
         <div><dt>${c.staminaLevel(profile.stamina)}</dt><dd>${c.workload(14 - profile.stamina)}</dd></div>
-        <div><dt>${c.consistencyLevel(profile.consistency)}</dt><dd>${c.swing(SWINGS[profile.consistency])}</dd></div></dl></div>
-      <div class="comparison-notes">${fitNotes(trait, profile, available)}${available ? estimateNotes(id) : ''}</div>
+        <div><dt>${c.consistencyLevel(profile.consistency)}</dt><dd>${c.swing(SWINGS[profile.consistency])}</dd></div></dl>
+        ${fitNotes(trait, profile, available)}${available ? estimateNotes(id, estimates) : ''}</details>
       <button class="secondary-button" data-action="pick" data-id="${esc(id)}" ${available ? '' : 'disabled'}>${
         available ? c.enter : c.entered}<span class="comparison-name"> ${esc(p.name)}</span></button></article>`;
   };
@@ -192,8 +199,8 @@ function candidateCard(id, estimates = []) {
   const c = copy.draft;
   return `<article class="candidate ${available ? '' : 'entered-candidate'}">
     <div class="candidate-info">
-      <span class="candidate-title">#${p.rank} · ${esc(p.title || c.player)}${p.offerKind === 'legends' ? ` · ${p.year}` : ''}</span>
-      <strong>${playerName(p, true)}</strong>
+      <span class="candidate-title">${revealed() ? `#${p.rank} · ` : ''}${esc(p.title || c.player)}${p.offerKind === 'legends' ? ` · ${p.year}` : ''}</span>
+      <strong>${draftPlayerName(p, true)}</strong>
     </div>
     <div class="candidate-rating">${rating(p)} <small>${c.gameRating}</small>
       <span class="source-rating">${revealed() ? `${eraLine(p)} · ${p.estimated ? c.estimate : c.official}` : c.hidden}</span>
@@ -203,7 +210,7 @@ function candidateCard(id, estimates = []) {
       ${traitBadge(p, trait)}${profileMarkup(profile)}
       <details class="candidate-notes"><summary>${c.matchups}<span class="sr-only"> · ${esc(p.name)}</span></summary>
         <span class="trait-description">${esc(traitById(trait)?.description || c.noModifier)}</span>
-        ${fitNotes(trait, profile, available)}${available ? estimateNotes(id) : ''}
+        ${fitNotes(trait, profile, available)}${available ? estimateNotes(id, estimates) : ''}
       </details>
     </div>
     <button class="entry-action" data-action="pick" data-id="${esc(p.id)}" ${ui.busy || !available ? 'disabled' : ''}>

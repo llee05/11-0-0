@@ -464,7 +464,8 @@ footer{font-size:13px;border-top:2px solid var(--ink)}footer>button,footer>span{
   .mode-switch span{display:block;margin:0}
   .candidate-list{grid-template-columns:repeat(2,minmax(0,1fr));column-gap:12px}
   .candidate{display:flex;flex-direction:column;align-items:stretch;padding:12px 0;gap:6px}
-  .candidate:last-child{grid-column:1/-1}
+  .candidate:last-child{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start;gap:4px 12px}
+  .candidate:last-child .entry-action{grid-area:3/1/4/3}
   .candidate-info>strong{font-size:19px}
   .candidate-info .player-name{min-height:44px}
   .candidate-info .player-identity{gap:6px}
@@ -783,15 +784,25 @@ dialog.compare-dialog{width:min(1360px,calc(100% - 32px))}
 .comparison-card .comparison-rating strong{font-size:22px;color:var(--emphasis)}
 .comparison-card .comparison-outlook{margin:0;padding:8px 10px;font-size:15px;line-height:1.4}
 .comparison-trait .trait-badge{margin-top:0}
-.comparison-card .comparison-trait p{margin:6px 0 0;font-size:14px;line-height:1.5}
+.comparison-card .comparison-notes p{margin:6px 0 0;font-size:14px;line-height:1.5}
 .comparison-profile .player-profile{margin-top:0;justify-content:flex-start}
-.comparison-card .comparison-profile dl{margin:8px 0 0;font-size:14px}
-.comparison-profile dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;border-top:1px solid var(--line);padding:5px 0}
-.comparison-card .comparison-profile dt,.comparison-card .comparison-profile dd{font-size:14px}
-.comparison-profile dt{color:var(--ink)}.comparison-profile dd{margin:0;color:var(--muted)}
+.comparison-card .comparison-notes dl{margin:8px 0 0;font-size:14px}
+.comparison-notes dl>div{display:flex;flex-wrap:wrap;justify-content:space-between;gap:0 8px;border-top:1px solid var(--line);padding:5px 0}
+.comparison-card .comparison-notes dt,.comparison-card .comparison-notes dd{font-size:14px}
+.comparison-notes dt{color:var(--ink)}.comparison-notes dd{margin:0;color:var(--muted)}
 .comparison-notes .draft-fit,.comparison-notes .draft-estimate{margin:0 0 8px}
 .comparison-card>button.secondary-button{align-self:end;width:100%;margin:0;padding:12px 10px}
-@media(max-width:650px){.comparison-card{grid-template-rows:none;grid-row:auto;display:flex;flex-direction:column}}
+.comparison-notes summary{min-height:44px;align-content:center;cursor:pointer;font-weight:600;color:var(--emphasis)}
+@media(max-width:650px){
+  dialog.compare-dialog{width:calc(100% - 12px);padding-inline:10px}
+  .comparison-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 6px}
+  .comparison-card{padding:8px 6px;row-gap:6px;overflow-wrap:anywhere}
+  .comparison-card .player-identity{flex-direction:column;align-items:flex-start;gap:4px}
+  .comparison-card .section-number{letter-spacing:0;font-size:12px}
+  .comparison-card .comparison-outlook{padding:4px 6px}
+  .comparison-card>button.secondary-button{padding:8px 4px;min-height:44px}
+  .comparison-card .comparison-name{position:absolute;width:1px;height:1px;clip-path:inset(50%);overflow:hidden}
+}
 
 /* Classic squad estimate under the rating; Quick Draft's pick is marked. */
 .candidate-estimate{display:block;width:fit-content;margin-top:6px;padding:1px 6px;font-size:14px;font-weight:400;line-height:1.4;color:var(--ink);background:var(--surface-inset);font-variant-numeric:tabular-nums}
@@ -1069,6 +1080,8 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 .board-result .board-breakdown{margin-top:2px}
 .live-player{align-items:flex-start}
 .live-player-position,.live-player>span:nth-child(2){line-height:32px}
+.live-player:last-child{border-top:2px solid var(--ink)}
+.live-player-position{font-variant-numeric:tabular-nums}
 
 /* Standings and the player scoreboard: names get the room and a reading size. */
 .mini-leaderboard .crosstable .team-column{width:56%}
@@ -1087,3 +1100,46 @@ dialog .bio-credit{flex-shrink:0;border-top:1px solid var(--line);font-size:12px
 
 /* Result card actions keep their labels on one line at phone widths. */
 .result-card-actions .primary-button{justify-content:center;gap:12px;padding-inline:14px;white-space:nowrap}
+
+/* Keep four editable boards together above the detailed forecasts. */
+.board-choices{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));border-top:2px solid var(--ink);gap:0 20px}
+.board-choice{min-width:0;border-bottom:1px solid var(--line);padding:12px 0 2px}
+.board-choice .forecast-board-heading{border:0;padding:0}
+.board-choice .forecast-board-heading h3{margin:0;font-size:21px}
+.board-choice .board-order-row{padding:0;border:0}
+.board-choice .placement-options{border:0;padding:0;margin:0}
+.match-forecast>h3{margin:0}
+.forecast-player .rating-calculation{line-height:1.5!important}
+.forecast-player :is(.matchup-note,.matchup-status,.forecast-readiness,.forecast-load){margin-block:4px;line-height:1.4!important}
+.forecast-odds{margin-top:8px}
+.match-forecast .forecast-pair{margin-bottom:0}
+@media(max-width:750px){
+  .board-choices{grid-template-columns:minmax(0,1fr)}
+}
+@media(min-width:651px) and (max-width:850px){
+  .live-player-list{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 18px}
+  .live-player:last-child{grid-column:1/-1}
+}
+@media(max-width:650px){
+  .tournament-layout .crosstable:has(.round-cell) .team-column{width:36%}
+  .board-result>div,.live-player>strong{gap:3px 6px}
+  .story-highlights article{border:0;border-bottom:1px solid var(--line);padding:8px 0;background:transparent}
+  .story-highlights{gap:0;border-top:2px solid var(--gold)}
+}
+/* Emphasise the reveal count alongside the round title. */
+.reveal-boards li.revealed:has(+li:not(.revealed)){box-shadow:inset 3px 0 var(--emphasis)}
+.match-reveal .reveal-progress{font-variant-numeric:tabular-nums;font-weight:600;color:var(--emphasis)}
+.reveal-boards li.revealed .reveal-board-number{color:var(--ink);font-weight:600}
+
+
+/* Each board reads across the same two player columns as the match score. */
+.board-side{display:none}
+@media(max-width:600px){
+  .board-result{grid-template-columns:repeat(2,minmax(0,1fr));padding:12px 9px;gap:8px 12px}
+  .board-result>div{grid-column:auto;grid-row:2}
+  .board-result>div>strong{font-size:19px;line-height:1.2}
+  .board-result>div>strong .player-name{max-width:100%;overflow-wrap:anywhere}
+  .board-result>.board-score{justify-self:end}
+  .board-side{display:block;margin-bottom:2px;color:var(--muted);font:500 12px/1.4 var(--sans);text-transform:uppercase}
+  .board-condition{padding-top:5px;border-top:1px solid var(--line)}
+}
